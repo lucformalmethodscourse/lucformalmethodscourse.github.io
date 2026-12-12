@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="http://pre.render/sitemap_style.xsl" ?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>http://pre.render</loc>
+  </url>
+  <url>
+    <loc>http://pre.render/chapters/overview</loc>
+  </url>
+  <url>
+    <loc>http://pre.render/chapters/softwareengineering</loc>
+  </url>
+  <url>
+    <loc>http://pre.render/chapters/foundations</loc>
+  </url>
+  <url>
+    <loc>http://pre.render/chapters/testing</loc>
+  </url>
+  <url>
+    <loc>http://pre.render/chapters/specification</loc>
+  </url>
+  <url>
+    <loc>http://pre.render/chapters/modelchecking</loc>
+  </url>
+  <url>
+    <loc>http://pre.render/chapters/rtverification</loc>
+  </url>
+  <url>
+    <loc>http://pre.render/chapters/summary</loc>
+  </url>
+  <url>
+    <loc>http://pre.render/chapters/software</loc>
+  </url>
+  <url>
+    <loc>http://pre.render/chapters/resources</loc>
+  </url>
+  <url>
+    <loc>http://pre.render/chapters/syllabi</loc>
+  </url>
+  <url>
+    <loc>http://pre.render/chapters/todo</loc>
+  </url>
+</urlset>
