@@ -4,6 +4,14 @@
 
 The notes are under construction for spring 2027.
 
+## Licensing
+
+- [CC BY 4.0](LICENSES/CC-BY-4.0.txt) covers the original lecture notes, exercises, diagrams, and other course materials.
+- [MIT](LICENSES/MIT.txt) covers original code examples and formal specifications, including those embedded in the notes, along with build scripts and infrastructure.
+- Third-party materials retain their respective licenses.
+
+When sharing or adapting the course materials, credit Konstantin Läufer, link to the [course](https://lucformalmethodscourse.github.io/) and the [CC BY 4.0 license](https://creativecommons.org/licenses/by/4.0/), and indicate any changes. Previously distributed MIT-licensed versions retain their original terms.
+
 ## Build the course
 
 Use Node.js 24 and MyST Markdown. Run these commands from the repository root.

@@ -90,6 +90,12 @@ Some examples will be available in our repository with an appropriate build conf
 We may also make some prompts and analyses available, similar to what my colleagues have done for their recent ongoing study of ChatGPT and Systems Programming.
 See also <https://doi.org/10.6084/m9.figshare.22257274>.
 
+## Reusing these materials
+
+You may share and adapt the original lecture notes, exercises, and diagrams under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit Konstantin Läufer, link to [these course notes](https://lucformalmethodscourse.github.io/) and the license, and indicate any changes.
+
+The [MIT License](https://opensource.org/license/mit) covers original code examples and formal specifications, including those embedded in the notes, as well as build scripts and infrastructure. Third-party materials retain their respective licenses.
+
 ```{admonition} TODO
 :label: todo-indices
 
