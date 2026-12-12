@@ -2,6 +2,7 @@ Thumbs.db
 .DS_Store
 obj/
 build/
+_build/
 examples/
 *~
 \#*\#

@@ -3,70 +3,48 @@ name: GitHub Pages and Release PDF
 on:
   push:
     branches:
-      - main
+      - '**'
     tags:
       - 'v*'
   workflow_dispatch:
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
-          submodules: recursive
           fetch-depth: 0
-
-      - name: Setup Python
-        uses: actions/setup-python@v5
+      - uses: actions/setup-node@v4
         with:
-          python-version: '3.11'
+          node-version: '22'
 
-      - name: Upgrade pip
+      - name: Install MyST
+        run: npm install --global mystmd@1.15.0
+
+      - name: Build HTML and LaTeX
         run: |
-          python3 -m pip install --upgrade pip
+          myst build --html --strict --ci
+          node redirects.mjs
+          myst build --tex --strict --ci
+          echo lucformalmethodscourse.github.io > _build/html/CNAME
 
-      - name: Get pip cache dir
-        id: pip-cache
-        run: echo "::set-output name=dir::$(pip cache dir)"
-
-      - name: Cache dependencies
-        uses: actions/cache@v4
-        with:
-          path: ${{ steps.pip-cache.outputs.dir }}
-          key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements.txt') }}
-          restore-keys: |
-            ${{ runner.os }}-pip-
-
-      - name: Install dependencies
-        run: python3 -m pip install -r ./requirements.txt
-
-      - name: Generate HTML using Sphinx
-        run: |
-          make html
-          echo lucformalmethodscourse.github.io > build/html/CNAME
-
-      - name: Generate LaTeX using Sphinx
-        run: |
-          make latex
-
-      - name: make latexpdf via TeXLive
+      - name: Build the release PDF
         uses: xu-cheng/texlive-action@v2
         with:
           scheme: full
-          run: |
-            apk add make
-            make -C build/latex
+          run: latexmk -cd -pdf -interaction=nonstopmode -halt-on-error _build/latex/formalmethods.tex
 
-      - name: Publish HTML to GitHub Pages 
+      - name: Publish HTML to GitHub Pages
+        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./build/html
+          publish_dir: ./_build/html
 
       - name: Publish PDF to GitHub Releases
         uses: softprops/action-gh-release@v2
-        if: startsWith(github.ref, 'refs/tags/')
+        if: startsWith(github.ref, 'refs/tags/v')
         with:
           files: |
-            build/latex/formalmethods.pdf
+            _build/latex/formalmethods.pdf
