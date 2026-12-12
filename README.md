@@ -6,7 +6,7 @@ The notes are under construction for spring 2027.
 
 ## Build the course
 
-Use Node.js 22 and MyST Markdown. Run these commands from the repository root.
+Use Node.js 24 and MyST Markdown. Run these commands from the repository root.
 
 ```sh
 npm install --global mystmd@1.15.0
