@@ -12,10 +12,19 @@ project:
   toc:
     - file: chapters/index.md
     - pattern: 'chapters/*.md'
-  license: CC-BY-4.0
+  numbering:
+    title: true
+  license: MIT
+  plugins:
+    - version.mjs
   github: https://github.com/lucformalmethodscourse/lucformalmethodscourse.github.io
   exports:
     - format: tex
+      # The PDF preface omits the web-only build badge.
+      toc:
+        - file: chapters/index.md
+        - file: preface.md
+        - pattern: 'chapters/*.md'
       top_level: chapters
       template: plain_latex_book
       output: _build/latex/formalmethods.tex

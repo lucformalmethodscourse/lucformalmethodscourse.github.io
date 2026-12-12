@@ -3,16 +3,18 @@ name: GitHub Pages and Release PDF
 on:
   push:
     branches:
-      - main
+      - '**'
     tags:
       - 'v*'
   workflow_dispatch:
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -22,10 +24,10 @@ jobs:
 
       - name: Build HTML and LaTeX
         run: |
-          myst build --html --strict
-          myst build --tex --strict
+          myst build --html --strict --ci
+          node redirects.mjs
+          myst build --tex --strict --ci
           echo lucformalmethodscourse.github.io > _build/html/CNAME
-          echo '<meta http-equiv="refresh" content="0; url=chapters/testing/">' > _build/html/testing.html
 
       - name: Build the release PDF
         uses: xu-cheng/texlive-action@v2
@@ -34,6 +36,7 @@ jobs:
           run: latexmk -cd -pdf -interaction=nonstopmode -halt-on-error _build/latex/formalmethods.tex
 
       - name: Publish HTML to GitHub Pages
+        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
@@ -41,7 +44,7 @@ jobs:
 
       - name: Publish PDF to GitHub Releases
         uses: softprops/action-gh-release@v2
-        if: startsWith(github.ref, 'refs/tags/')
+        if: startsWith(github.ref, 'refs/tags/v')
         with:
           files: |
             _build/latex/formalmethods.pdf

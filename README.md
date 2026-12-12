@@ -11,9 +11,10 @@ Use Node.js 22 and MyST Markdown. Run these commands from the repository root.
 ```sh
 npm install --global mystmd@1.15.0
 myst build --html --strict
+node redirects.mjs
 ```
 
-The website is in `_build/html/`. MyST uses `chapters/index.md` as the home page and orders the other Markdown files in `chapters/` by filename. The syllabi appendix includes the files in `chapters/syllabi/`.
+The website is in `_build/html/`. MyST uses `chapters/index.md` as the home page and orders the other Markdown files in `chapters/` by filename. The syllabi appendix includes the files in `chapters/syllabi/`. The redirect script preserves links to the previous site. Fetch the full Git history and tags to display the latest reachable release in both formats.
 
 To build the PDF, install TeX Live with latexmk and run
 

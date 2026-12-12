@@ -1,3 +1,8 @@
+---
+numbering:
+  title: false
+---
+
 # Lecture Notes: Formal Methods
 
 COMP 335/435
@@ -54,6 +59,10 @@ Consider a simple microwave oven. Safety says something bad never happens: the h
 - [model source](https://github.com/lucformalmethodscourse/microwave-tla)
 
 ## Build status and repository
+
+Latest version
+
+: {course-version}`Unknown`
 
 Build status
 

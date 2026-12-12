@@ -27,7 +27,7 @@
 - *Required materials:*
 
   - {ref}`appendix-software`
-  - [These lecture notes](../)
+  - [These lecture notes](https://lucformalmethodscourse.github.io/)
   - [Notes on Discrete Structures](https://lgreco.github.io/cdp/COMP163/notes.html)
   - [Notes on Hoare Logic](https://www.cs.cmu.edu/~aldrich/courses/15-819O-13sp/resources/hoare-logic.pdf)
   - [Effective Software Testing](https://learning.oreilly.com/library/view/effective-software-testing/9781633439931) (chapters 2-5)
