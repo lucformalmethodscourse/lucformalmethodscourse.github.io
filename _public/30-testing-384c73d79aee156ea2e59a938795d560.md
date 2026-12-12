@@ -244,7 +244,7 @@ Various frameworks and tools have arisen to make automated testing easier and mo
 - Build and dependency management tools
 - Continuous integration/deployment/delivery pipelines
 
-These topics are typically covered in the [COMP 370/470: Software Quality, Metrics, and Testing](https://academics.cs.luc.edu/courses/comp370.html) course
+These topics are typically covered in the [COMP 370/470: Software Quality, Metrics, and Testing](https://catalog.luc.edu/course-descriptions/comp/#:~:text=COMP%20370) course
 
 ## Code Coverage for Structure-Based Testing
 
