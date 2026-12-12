@@ -14,7 +14,9 @@ project:
     - pattern: 'chapters/*.md'
   numbering:
     title: true
-  license: MIT
+  license:
+    content: CC-BY-4.0
+    code: MIT
   plugins:
     - version.mjs
   github: https://github.com/lucformalmethodscourse/lucformalmethodscourse.github.io
