@@ -25,10 +25,12 @@ jobs:
         uses: lycheeverse/lychee-action@v2.9.0
         with:
           lycheeVersion: v0.24.2
+          # Archived syllabi preserve the links as originally published.
           args: >-
             --no-progress --verbose --scheme http --scheme https --exclude-all-private
             --host-concurrency 2 --host-request-interval 500ms
             --max-retries 2 --retry-wait-time 3 --timeout 25
+            --exclude-path 'chapters/syllabi/'
             -- README.md preface.md 'chapters/**/*.md'
           jobSummary: true
           fail: false
