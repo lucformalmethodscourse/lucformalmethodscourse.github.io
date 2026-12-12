@@ -1,0 +1,24 @@
+version: 1
+
+project:
+  title: "COMP 335/435: Formal Methods"
+  subtitle: "Loyola University Chicago • Department of Computer Science"
+  authors:
+    - name: Konstantin Läufer
+      affiliation: Loyola University Chicago
+      orcid: 0000-0002-7548-0876
+  bibliography:
+    - chapters/refs.bib
+  toc:
+    - file: chapters/index.md
+    - pattern: 'chapters/*.md'
+  license: CC-BY-4.0
+  github: https://github.com/lucformalmethodscourse/lucformalmethodscourse.github.io
+  exclude:
+    - examples/**
+    - README.md
+
+site:
+  template: book-theme
+  options:
+    folders: true
