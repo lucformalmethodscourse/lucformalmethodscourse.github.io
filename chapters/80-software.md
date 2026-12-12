@@ -54,7 +54,7 @@ This option will give you an advanced development environment with code completi
 
 - [Java 21 LTS recommended](https://www.oracle.com/java/technologies/downloads/#java21)
 
-- [Git](http://git-scm.com/) distributed version control system (usually preinstalled on Mac OS and Linux)
+- [Git](https://git-scm.com/) distributed version control system (usually preinstalled on Mac OS and Linux)
 
   - recommended installation option on Windows: *Use Git and optional Unix tools from the Windows Command Prompt*
   - optional on any platform, especially when not an IDE: [some GUI-based Git client](https://git-scm.com/downloads/guis)
@@ -77,7 +77,7 @@ This option will give you an advanced development environment with code completi
   - for the following steps, make sure you have no projects open and are looking at the welcome window as in the attached screenshot
   - *JDK configuration*: IntelliJ IDEA > Configure > Project Defaults > Project Structure > Platform Settings > SDKs > + > JDK > navigate to the installation directory of your Java 21 JDK > OK
 
-- conventional text editor (OK for general development but not recommended for working with Alloy or PlusCal/TLA+, though one can use them with the standalone [TLA Toolbox](http://lamport.azurewebsites.net/tla/tla.html))
+- conventional text editor (OK for general development but not recommended for working with Alloy or PlusCal/TLA+, though one can use them with the standalone [TLA Toolbox](https://lamport.azurewebsites.net/tla/tla.html))
 
   - Emacs
   - vim
@@ -95,7 +95,7 @@ Install via the extensions tool in the VS Code toolbar:
 - Alloy
 - Alloy VSCode
 - TLA+
-- Conceal, recommended for nicer rendering of mathematical symbols in TLA+ (see [here](https://github.com/tonsky/FiraCode/wiki/VS-Code-Instructions) and [here](https://github.com/coq-community/vsc-conceal) for instructions)
+- Conceal, recommended for nicer rendering of mathematical symbols in TLA+ (see [here](https://github.com/tonsky/FiraCode/wiki/VS-Code-Instructions) and [here](https://github.com/rocq-archive/vsc-conceal) for instructions)
 
 When running VS Code locally, autosave isn't on by default, and you need to save your files manually: When there is a solid circle on the file's tab, it's not saved yet.
 I strongly recommend turning on autosave so your local instance of VS Code works the same way as browser-based instances:
@@ -117,15 +117,15 @@ I strongly recommend turning on autosave so your local instance of VS Code works
 
 - Create a GitHub account if you don't already have one.
 - Get the [GitHub Student Developer Pack](https://education.github.com/pack/join) using your official `@luc.edu` address. This will give you free unlimited private repositories.
-- Find and follow a few practitioners you respect. For example, I follow [these developers](https://github.com/klaeufer/following). You'll probably recognize a number of them.
-- Review [these notes](https://guides.github.com/activities/contributing-to-open-source) to understand the community-based development process.
-- For credit toward class participation, create some meaningful [GitHub issues](https://guides.github.com/features/issues) and/or [GitHub pull requests](https://help.github.com/articles/using-pull-requests) for one or more of our [course examples](https://github.com/lucformalmethodscourse). (Make sure to navigate to the original repos as these forks do not have their own issue trackers). These can be functional or nonfunctional enhancements, requests for clarification, etc.
+- Find and follow a few practitioners you respect. For example, I follow [these developers](https://github.com/klaeufer?tab=following). You'll probably recognize a number of them.
+- Review [these notes](https://docs.github.com/en/get-started/exploring-projects-on-github/contributing-to-open-source) to understand the community-based development process.
+- For credit toward class participation, create some meaningful [GitHub issues](https://docs.github.com/en/issues/tracking-your-work-with-issues/learning-about-issues/about-issues) and/or [GitHub pull requests](https://docs.github.com/en/pull-requests/reference/pull-requests) for one or more of our [course examples](https://github.com/lucformalmethodscourse). (Make sure to navigate to the original repos as these forks do not have their own issue trackers). These can be functional or nonfunctional enhancements, requests for clarification, etc.
 - To enhance your visibility in the professional community, start doing the same for some open-source projects you are interested in.
 
-You may find both of these cheat sheets useful:
+You may find these Git references useful.
 
-- [GitHub](https://education.github.com/git-cheat-sheet-education.pdf)
-- [GitLab](https://about.gitlab.com/images/press/git-cheat-sheet.pdf) (includes useful diagrams)
+- [GitHub Git cheat sheet](https://education.github.com/git-cheat-sheet-education.pdf)
+- [GitLab’s common Git commands](https://docs.gitlab.com/topics/git/commands/)
 
 ## Remote participation
 

@@ -2,10 +2,6 @@
 
 # Foundations in Discrete Structures
 
-% https://www.cmor-faculty.rice.edu/~heinken/latex/symbols.pdf
-
-% https://milde.users.sourceforge.net/LUCR/Math/mathpackages/amssymb-symbols.pdf
-
 ## Propositional Logic
 
 Propositional logic, also known as propositional calculus or boolean logic, is a branch of logic that deals with propositions and their combinations using logical connectives.
