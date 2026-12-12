@@ -4,7 +4,7 @@
 
 These are the official course syllabi for the most recent section(s) of this course.
 
-## Course: COMP 335/435 Formal Methods in Software Engineering
+**Course: COMP 335/435 Formal Methods in Software Engineering**
 
 - Prerequisites:
   [COMP 272](https://catalog.luc.edu/course-search/?details&srcdb=2025&code=COMP%20272) / [COMP 400C](https://catalog.luc.edu/course-search/?details&srcdb=2025&code=COMP%20400C)

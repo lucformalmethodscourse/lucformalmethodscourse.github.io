@@ -84,10 +84,7 @@ See also <https://doi.org/10.6084/m9.figshare.22257274>.
 ```{admonition} TODO
 :label: todo-indices
 
-Indices and tables (put at end of TOC above)
-
-* `genindex`
-* `modindex`
+Add indices and tables at the end of the table of contents.
 ```
 
 ```{admonition} TODO

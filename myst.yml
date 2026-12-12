@@ -2,7 +2,7 @@ version: 1
 
 project:
   title: "COMP 335/435: Formal Methods"
-  subtitle: "Loyola University Chicago • Department of Computer Science"
+  subtitle: "Loyola University Chicago, Department of Computer Science"
   authors:
     - name: Konstantin Läufer
       affiliation: Loyola University Chicago
@@ -14,9 +14,11 @@ project:
     - pattern: 'chapters/*.md'
   license: CC-BY-4.0
   github: https://github.com/lucformalmethodscourse/lucformalmethodscourse.github.io
-  exclude:
-    - examples/**
-    - README.md
+  exports:
+    - format: tex
+      top_level: chapters
+      template: plain_latex_book
+      output: _build/latex/formalmethods.tex
 
 site:
   template: book-theme

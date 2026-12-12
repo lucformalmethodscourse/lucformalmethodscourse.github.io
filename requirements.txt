@@ -1,8 +1,0 @@
-sphinx
-sphinx-reredirects
-sphinx-rtd-theme
-sphinxcontrib-bibtex
-sphinxcontrib-proof
-sphinx-exercise
-furo
-sphinx-copybutton

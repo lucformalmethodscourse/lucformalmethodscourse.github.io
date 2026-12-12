@@ -227,7 +227,8 @@ Arbitrary<ActionChain<SimpleQueue<String>>> simpleQueueActions() {
 }
 
 @Property
-void checkSimpleQueue(@ForAll("simpleQueueActions") final ActionChain<SimpleQueue<String>> chain) {
+void checkSimpleQueue(
+    @ForAll("simpleQueueActions") final ActionChain<SimpleQueue<String>> chain) {
   chain.run();
 }
 ```

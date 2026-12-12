@@ -1,0 +1,25 @@
+# COMP 335/435: Formal Methods in Software Engineering
+
+[Lecture notes](https://lucformalmethodscourse.github.io/) for COMP 335/435 at [Loyola University Chicago](https://luc.edu), taught by [Konstantin Läufer](https://github.com/klaeufer). The course focuses on formal methods for contemporary software engineering practice.
+
+The notes are under construction for spring 2027.
+
+## Build the course
+
+Use Node.js 22 and MyST Markdown. Run these commands from the repository root.
+
+```sh
+npm install --global mystmd@1.15.0
+myst build --html --strict
+```
+
+The website is in `_build/html/`. MyST uses `chapters/index.md` as the home page and orders the other Markdown files in `chapters/` by filename. The syllabi appendix includes the files in `chapters/syllabi/`.
+
+To build the PDF, install TeX Live with latexmk and run
+
+```sh
+myst build --tex --strict
+latexmk -cd -pdf -interaction=nonstopmode -halt-on-error _build/latex/formalmethods.tex
+```
+
+The release file is `_build/latex/formalmethods.pdf`.

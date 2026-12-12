@@ -96,7 +96,7 @@ See also [this reference](https://people.cs.aau.dk/~kgl/ESV04/exercises/#Exercis
 
 ## Exercises
 
-```{exercise} Group Activity: River Crossing
+```{admonition} Group Activity: River Crossing
 **Learning Objectives**
 
 An understanding of
@@ -116,7 +116,7 @@ You may work on the [wolf, goat, and cabbage puzzle](https://en.wikipedia.org/wi
 Each individual student who participated in the activity should submit a screenshot of their work completed by the end of the session.
 ```
 
-```{exercise} Group Activity: Bounded Buffer
+```{admonition} Group Activity: Bounded Buffer
 **Learning Objectives**
 
 An understanding of
