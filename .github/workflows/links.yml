@@ -1,0 +1,44 @@
+name: External link audit
+
+on:
+  schedule:
+    - cron: '17 11 * * 1'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/links.yml
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Check external Markdown links
+        id: audit
+        uses: lycheeverse/lychee-action@v2.9.0
+        with:
+          lycheeVersion: v0.24.2
+          args: >-
+            --no-progress --verbose --scheme http --scheme https --exclude-all-private
+            --host-concurrency 2 --host-request-interval 500ms
+            --max-retries 2 --retry-wait-time 3 --timeout 25
+            -- README.md preface.md 'chapters/**/*.md'
+          jobSummary: true
+          fail: false
+
+      - name: Distinguish link findings from checker failures
+        env:
+          STATUS: ${{ steps.audit.outputs.exit_code }}
+        run: |
+          case "$STATUS" in
+            0) ;;
+            2) echo "::warning::Review the job summary for broken links, blocked requests and redirects." ;;
+            *) echo "::error::Lychee failed with status $STATUS"; exit 1 ;;
+          esac
