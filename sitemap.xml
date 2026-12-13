@@ -26,9 +26,6 @@
     <loc>http://pre.render/chapters/rtverification</loc>
   </url>
   <url>
-    <loc>http://pre.render/chapters/summary</loc>
-  </url>
-  <url>
     <loc>http://pre.render/chapters/software</loc>
   </url>
   <url>
@@ -36,8 +33,5 @@
   </url>
   <url>
     <loc>http://pre.render/chapters/syllabi</loc>
-  </url>
-  <url>
-    <loc>http://pre.render/chapters/todo</loc>
   </url>
 </urlset>

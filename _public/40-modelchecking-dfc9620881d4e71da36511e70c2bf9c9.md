@@ -48,10 +48,9 @@ Examples:
 
 In these use cases, we model threads explicitly as finite state machines based on the underlying control flow graph.
 
-Examples:
+Example:
 
 - [Shared variable updated by multiple concurrent threads](https://github.com/lucformalmethodscourse/simpleconcurrency-tla)
-- Data structure shared among multiple concurrent clients (TODO)
 
 These references contain more background material on [concurrency in general](https://arxiv.org/abs/1705.02899) and the [extent of nondeterminism resulting from concurrent activities in a system](https://lucproglangcourse.github.io/60-concurrency.html#understanding-the-extent-of-nondeterminism), which can quickly become unwieldy even with a small number of concurrent threads.
 
