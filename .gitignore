@@ -1,12 +1,7 @@
 Thumbs.db
 .DS_Store
-obj/
-build/
 _build/
-examples/
 *~
 \#*\#
 *.bak
-Pipfile*
-.venv/
 .vscode/
