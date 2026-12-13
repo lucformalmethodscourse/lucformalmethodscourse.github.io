@@ -11,7 +11,6 @@
 
 ```{include} chapters/index.md
 :start-at: ## AI Disclosure
-:end-before: ```{admonition} TODO
 ```
 
 Course version {course-version}`Unknown`
