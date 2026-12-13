@@ -7,8 +7,6 @@ project:
     - name: Konstantin Läufer
       affiliation: Loyola University Chicago
       orcid: 0000-0002-7548-0876
-  bibliography:
-    - chapters/refs.bib
   toc:
     - file: chapters/index.md
     - pattern: 'chapters/*.md'
