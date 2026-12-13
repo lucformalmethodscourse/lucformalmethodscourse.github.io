@@ -129,12 +129,6 @@ In natural language, this translates to:
 
 Predicate logic allows for the expression of more complex and nuanced statements about the world compared to propositional logic. Its use of quantifiers and predicates enables detailed analysis of the properties of objects and their relationships.
 
-```{admonition} TODO
-:label: todo-foundations
-
-Add material on Sets, Proofs, and Induction
-```
-
 ## Further Reading
 
 - [wikipedia.org/wiki/Propositional_calculus](https://en.wikipedia.org/wiki/Propositional_calculus)

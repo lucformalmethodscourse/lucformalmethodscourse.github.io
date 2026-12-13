@@ -95,15 +95,3 @@ See also <https://doi.org/10.6084/m9.figshare.22257274>.
 You may share and adapt the original lecture notes, exercises, and diagrams under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit Konstantin Läufer, link to [these course notes](https://lucformalmethodscourse.github.io/) and the license, and indicate any changes.
 
 The [MIT License](https://opensource.org/license/mit) covers original code examples and formal specifications, including those embedded in the notes, as well as build scripts and infrastructure. Third-party materials retain their respective licenses.
-
-```{admonition} TODO
-:label: todo-indices
-
-Add indices and tables at the end of the table of contents.
-```
-
-```{admonition} TODO
-:label: todo-projects
-
-add sample projects, activities, tests, and (tiered) master list for presentations
-```

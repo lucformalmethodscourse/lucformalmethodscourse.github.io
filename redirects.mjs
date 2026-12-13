@@ -4,8 +4,8 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 const root = '_build/html';
 const chapters = [
   '10-overview', '15-softwareengineering', '20-foundations', '30-testing',
-  '35-specification', '40-modelchecking', '50-rtverification', '70-summary',
-  '80-software', '85-resources', '90-syllabi', '95-todo',
+  '35-specification', '40-modelchecking', '50-rtverification',
+  '80-software', '85-resources', '90-syllabi',
 ];
 
 /** Fail the build if a destination page or syllabus section has moved. */
@@ -30,6 +30,14 @@ for (const chapter of chapters) {
 redirect('testing', '/chapters/testing/');
 redirect('genindex', '/');
 redirect('search', '/');
+
+// Preserve both Sphinx and MyST bookmarks for retired pages.
+for (const chapter of ['70-summary', '95-todo']) {
+  redirect(chapter, '/');
+  const path = `chapters/${chapter.slice(3)}`;
+  mkdirSync(`${root}/${path}`, { recursive: true });
+  redirect(`${path}/index`, '/');
+}
 
 mkdirSync(`${root}/syllabi`, { recursive: true });
 redirect('syllabi/2022Fall', '/chapters/syllabi/#sections-335-001-488-335-fall-2022');

@@ -44,9 +44,3 @@ The letters refer to the successive levels of learning from the cognitive domain
 - C: comprehend/understand the concept
 - A: apply the technique
 - analyze/evaluate/create (advanced levels)
-
-```{admonition} TODO
-:label: todo-bloom
-
-map Bloom levels to course outline
-```
