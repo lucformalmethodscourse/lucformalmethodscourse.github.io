@@ -4,7 +4,7 @@
 
 Two processes both claim the same resource. The specification says that a process may own several resources. It never says how many processes may own the **same** resource. There is no implementation yet, but there is already a bug to investigate.
 
-In {ref}`chapter-theoremproving`, you constructed a proof that a conclusion follows from assumptions. Here you'll ask a complementary question: **what do these assumptions still permit?** You'll translate a class diagram into a relation, find a missing constraint, and then repair a dependency manager whose operations can create a cycle. We'll use Alloy 6, but the workflow transfers: state the rule, look for a violation, and check that your repair still permits useful behavior.
+In {ref}`chapter-theoremproving`, you constructed a proof that a conclusion follows from assumptions. Here you'll ask a complementary question: **what do these assumptions permit?** A good specification admits at least one instance, permits the scenarios we want, and excludes the ones we don't. Those are three different questions. You'll use Alloy 6 to answer them for a resource manager, a dependency graph, and a bounded queue.
 
 ## Can two processes own the same resource?
 
@@ -20,7 +20,7 @@ Which row is wrong? No row is wrong by itself. The last two rows **together** vi
 
 ### Run the model before you check it
 
-Open the [Alloy Analyzer](https://alloytools.org/download.html) and save this block as `ownership.als`. Each of the three model blocks in this chapter belongs in a separate `.als` file. The commands were checked with Alloy 6.2.0.
+Open the [Alloy Analyzer](https://alloytools.org/download.html) and save this block as `ownership.als`. The chapter has three standalone models; the two shorter ownership experiments below are additions to scratch copies, not standalone files. The commands were checked with Alloy 6.2.0.
 
 ```alloy
 // Resource ownership: the association starts out unrestricted in both directions.
@@ -35,7 +35,8 @@ pred exclusiveOwnership {
 /** Does exclusive ownership follow from the declarations alone? */
 assert Exclusive { exclusiveOwnership }
 
-// Require at least one link so the first visualization has something to inspect.
+// First ask whether the declarations admit anything; then ask for a useful example.
+anyOwnership: run {} for 3
 showOwnership: run { some owns } for 3 but exactly 2 Process, exactly 2 Resource
 oneProcess: check Exclusive for 3 but exactly 1 Process, exactly 1 Resource
 twoProcesses: check Exclusive for 3 but exactly 2 Process, exactly 1 Resource
@@ -44,8 +45,8 @@ showFree: run { some owns and (some resource: Resource | no resource.~owns) }
   for 3 but exactly 2 Process, exactly 2 Resource
 ```
 
-1. Select `showOwnership` in the **Execute** menu. Open the instance in the Visualizer. Find the two `Process` atoms and the two `Resource` atoms; each `owns` arrow represents one ordered pair. If an unconnected atom is hidden in your graph view, inspect the instance as text or a table.
-2. Ask for another instance. Which arrows changed? Which signature sizes stayed fixed? An instance is an example of what the description permits, not a run of an operating system.
+1. Select `anyOwnership` in the **Execute** menu. The empty braces add no condition to the search. An instance with zero processes and zero resources is legal here. If the Visualizer shows no domain objects, that can still be a successful result: **an empty instance is not the same as no instance**.
+2. Select `showOwnership`. Find the two `Process` atoms and the two `Resource` atoms; each `owns` arrow represents one ordered pair. If an unconnected atom is hidden in the graph view, inspect the instance as text or a table. Ask for another instance. Which arrows changed? Which signature sizes stayed fixed? These are examples of what the description permits, not runs of an operating system.
 3. Predict the results of `oneProcess` and `twoProcesses` before executing them. Both check `Exclusive`; only the scope changes.
 
 A **signature** (`sig`) declares a set of atoms, and a **field** declares a relation. `owns: set Resource` lets each process own zero or more resources. Changing `set` to `lone` would constrain the number of resources **per process**, not the number of processes **per resource**. To count owners, reverse the arrows with `~owns`, then use join (`.`) to follow those reversed arrows from `resource`. `lone resource.~owns` says that the resulting set contains at most one atom. Compare `one` (exactly one) and `some` (at least one).
@@ -61,14 +62,52 @@ Now add `fact { exclusiveOwnership }` in a scratch copy. The two-process check n
 
 ## What did the analyzer establish?
 
-Read a `fact` as an assumption about the model. A `pred` names a formula; it doesn't impose that formula just by being defined. An `assert` states something you expect to follow. If $M$ describes the model and $P$ a condition, then `run` on $P$ looks for $M \land P$, while `check` on $P$ looks for $M \land \neg P$.
+Read a `fact` as an assumption about the model. A `pred` names a formula; it doesn't impose that formula just by being defined. An `assert` states something you expect to follow. If $M$ describes the model, $D$ a desired scenario, and $P$ a required property, the three questions lead to three searches:
 
-| Command | If a result is found | If a completed search finds none |
-|---|---|---|
-| `run` | At least one permitted instance satisfies the requested condition | No such instance exists within the scope |
-| `check` | A permitted instance violates the assertion | No such violation exists within the scope |
+| Question | Search for an instance satisfying | Alloy command | If the completed search finds none |
+|---|---|---|---|
+| Is the specification satisfiable? | $M$ | `run {}` | No legal instance in scope |
+| Does it permit this desired scenario? | $M \land D$ | `run` with the scenario | No witness for that scenario in scope |
+| Does it rule out violations of the property? | $M \land \neg P$ | `check` the assertion | No counterexample in scope |
 
-A timeout is neither result. Nor does “no counterexample” tell you that the model admits any interesting instances, or even that it admits an instance at all. Pair a safety check with a `run` for a behavior you intended to keep.
+A timeout is not a completed search. A specification is **inconsistent** if nothing satisfies it. It is **overconstrained** if it rules out a scenario we wanted and **underconstrained** if it allows a violation we meant to forbid. The same specification can be too restrictive in one respect and too permissive in another.
+
+### Does the specification have a model?
+
+Open a fresh scratch copy of `ownership.als` and append the block below. The three facts apply to the **same** configuration: there is at least one resource, every resource has an owner, and all resources start unowned. Before running the commands, predict whether two opposing assertions can both come back with no counterexample.
+
+```alloy
+// Intentionally inconsistent: diagnose the requirements before trusting the checks.
+fact ResourceExists { some Resource }
+fact OwnershipRequired { all resource: Resource | some resource.~owns }
+fact StartsUnowned { no owns }
+
+/** Opposing claims about whether any ownership link exists. */
+assert NoOwnership { no owns }
+assert SomeOwnership { some owns }
+
+check NoOwnership for 3
+check SomeOwnership for 3
+```
+
+Rerun `anyOwnership`, then run both new checks. The `run` finds **no instance**, and both checks find **no counterexample**. A check can only report a violation in a legal instance, and these facts leave it none to examine. This is *vacuous satisfaction*: the implication “if the facts hold, then the assertion holds” has no case in which its premise is true. The ownership requirement can also be vacuous in a **legal** instance: remove only `ResourceExists` and Alloy can find a configuration with no resources. Then “every resource has an owner” is true because there is no resource to check. Keep these failure modes separate: one has no legal instance; the other has an instance but not the one we intended.
+
+### Could the scope itself be too small?
+
+An instance demonstrates satisfiability. No instance found means only that the completed search found none **within its bounds**. In another fresh copy of `ownership.als`, add the following experiment:
+
+```alloy
+// Inventory requirement: compare two bounds without changing the specification.
+fact MinimumInventory {
+  #Resource >= 3
+  #Process >= 2
+}
+
+tooFewResources: run {} for 3 but 2 Process, 2 Resource
+enoughResources: run {} for 3 but 2 Process, 3 Resource
+```
+
+The first search finds no instance; the second finds one. The requirement didn't change. The first scope couldn't represent three resources. In the contradiction experiment, by contrast, once a resource exists it must be both owned and unowned; adding atoms cannot resolve that conflict.
 
 `for 3` provides a default upper bound for the example's object signatures; `exactly 2 Process` requires two process atoms instead of allowing up to two. The one-process result wasn't evidence that we'd repaired the design: we'd made the two-owner scenario impossible **by the scope alone**. The practical idea behind the *small-scope hypothesis* is that many mistakes have small witnesses, not that all mistakes do. One reason bounds matter is that each possible ownership pair can be represented by a Boolean choice. With three processes and two resources there are six such choices, or $2^6 = 64$ candidate ownership relations before applying constraints. The analyzer uses SAT solving rather than showing you those candidates one by one.
 
@@ -138,7 +177,7 @@ The Visualizer displays a finite sequence of states with a loop from the last on
 | Reachability guard | Up to four tasks and six steps (also try the smaller checks) | No counterexample in the completed searches |
 | Reachability guard | Exactly three tasks, up to four steps | `showChain` and `showSharing` each find a witness |
 
-Notice what changed: an **operation**, not the assertion. To see why the witness queries matter, try changing the transition fact to `always stay`. The assertion still passes in scope, but neither witness exists. A dependency manager that never adds dependencies isn't the design we wanted.
+Notice what changed: an **operation**, not the assertion. To see why the witness queries matter, try changing the transition fact to `always stay`. A graph that stays empty is still a legal trace, and the acyclicity check still finds no counterexample. But neither `showChain` nor `showSharing` finds a witness. This model is satisfiable yet overconstrained: we wanted a dependency manager that could add edges, not just one that never creates cycles.
 
 ## Extended example: Specify the bounded FIFO queue
 
@@ -226,7 +265,7 @@ Read `offer` as two contracts. When there is space the result must be `Accepted`
 
 `#current` counts index–item pairs, so it counts both occurrences in `[7, 7]`. `4 Int` is a four-bit signed integer scope, and `4 seq` allows sequences of length up to four. Neither sets the queue's capacity; the contract sets it to **three**. If the sequence scope were three, the analyzer couldn't show a fourth item even if the offer guard were wrong.
 
-All four checks find no counterexample in their stated scopes. All four `run` commands find instances. In `showFullHistory`, rename the four distinct atoms in your head to `7`, `9`, `2`, and `4` in offer order. Inspect the before-and-after contents at the fourth offer: the sequence remains `[7, 9, 2]`. The later polls return `7`, `9`, `2`, then no item, just as in the testing chapter. Follow the loop arrow if the final empty poll doesn't get a new panel: an empty-to-empty transition can loop back to the same state. `showDuplicate` needs only **one** item atom to describe two queued occurrences.
+All four checks find no counterexample in their stated scopes, and all four `run` commands find instances. `showEmptyPoll` already establishes that the model permits a history; `showFullHistory` shows something an always-empty queue could not do: fill, reject an extra offer, and drain in order. In that trace, rename the four distinct atoms to `7`, `9`, `2`, and `4` in offer order. At the fourth offer the sequence remains `[7, 9, 2]`. The later polls return `7`, `9`, `2`, then no item, just as in the testing chapter. Follow the loop arrow if the final empty poll doesn't get a new panel: an empty-to-empty transition can loop back to the same state. `showDuplicate` needs only **one** item atom to describe two queued occurrences.
 
 Try three independent mutations in scratch copies; restore the original after each experiment:
 
@@ -246,17 +285,18 @@ The Java tests execute an implementation. These queries explore a specification.
 | Interactive theorem proving | Formal statement, assumptions, and proof | A checked proof establishes the formal statement under its assumptions; a rejected tactic is not a counterexample |
 | Bounded relational analysis | Relations, constraints, and permitted behaviors | A counterexample shows what the model fails to rule out; no counterexample rules out violations only in the completed scope |
 
-For any of today's results, ask: **What artifact was analyzed? What property was stated? Which assumptions and bounds mattered? What remains unchecked?** For the dependency manager, for example, we checked acyclicity of a modeled graph, not whether real build tools obey the guarded operation or whether a build eventually completes.
+The same habit applies beyond Alloy. In {ref}`chapter-theoremproving`, `closedHeatingIsReachable` is a witness that the microwave model actually permits heating with the door closed. The safety proof alone wouldn't tell us that. In any module, ask: **What artifact was analyzed? What property was stated? Which assumptions and bounds mattered? What remains unchecked?** For the dependency manager, we checked acyclicity of a modeled graph, not whether real build tools obey the guarded operation or whether a build eventually completes.
 
 ## Practice
 
 1. **Read the arrows.** Add mandatory exclusive ownership instead of optional exclusive ownership. Before running anything, identify which ownership witness this should rule out. Can one process still own two resources?
 2. **Change only the scope.** Find the smallest object counts that expose two owners. Explain why increasing only the number of resources can't fix the one-process experiment.
-3. **Revisit the relay.** Draw a three-task graph where the relay conclusion fails for direct edges. Explain which hypothesis of the Lean theorem fails, then repeat the argument using `^needs`.
-4. **Break a repair.** Change the graph guard from `*needs` to `^needs`. Predict the shortest bad history and choose a scope that can display it. Then write a witness query that tells a useful model apart from one that can only stay put.
-5. **Check a different queue history.** Ask for an offer, a poll, another offer of the same item, and a second poll. How does the trace differ from `showDuplicate`? Remove the frame condition from the empty `poll` branch and design a check that detects the change.
-6. **Model a new domain.** For a package manager, model dependency and conflict relations. Can two packages each be installed on their own, yet have no legal joint installation? For a sensor network, which single link failures can disconnect a chosen node? For either, name a witness you want to retain when you strengthen the constraints.
-7. **COMP 435 extension: circular wait.** Model processes, exclusive ownership, and outstanding requests. Find a circular wait, then state what assumptions about blocking, release, and alternative resources would be necessary to call that instance a deadlock.
+3. **Diagnose an inconsistency.** Keep the requirements that resources exist and start unowned. Which remaining fact conflicts with them? In a scratch copy, repair the specification so resources can be acquired later without allowing two simultaneous owners. If you stay with a static model, state which part of “later” your repair cannot yet express. Use a `run` for the all-free configuration and explain what additional witness you'd want from a behavioral model.
+4. **Revisit the relay.** Draw a three-task graph where the relay conclusion fails for direct edges. Explain which hypothesis of the Lean theorem fails, then repeat the argument using `^needs`.
+5. **Break a repair.** Change the graph guard from `*needs` to `^needs`. Predict the shortest bad history and choose a scope that can display it. Then write a witness query that tells a useful model apart from one that can only stay put.
+6. **Check a different queue history.** Ask for an offer, a poll, another offer of the same item, and a second poll. How does the trace differ from `showDuplicate`? Remove the frame condition from the empty `poll` branch and design a check that detects the change.
+7. **Model a new domain.** For a package manager, model dependency and conflict relations. Can two packages each be installed on their own, yet have no legal joint installation? For a sensor network, which single link failures can disconnect a chosen node? For either, name a witness you want to retain when you strengthen the constraints.
+8. **COMP 435 extension: circular wait.** Model processes, exclusive ownership, and outstanding requests. Find a circular wait, then state what assumptions about blocking, release, and alternative resources would be necessary to call that instance a deadlock.
 
 ## Where we go next
 
