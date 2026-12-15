@@ -21,8 +21,9 @@ In Lean, a proposition is a type in `Prop`, and a proof is a term of that type. 
 
 /-- A proof of the premise and a proof of the implication yield the conclusion. -/
 theorem applyImplication (P Q : Prop) : (P → Q) → P → Q := by
-  intro hRule hPremise             -- Put both assumptions in the local context; the goal is Q.
-  exact hRule hPremise             -- Supply a term of type Q by applying the rule to the premise.
+  intro hRule hPremise                   -- Name the assumptions in order; the goal is now Q.
+  have hConclusion : Q := hRule hPremise -- hRule takes a proof of P and gives a proof of Q.
+  exact hConclusion                     -- Use the named proof of Q to close the goal.
 ```
 
 After `intro`, the important part of the goal display looks like this:
@@ -34,7 +35,21 @@ hPremise : P
 ⊢ Q
 ```
 
-Above `⊢` is what you may use; after `⊢` is what you still owe. Try temporarily replacing the last line with `exact hPremise`. Lean objects because the term has type `P` and the goal requires `Q`. Restore the original line and check that no goals remain. A failed tactic tells you that this proof step doesn't work; it doesn't tell you that the theorem is false.
+Above `⊢` is what you may use; after `⊢` is what you still owe. After `have`, the display looks like this:
+
+```text
+P Q : Prop
+hRule : P → Q
+hPremise : P
+hConclusion : Q
+⊢ Q
+```
+
+`hConclusion : Q` says that `hConclusion` is a proof of `Q`. The goal is still `Q`: `have` adds the proof to the local context, but doesn't use it to close the goal. Move the cursor to the end of `exact hConclusion` and check that no goals remain.
+
+Try temporarily replacing the last line with `exact hPremise`. Even though `hConclusion` is available, `exact` checks the term you give it. `hPremise` has type `P`, but the goal requires `Q`. Restore `exact hConclusion` and check that no goals remain. A failed tactic tells you that this proof step doesn't work; it doesn't tell you that the theorem is false.
+
+Once you can read the three steps, you can replace the last two with `exact hRule hPremise`. Unlike `intro hRule hPremise`, which takes two names, `exact hRule hPremise` takes **one term**: the result of applying `hRule` to `hPremise`. It's the same proof of `Q`, supplied directly instead of given a name first.
 
 The [official guide to tactics](https://lean-lang.org/theorem_proving_in_lean4/Tactics/) covers more tools for working with goals. For now, it's more useful to predict what a tactic will do than to memorize a long list.
 
