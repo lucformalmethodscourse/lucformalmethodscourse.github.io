@@ -99,6 +99,10 @@ Automated unit tests make it practical to repeat small checks after each change.
 
 Distinguish a failed assertion from a setup error, unexpected exception, or timeout. A failing assertion compares an observation with an expected result; a crash or timeout may prevent that comparison entirely. Record enough context to reproduce the failure, including the generated input or action sequence when applicable.
 
+```{tip} Choosing cases with ZOMBIES
+James Grenning's [ZOMBIES mnemonic](https://blog.wingman-sw.com/tdd-guided-by-zombies) helps you decide what to test next. Start with **Zero**, **One**, and **Many**: try a fresh queue, then one item, then several. Look for **Boundary** behavior (empty or full), check what the **Interface** promises (return a value or throw?), and exercise **Exceptional** behavior (such as a rejected offer). Keep the scenarios and solutions **Simple**. This is a prompt for choosing cases, not a coverage guarantee.
+```
+
 ### Stateless testing: palindrome recognition
 
 A palindrome reads the same in either direction. Here the input is a non-null string of lowercase ASCII letters, comparisons are exact, and the empty string counts as a palindrome. The recognizer is *stateless*: the answer for `radar` does not depend on which strings you checked before it.
@@ -234,7 +238,7 @@ Consider a queue of capacity three. `offer` adds to the tail and returns `true` 
 |---|---|---|
 | Poll | `null` | Polling an empty queue |
 | Offer 7, offer 9, poll, poll | `true`, `true`, `7`, `9` | FIFO order |
-| Offer 7, offer 9, offer 2, offer 4, poll | `true`, `true`, `true`, `false`, `7` | Capacity and preservation of the oldest item |
+| Offer 7, offer 9, offer 2, offer 4, poll four times | `true`, `true`, `true`, `false`, `7`, `9`, `2`, `null` | Rejection at capacity without losing, replacing, or reordering items |
 
 As with the palindrome, the property compares observable results with an independently expressed specification. Let $Q(h)$ be the implementation's responses to history $h$, and $M(h)$ the list model's responses. For the set $\mathcal{H}$ of finite histories of offers and polls, the property is:
 
@@ -299,6 +303,21 @@ class BoundedQueueTest {
     expect(9, queue.poll(), "second poll");
   }
 
+  /** Rejects an offer at capacity without changing which items can be polled. */
+  @Example
+  void fullQueueRejectsOfferAndPreservesContents() {
+    var queue = new BoundedQueue();
+    expect(true, queue.offer(7), "first offer");
+    expect(true, queue.offer(9), "second offer");
+    expect(true, queue.offer(2), "offer at the last available slot");
+    expect(false, queue.offer(4), "offer to a full queue");
+    // Drain the queue: returning false alone doesn't show that its contents survived.
+    expect(7, queue.poll(), "first original item");
+    expect(9, queue.poll(), "second original item");
+    expect(2, queue.poll(), "third original item");
+    expect(null, queue.poll(), "no extra item");
+  }
+
   /** Generates bounded histories including empty histories and repeated actions. */
   @Provide
   Arbitrary<List<Action>> histories() {
@@ -338,9 +357,40 @@ class BoundedQueueTest {
 }
 ```
 
-**Try a one-line fault.** In a local copy, change `items.size() >= CAPACITY` to `items.size() > CAPACITY`. The two example tests still pass. A history of four offers exposes the bug: the model rejects the fourth while the implementation accepts it. Run the property and inspect the reported shrink and seed. Then restore the guard and add a regression test for rejecting an offer to a full queue. Keep the generated test too: it can explore histories the regression test doesn't cover.
+**Try a one-line fault.** In a local copy, change `items.size() >= CAPACITY` to `items.size() > CAPACITY`. The empty-queue and two-item examples still pass, but `fullQueueRejectsOfferAndPreservesContents` fails on the fourth offer. The generated property can expose the same fault and shrink a failing history. Compare its report with the named example, then restore the guard. Keep both tests: the example targets a known boundary, while the property explores other histories too.
 
 Notice that the property compares *responses*, not private fields. A bug that silently changes the queue while returning the expected result may only become observable through a subsequent poll. A generator that never polls after a rejection would give weaker evidence about that part of the contract.
+
+### Testing an expected rejection or exception
+
+An operation that cannot complete can still behave correctly. The full-queue test passes when `offer` returns `false` **and** preserves the existing items. An unexpected exception, a successful fourth offer, or a changed poll result would instead fail the test.
+
+When the interface promises an exception, check the specified type and keep the check focused on the one call expected to throw. For example, Java's [`Queue.remove()`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Queue.html#remove()) throws `NoSuchElementException` on an empty queue, whereas `poll()` returns `null`. The following standalone jqwik example checks `remove()` without changing the teaching queue's `poll()` contract.
+
+```java
+import java.util.ArrayDeque;
+import java.util.NoSuchElementException;
+import java.util.Queue;
+import net.jqwik.api.Example;
+
+/** Tests the exception promised by the Java Queue interface for an empty queue. */
+class QueueExceptionTest {
+  /** Passes only when removal from the empty queue throws the documented exception. */
+  @Example
+  void removeFromEmptyQueueThrows() {
+    Queue<Integer> queue = new ArrayDeque<>();
+    // Keep setup outside the try so only the operation under test can satisfy the check.
+    try {
+      queue.remove();
+    } catch (NoSuchElementException expected) {
+      return;
+    }
+    throw new AssertionError("Expected remove() to throw NoSuchElementException");
+  }
+}
+```
+
+If `remove()` returns normally, the assertion fails. If it throws the wrong kind of exception, that exception escapes and the test fails. Merely checking that *something* threw could hide a defect.
 
 ## Frameworks and Tools
 
