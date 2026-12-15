@@ -166,6 +166,6 @@ In {ref}`chapter-specification`, you'll ask a tool to search for instances and c
 
 ## Further reading
 
-- **[Propositions and Proofs](https://lean-lang.org/theorem_proving_in_lean4/Propositions-and-Proofs/)**, in *Theorem Proving in Lean 4* [@avigad-lean4]. Revisit implication and conjunction, then compare a proof written as a term with one built using tactics.
+- **[*Theorem Proving in Lean 4*: Propositions and Proofs](https://lean-lang.org/theorem_proving_in_lean4/Propositions-and-Proofs/).** Revisit implication and conjunction, then compare a proof written as a term with one built using tactics.
 - **[*Theorem Proving in Lean 4*: Inductive Types](https://lean-lang.org/theorem_proving_in_lean4/Inductive-Types/).** Compare induction on a natural number with induction on the derivation of reachability in the microwave proof.
 - **[*Mathematics in Lean*](https://leanprover-community.github.io/mathematics_in_lean/).** Try the exercises on implication and universal quantification in the Logic chapter. This book uses Mathlib; the examples in our chapter use Lean core only.

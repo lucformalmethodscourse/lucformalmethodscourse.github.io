@@ -122,5 +122,5 @@ In {ref}`chapter-logic`, you'll learn to express conditions like “if the door 
 ## Further reading
 
 - **NASA, [*Systems Engineering Handbook*](https://www.nasa.gov/reference/systems-engineering-handbook/).** Compare how the handbook treats technical requirements, product verification, and product validation. For the door-sensor exercise, ask which evidence belongs under each of the latter two activities.
-- **NIST's Secure Software Development Framework, version 1.1** [@souppaya2022ssdf]. Look for the practices on third-party components and protecting releases. Compare evidence about where a dependency came from with evidence about what it does.
+- **NIST, [*Secure Software Development Framework*, version 1.1](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-218.pdf).** Look for the practices on third-party components and protecting releases. Compare evidence about where a dependency came from with evidence about what it does.
 - **U.S. Office of the National Cyber Director, [*Back to the Building Blocks*](https://bidenwhitehouse.archives.gov/wp-content/uploads/2024/02/Final-ONCD-Technical-Report.pdf).** Revisit the distinction between ruling out a class of memory errors and establishing a system-specific requirement such as door safety.

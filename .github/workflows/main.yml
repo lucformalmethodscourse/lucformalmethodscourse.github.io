@@ -33,6 +33,7 @@ jobs:
       - name: Build HTML
         run: |
           myst build --html --strict --ci
+          node check-references.mjs --html
           node redirects.mjs
           echo lucformalmethodscourse.github.io > _build/html/CNAME
 

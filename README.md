@@ -37,3 +37,7 @@ latexmk -cd -pdf -interaction=nonstopmode -halt-on-error _build/latex/formalmeth
 ```
 
 The release file is `_build/latex/formalmethods.pdf`.
+
+## Maintain the bibliography
+
+Keep direct source links and reading guidance in the chapters. For a new Further reading item, add its record to `references.bib` and register its key in the Additional Resources appendix. Multiple recommendations for sections of *Theorem Proving in Lean 4* share the book's record. Run `node check-references.mjs` to verify coverage; CI also compares the exported reference lists with the source.

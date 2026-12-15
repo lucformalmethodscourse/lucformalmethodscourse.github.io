@@ -72,7 +72,7 @@ Formal methods are used in production systems where the cost of failure is high,
 
 Documented applications show what formal methods can achieve when applied with care:
 
-- **seL4 microkernel:** The original machine-checked proof in Isabelle/HOL established that the seL4 kernel's C implementation refines its abstract specification [@klein2009sel4].
+- **seL4 microkernel:** [Klein et al. (2009)](https://isabelle.in.tum.de/~kleing/papers/sosp09.html) used Isabelle/HOL to prove that the seL4 kernel's C implementation refines its abstract specification.
 
 - **CompCert C compiler:** CompCert is a C compiler whose correctness was mechanically verified in Coq. The proof establishes that the generated assembly preserves the semantics of the source program, ruling out entire classes of compiler-introduced bugs.
 
@@ -108,6 +108,6 @@ In {ref}`chapter-softwareengineering`, we'll look at when different kinds of evi
 
 ## Further reading
 
-- **seL4 verification paper** [@klein2009sel4]. Start with the abstract and note where the proof stops: which artifacts are verified and which are assumed to work?
+- **Klein et al., [*seL4: Formal Verification of an OS Kernel*](https://isabelle.in.tum.de/~kleing/papers/sosp09.html).** Start with the abstract and note where the proof stops: which artifacts are verified and which are assumed to work?
 - **Xavier Leroy, [*Formal Verification of a Realistic Compiler*](https://xavierleroy.org/publi/compcert-CACM.pdf).** Read the introduction for the CompCert case study. Ask why proving a property of source code isn't enough if the compiler can change its meaning.
 - **Newcombe et al., [*How Amazon Web Services Uses Formal Methods*](https://www.amazon.science/publications/how-amazon-web-services-uses-formal-methods).** Read this engineering account for examples of how checking a design can uncover problems before implementation.

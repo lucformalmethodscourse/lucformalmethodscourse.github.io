@@ -31,7 +31,9 @@ jobs:
         run: npm install --global mystmd@1.15.0
 
       - name: Export LaTeX
-        run: myst build --tex --strict --ci
+        run: |
+          myst build --tex --strict --ci
+          node check-references.mjs --tex
 
       - name: Build the release PDF
         uses: xu-cheng/texlive-action@v3

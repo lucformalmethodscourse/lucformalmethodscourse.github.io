@@ -6,7 +6,7 @@ Can you measure four gallons with a three-gallon jug and a five-gallon jug? Can 
 
 All three questions are about **choices over time**. The player chooses a move, the user or timer supplies an event, and the scheduler chooses which thread runs next. In a distributed system, the network can add choices of its own. Instead of programming one order of events, we describe the orders the system **permits** and ask a checker to explore their consequences.
 
-The progression from puzzles through appliances to concurrency adapts our [FIE 2024 paper](https://arxiv.org/abs/2407.21152) and presentation [@laufer2024teaching]. In each investigation, predict a result, run the checker, read the trace, and then decide what needs to change: the model, the property, or an assumption. By the end, you'll be able to build a small state machine, distinguish reachability from safety and progress, and explain what a completed check establishes.
+The progression from puzzles through appliances to concurrency adapts our [FIE 2024 paper](https://arxiv.org/abs/2407.21152) and [presentation](https://figshare.com/articles/presentation/WIP_An_Engaging_Undergraduate_Intro_to_Model_Checking_in_Software_Engineering_Using_TLA_sup_sup_/27226500). In each investigation, predict a result, run the checker, read the trace, and then decide what needs to change: the model, the property, or an assumption. By the end, you'll be able to build a small state machine, distinguish reachability from safety and progress, and explain what a completed check establishes.
 
 ## 1. Puzzles: find a path to a goal
 
@@ -122,7 +122,7 @@ The model records `door` (open or closed), `radiation` (heating on or off), and 
 | `CloseDoor` | User | Close the door without changing the timer or heating |
 | `Tick` | Timer | Decrement while heating and turn off at zero |
 
-Use the [complete course model and its six configurations](https://github.com/lucformalmethodscourse/microwave-tla/tree/518153353184d259bbc917216c86801f931ddac8). Keep the filenames. Substitute `Microwave.tla` and each `.cfg` name in the TLC command above, or use the [course notebook](https://doi.org/10.6084/m9.figshare.27122916) as a companion. The same module is used throughout: configuration flags select the two safety repairs independently.
+Use the [complete course model and its six configurations](https://github.com/lucformalmethodscourse/microwave-tla/tree/518153353184d259bbc917216c86801f931ddac8). Keep the filenames. Substitute `Microwave.tla` and each `.cfg` name in the TLC command above, or use the [course notebook](https://figshare.com/articles/software/TLA_Model_Checking_in_Colab_Microwave_Oven_WIP_/27122916) as a companion. The same module is used throughout: configuration flags select the two safety repairs independently.
 
 Read one action closely. In the repository's `Tick`, heating must be on, the next timer value is one less and nonnegative, and the next heating value is off if the timer reaches zero. The door is unchanged. With the door closed, heat on, and one second left, the next clock tick produces **closed, off, zero**. A successful scenario is useful for validating our model, but it says nothing about a different sequence of events.
 
@@ -358,7 +358,7 @@ In {ref}`chapter-rtverification`, we'll turn from behaviors a **model** permits 
 
 ## Further reading
 
-- **Specifying Systems** [@lamport2002specifying]. Read the chapter on liveness and fairness alongside the microwave trace that stutters without taking `Tick`.
+- **Leslie Lamport, [*Specifying Systems*](https://lamport.azurewebsites.net/tla/book.html).** Read the chapter on liveness and fairness alongside the microwave trace that stutters without taking `Tick`.
 - **[The TLA+ Video Course](https://lamport.azurewebsites.net/video/videos.html).** Use the lectures on the Die Hard water-jug example to compare a fresh specification with the one you checked in this chapter.
 - **[Public TLA+ examples](https://github.com/tlaplus/Examples).** Pick a concurrent or distributed model and identify which properties its TLC configuration actually checks.
 - **[Course example repositories](https://github.com/lucformalmethodscourse).** Start with a model from the chapter and change one bound or progress assumption at a time. Record which result changes and why.

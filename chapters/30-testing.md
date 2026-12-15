@@ -442,5 +442,5 @@ In {ref}`chapter-theoremproving`, we'll use Lean to check an argument about ever
 
 - **[jqwik user guide](https://jqwik.net/docs/1.9.2/user-guide.html).** Start with *Result Shrinking* and *Stateful Testing*. Compare jqwik's stateful testing support with the action histories built by hand in this chapter.
 - **[JaCoCo coverage counters](https://www.jacoco.org/jacoco/trunk/doc/counters.html).** Compare line and branch coverage, then explain why neither says whether a test checked the result it observed.
-- **[*Managing Concurrency in Mobile User Interfaces with Examples in Android*](https://arxiv.org/abs/1705.02899).** Use the UI examples to identify what can be tested directly and what depends on asynchronous scheduling.
+- **[*Teaching Concurrent Software Design: A Case Study Using Android*](https://arxiv.org/abs/1705.02899).** Use the UI examples to identify what can be tested directly and what depends on asynchronous scheduling.
 - **[*Tests as Maintainable Assets via Auto-Generated Spies: A Case Study Involving the Scala Collections Library's Iterator Trait*](https://ecommons.luc.edu/cs_facpubs/230/).** Compare checking the final result with checking how an implementation interacts with a collaborator.
