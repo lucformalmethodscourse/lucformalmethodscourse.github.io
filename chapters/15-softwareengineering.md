@@ -21,11 +21,11 @@ These activities need not happen in a fixed order. A failed check can send a tea
 
 Keep the requirement, the relevant model or component version, the assumptions, and the evidence linked. A model-checking result may still be correct for an old design and no longer support a decision about the current release.
 
-## Software Requirements
+## Software requirements
 
 The categories below are a way to organize requirements, not a partition. A single requirement can specify both a behavior and a timing constraint. In every category, ask what you would observe or inspect to tell whether the requirement was met.
 
-### Functional Requirements
+### Functional requirements
 
 ```{note} Functional requirements
 *Functional requirements* describe the specific functions or tasks that the software must perform. These requirements are directly related to the actions and behavior of the system.
@@ -36,7 +36,7 @@ Examples:
 - When Cancel is accepted, the controller shall end the current heating cycle.
 - When the door sensor reports open, the controller shall not accept a request to start heating.
 
-### Static Nonfunctional Requirements
+### Static nonfunctional requirements
 
 ```{note} Static nonfunctional requirements
 *Static nonfunctional requirements* constrain artifacts such as the design, source, documentation, or release package. Some can be checked without executing the system.
@@ -47,7 +47,7 @@ Examples:
 - The release package shall include an inventory of the controller's runtime dependencies and their versions.
 - The controller's application logic shall access the door sensor only through the designated hardware interface.
 
-### Dynamic Nonfunctional Requirements
+### Dynamic nonfunctional requirements
 
 ```{note} Dynamic nonfunctional requirements
 *Dynamic nonfunctional requirements* constrain qualities of the running system, such as response time or availability, under stated conditions.
@@ -55,7 +55,7 @@ Examples:
 
 For example, the interval between the physical door opening and heating stopping must not exceed an agreed deadline under specified operating conditions. This is not the same as requiring heating to stop *eventually*, or measuring only how long it takes the controller to issue a command. To make the requirement checkable, agree on the deadline, the measurement points, and which failure conditions it covers. A model that represents time only as a sequence of actions cannot establish a bound in milliseconds without a justified connection to physical time.
 
-## The Software Supply Chain
+## The software supply chain
 
 The software supply chain encompasses all the steps and components involved in
 creating, distributing, and using software. It's analogous to a physical
@@ -73,7 +73,7 @@ Key stages in the software supply chain include:
    environment.
 5. Maintenance: Updating and patching the software.
 
-### Dependency Management
+### Dependency management
 
 Dependency management is a critical part of the supply chain.
 Modern software development heavily relies on reusing existing code in the form
@@ -95,7 +95,7 @@ For example, Maven projects declare dependencies in `pom.xml`; npm projects decl
 
 Both cases involve a dependency, but they call for different evidence. Build checks can show that required artifacts were available in a particular environment. Dependency scanning can flag matches against known advisories. Neither establishes that a library implements a behavioral contract; a proof about that contract does not replace either practice.
 
-## Formal Methods in Software Engineering
+## Formal methods in software engineering
 
 ```{note} Formal methods
 *Formal methods* use mathematical specifications and analysis to state properties precisely and establish results about models, programs, or observed executions under explicit assumptions.
@@ -109,9 +109,18 @@ The U.S. Office of the National Cyber Director's 2024 report [*Back to the Build
 Before relying on a result, name the artifact and version, the requirement, the assumptions, and what the check did not cover. Apply the same rule to human-written and AI-generated artifacts: a successful check is useful only if it addresses the requirement you need.
 ```
 
-## Before you move on
+(before-you-move-on)=
+## Practice
 
 1. A replacement door sensor reports Open later than the old one. Which earlier result might remain valid, and what evidence would you gather again before release?
 2. A locked build fails because a transitive dependency is no longer available. What would help you reproduce the build? What different evidence would you need to assess the dependency's behavior?
 
+## Where we go next
+
 In {ref}`chapter-logic`, you'll learn to express conditions like “if the door is open, heating is off” precisely. In {ref}`chapter-testing`, you'll use such conditions to check selected and generated executions of an implementation.
+
+## Further reading
+
+- **NASA, [*Systems Engineering Handbook*](https://www.nasa.gov/reference/systems-engineering-handbook/).** Compare how the handbook treats technical requirements, product verification, and product validation. For the door-sensor exercise, ask which evidence belongs under each of the latter two activities.
+- **NIST's Secure Software Development Framework, version 1.1** [@souppaya2022ssdf]. Look for the practices on third-party components and protecting releases. Compare evidence about where a dependency came from with evidence about what it does.
+- **U.S. Office of the National Cyber Director, [*Back to the Building Blocks*](https://bidenwhitehouse.archives.gov/wp-content/uploads/2024/02/Final-ONCD-Technical-Report.pdf).** Revisit the distinction between ruling out a class of memory errors and establishing a system-specific requirement such as door safety.

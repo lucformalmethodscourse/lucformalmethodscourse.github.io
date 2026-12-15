@@ -6,9 +6,9 @@ Can you measure four gallons with a three-gallon jug and a five-gallon jug? Can 
 
 All three questions are about **choices over time**. The player chooses a move, the user or timer supplies an event, and the scheduler chooses which thread runs next. In a distributed system, the network can add choices of its own. Instead of programming one order of events, we describe the orders the system **permits** and ask a checker to explore their consequences.
 
-The progression from puzzles through appliances to concurrency adapts our [FIE 2024 paper and presentation](https://doi.org/10.6084/m9.figshare.27226500). In each investigation, predict a result, run the checker, read the trace, and then decide what needs to change: the model, the property, or an assumption. By the end, you'll be able to build a small state machine, distinguish reachability from safety and progress, and explain what a completed check establishes.
+The progression from puzzles through appliances to concurrency adapts our [FIE 2024 paper](https://arxiv.org/abs/2407.21152) and presentation [@laufer2024teaching]. In each investigation, predict a result, run the checker, read the trace, and then decide what needs to change: the model, the property, or an assumption. By the end, you'll be able to build a small state machine, distinguish reachability from safety and progress, and explain what a completed check establishes.
 
-## 1. Puzzles: Find a path to a goal
+## 1. Puzzles: find a path to a goal
 
 ### The water jugs
 
@@ -105,9 +105,9 @@ Use the course's [farmer, fox, goose, and beans model](https://github.com/lucfor
 
 Submit both configurations and explain how changing `Next` changed the question. For a puzzle that introduces a finite resource, try the [bridge and flashlight](https://github.com/lucformalmethodscourse/rivercrossing-tla); for a different state representation, try [Towers of Hanoi](https://github.com/lucformalmethodscourse/hanoisimple-tla).
 
-## 2. Event-based systems: One second in the life of a microwave
+## 2. Event-based systems: one second in the life of a microwave
 
-In a puzzle we look for one good path. In an appliance we don't get to choose which button the user presses or when they open the door. **A single bad path is now the bug.** This is the microwave from the {ref}`chapter-overview`, and the central case study of the [FIE paper and slides](https://doi.org/10.6084/m9.figshare.27226500).
+In a puzzle we look for one good path. In an appliance we don't get to choose which button the user presses or when they open the door. **A single bad path is now the bug.** This is the microwave from the {ref}`chapter-overview` and the central case study of the FIE presentation.
 
 ### Choose the state and the events
 
@@ -175,7 +175,7 @@ If unsold tickets are worth $20, the bank has $5, and a passenger deposits $2, d
 
 For a medical-device-inspired exercise, distinguish an active fault from acknowledgment of its alarm. Model `RaiseFault`, `Acknowledge`, and `ClearFault`. Can a button press silence an unresolved fault? Can an alarm remain unacknowledged forever? Explain which assumptions concern the operator. This is an abstract exercise in event logic, not evidence about a real device.
 
-## 3. Concurrent systems: Can two increments add up to one?
+## 3. Concurrent systems: can two increments add up to one?
 
 A shared counter starts at zero. Two threads each increment it once. If each increment is atomic, the answer after both finish is two. But what if the scheduler can switch threads between reading and writing? Draw each thread's control flow as `fetch → store → done`. Each thread has a private snapshot; `shared` belongs to both. The global next step can come from **any** enabled thread.
 
@@ -271,7 +271,7 @@ Build on the queue from {ref}`chapter-testing` and {ref}`chapter-specification`.
 - Find a useful trace with overlapping work on both printers. Include a trace that fills the buffer and later drains it. What assumption makes a blocked producer try again?
 - Don't use “the queue eventually becomes empty” as termination: it's empty initially. Require all expected jobs to have been submitted and completed, the queue empty, and neither printer busy. Check this separately from conservation, and justify the fairness assumptions you use.
 
-## 4. Distributed systems: What if the acknowledgment is lost?
+## 4. Distributed systems: what if the acknowledgment is lost?
 
 A sender transmits message `M`. The receiver delivers it and sends an acknowledgment. If the acknowledgment is lost, the sender retries. The receiver sees `M` again: is it new work or another copy of work already done? Unlike a thread reading shared memory, the sender can't inspect the receiver's private delivery record.
 
@@ -344,13 +344,21 @@ Now keep deduplication on, select `SPECIFICATION RetrySpec`, and add `PROPERTY E
 
 **Report the evidence.** For each lab, submit the module and configuration, your prediction, a trace or completion summary, and an explanation of what the result means. Name the artifact, selected properties, model bounds, and assumptions. Confirm the model permits the useful behavior you intended, not just that the undesirable behavior was absent. A finite state graph can represent arbitrarily long behaviors by looping; a completed check is exhaustive **for that configured model**, not a guarantee about larger instances, real-time deadlines, or the implementation.
 
-## Practice and further reading
+(practice-and-further-reading)=
+## Practice
 
 1. **Puzzle:** Replace the jug capacities by two and four. Can you reach three gallons? Compare the completed check with a simple parity argument that doesn't enumerate states.
 2. **Fairness:** Make a cyclic counter over `0..5` with one increment-or-wrap action. Check `[]<>(count = 5)` with and without weak fairness of that action. Explain why `<>(count = 5)` is a weaker property.
 3. **Concurrency:** Extend `LostUpdate` to three threads; update `TypeOK` and the final-value property. Compare distinct reachable-state counts and explain which modeled action can be interrupted in each version.
 4. **Distribution:** Give messages multiple IDs. Which old acknowledgment could now be mistaken for a new one? State what a receiver must remember and define a property that distinguishes acknowledgment of the right message from delivery of any message.
 
-See [*Specifying Systems*](https://lamport.azurewebsites.net/tla/book.html), the [public TLA+ examples](https://github.com/tlaplus/Examples), and the [course example repositories](https://github.com/lucformalmethodscourse) for more runnable models.
+## Where we go next
 
 In {ref}`chapter-rtverification`, we'll turn from behaviors a **model** permits to events a **running system** exposes. A sensor delay or a missed timer tick may be absent from the model but visible in a trace. And on a finite observation, “heating hasn't stopped yet” may be a pending obligation, not evidence that it will never stop. The distinction between a violated rule and an unfinished observation matters just as much there.
+
+## Further reading
+
+- **Specifying Systems** [@lamport2002specifying]. Read the chapter on liveness and fairness alongside the microwave trace that stutters without taking `Tick`.
+- **[The TLA+ Video Course](https://lamport.azurewebsites.net/video/videos.html).** Use the lectures on the Die Hard water-jug example to compare a fresh specification with the one you checked in this chapter.
+- **[Public TLA+ examples](https://github.com/tlaplus/Examples).** Pick a concurrent or distributed model and identify which properties its TLC configuration actually checks.
+- **[Course example repositories](https://github.com/lucformalmethodscourse).** Start with a model from the chapter and change one bound or progress assumption at a time. Record which result changes and why.

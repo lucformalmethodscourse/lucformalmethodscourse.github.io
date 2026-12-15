@@ -302,4 +302,8 @@ The same habit applies beyond Alloy. In {ref}`chapter-theoremproving`, `closedHe
 
 The dependency manager can stay forever without adding an edge. That's compatible with acyclicity, which says nothing about progress. In {ref}`chapter-modelchecking`, we'll return to the microwave and separate “the door never opens while heating” from “once heating starts, it eventually stops.” Alloy 6 can express temporal properties too; the next module puts state machines, progress, and fairness at the center of the investigation.
 
-For further reading, see [*Practical Alloy*](https://practicalalloy.github.io/), the expanded successor to *Formal Software Design with Alloy 6*, and the official [Alloy language reference](https://alloytools.org/spec.html) and [Alloy 6 guide](https://alloytools.org/alloy6.html).
+## Further reading
+
+- **[*Practical Alloy*](https://practicalalloy.github.io/).** Compare the structural and behavioral modeling chapters. What must change in a static ownership model before it can describe acquisition and release?
+- **[Alloy language reference](https://alloytools.org/spec.html).** Use the sections on multiplicity and commands to check exactly what a declaration permits and what a scope bounds.
+- **[Alloy 6 guide](https://alloytools.org/alloy6.html).** Read about mutable relations and temporal operators before extending the dependency or queue models with a progress property.
