@@ -4,11 +4,11 @@
 
 The {ref}`chapter-overview` gives us a requirement: the microwave must not heat while its door is open. This chapter develops the mathematics needed to express that rule, find a state that violates it, and prove that a small model never reaches such a state. The same ideas apply to software properties such as exclusive resource ownership and nonnegative queue sizes.
 
-## Propositional Logic
+## Propositional logic
 
 Propositional logic combines statements that can be true or false. In a particular microwave state, let $D$ mean “the door is open” and $H$ mean “heating is on.” We can combine them to describe which states are safe.
 
-### Key Concepts
+### Key concepts
 
 Propositions
 
@@ -62,11 +62,11 @@ If you know both $D \Rightarrow \neg H$ and $D$, you can conclude $\neg H$. This
 
 The formula classifies individual states; it doesn't say how the system gets to them. To express the full requirement, we need to say *which states* must satisfy it.
 
-## Predicate Logic
+## Predicate logic
 
 First-order predicate logic lets us express properties of individuals and relationships among them. We write $\operatorname{DoorOpen}(s)$ for “the door is open in state $s$” and $\operatorname{Heating}(s)$ for “heating is on in state $s$.” Each becomes a proposition when we supply a state.
 
-### Key Concepts
+### Key concepts
 
 Predicate
 
@@ -132,17 +132,21 @@ An **invariant** is a condition that holds in every reachable state. One way to 
 
 Thus the condition holds after $n+1$ transitions. By induction it holds after any finite number of transitions, which covers every reachable state. The argument depends on the action list and on treating the effect of Open door as a single transition. If the model separates opening from stopping, this argument no longer applies without revisiting the property or the transitions. Also, preserving safety does not guarantee progress: a behavior that stays put forever can be safe.
 
-## Practice before the modules
+(practice-before-the-modules)=
+## Practice
 
 1. Write a formula saying that no resource has two distinct owners. Then write the existential statement that would refute it. Does either statement require every resource to have an owner?
 2. Change Open door so that it leaves heating unchanged. Give a trace from an allowed initial state that violates door safety and identify which part of the induction argument fails.
 3. In the simplified model, can heating stay on forever even though every reachable state is safe? Give an execution that supports your answer.
 
+## Where we go next
+
 In {ref}`chapter-testing`, you'll turn conditions like these into assertions over selected or generated inputs and executions. In later modules, you'll examine which claims can be proved, checked within a model, or monitored on a running system.
 
-## Further Reading
+## Further reading
 
-- [wikipedia.org/wiki/Propositional_calculus](https://en.wikipedia.org/wiki/Propositional_calculus)
-- [wikipedia.org/wiki/First-order_logic (predicate logic)](https://en.wikipedia.org/wiki/First-order_logic)
-- [Systems perspective of basic logic](https://curricula.cs.luc.edu/25-systems/content.html#basic-logic)
-- [Helpful notes on Discrete Structures](https://lgreco.github.io/cdp/COMP163/notes.html)
+- **[Propositional calculus](https://en.wikipedia.org/wiki/Propositional_calculus).** Review connectives and truth assignments before rewriting a safety condition as its negation.
+- **[First-order logic](https://en.wikipedia.org/wiki/First-order_logic).** Review predicates and quantifiers. Try negating a universal ownership claim and describing a witness to the negation.
+- **[Basic logic from a systems perspective](https://curricula.cs.luc.edu/25-systems/content.html#basic-logic).** Connect the notation in this chapter to what computing graduates are expected to know about logic.
+- **[Discrete Structures course notes](https://lgreco.github.io/cdp/COMP163/notes.html).** Use these notes to revisit the discrete mathematics behind the worked examples.
+- **[*Theorem Proving in Lean 4*: Inductive Types](https://lean-lang.org/theorem_proving_in_lean4/Inductive-Types/).** Preview the natural-number induction example: match its base case and step to the argument about the length of a microwave history.
