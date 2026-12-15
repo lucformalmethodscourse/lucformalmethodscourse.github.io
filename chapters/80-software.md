@@ -25,54 +25,41 @@ The [course repositories](https://github.com/lucformalmethodscourse) are public;
 
 ## Part I: Software testing
 
-Install a JDK, not just a Java runtime: compiling the tests requires `javac`. The examples require Java 17 or newer; [Eclipse Temurin JDK 21](https://adoptium.net/temurin/releases/?version=21) is the recommended course baseline. Install [Apache Maven](https://maven.apache.org/install.html) for the standalone setup below. Check `java -version`, `javac -version`, and `mvn -v`. The last command tells you which Java installation Maven uses; your editor can select a different one.
+Install a JDK, not just a Java runtime: compiling the tests requires `javac`. The examples require **Java 21 or newer**; Java 25 is recommended for new work. [Eclipse Temurin JDK 21](https://adoptium.net/temurin/releases/?version=21) is the minimum course baseline. Install [Gradle](https://gradle.org/install/) for the standalone setup below. Check `java -version`, `javac -version`, and `gradle --version`. The last command tells you which Java installation Gradle uses; your editor can select a different one.
 
-To run the three standalone classes from {ref}`chapter-testing`, create a folder for the project. In it, create `src/test/java/` and save the full class blocks as `PalindromeTest.java`, `BoundedQueueTest.java`, and `QueueExceptionTest.java` in that directory. Save this `pom.xml` at the project root:
+To run the three standalone classes from {ref}`chapter-testing`, create a folder for the project. In it, create `src/test/java/` and save the full class blocks as `PalindromeTest.java`, `BoundedQueueTest.java`, and `QueueExceptionTest.java` in that directory. Save this `build.gradle.kts` at the project root:
 
-```xml
-<project xmlns="http://maven.apache.org/POM/4.0.0">
-  <modelVersion>4.0.0</modelVersion>
-  <groupId>edu.luc.comp335</groupId>
-  <artifactId>course-testing-examples</artifactId>
-  <version>1.0.0</version>
-  <properties>
-    <maven.compiler.release>17</maven.compiler.release>
-    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-  </properties>
-  <dependencies>
-    <!-- jqwik discovers and runs the @Example and @Property methods. -->
-    <dependency>
-      <groupId>net.jqwik</groupId>
-      <artifactId>jqwik</artifactId>
-      <version>1.9.2</version>
-      <scope>test</scope>
-    </dependency>
-    <!-- The queue examples use Jupiter assertions, not the Jupiter test engine. -->
-    <dependency>
-      <groupId>org.junit.jupiter</groupId>
-      <artifactId>junit-jupiter-api</artifactId>
-      <version>5.11.3</version>
-      <scope>test</scope>
-    </dependency>
-  </dependencies>
-  <build>
-    <plugins>
-      <plugin>
-        <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-compiler-plugin</artifactId>
-        <version>3.14.1</version>
-      </plugin>
-      <plugin>
-        <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-surefire-plugin</artifactId>
-        <version>3.5.4</version>
-      </plugin>
-    </plugins>
-  </build>
-</project>
+```kotlin
+plugins {
+    java
+}
+
+group = "edu.luc.comp335"
+version = "1.0.0"
+
+java {
+    sourceCompatibility = JavaLanguageVersion.of(21)
+    targetCompatibility = JavaLanguageVersion.of(21)
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // jqwik discovers and runs the @Example and @Property methods.
+    testImplementation("net.jqwik:jqwik:1.9.2")
+    // The queue examples use Jupiter assertions; the engine runs them.
+    testImplementation("org.junit.jupiter:junit-jupiter-api:5.11.3")
+    testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:5.11.3")
+}
+
+tasks.named<Test>("test") {
+    useJUnitPlatform()
+}
 ```
 
-**Check your setup:** Run `mvn test` from the directory containing `pom.xml`. All three classes should be discovered and pass before you change the code. The Maven summary counts tests, not the generated trials within a property. A successful build with zero tests does not verify the setup.
+**Check your setup:** Run `gradle test` from the directory containing `build.gradle.kts`. All three classes should be discovered and pass before you change the code. Gradle counts tests, not the generated trials within a property. A successful build with zero tests does not verify the setup.
 
 ## Module 1: Interactive theorem proving
 

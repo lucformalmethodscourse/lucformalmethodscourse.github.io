@@ -130,7 +130,7 @@ A counterexample is a witness to the negation of this claim: one string on which
 
 In [jqwik](https://jqwik.net/docs/1.9.2/user-guide.html), `@Property` marks the check and `@ForAll` asks jqwik to **generate** an input for each trial. The annotations below restrict these trials to strings of at most 20 characters over `a`, `b`, and `c`. A small alphabet makes repeated letters easier to encounter, but leaves much of the specified domain untested. If a trial fails, jqwik tries to **shrink** the counterexample to a simpler input that still fails, not necessarily the shortest possible one. A passing sampled run does not establish the universal claim.
 
-Save this complete class as `PalindromeTest.java` in a Java 17 or newer test project with jqwik, alongside the queue example if desired.
+Save this complete class as `PalindromeTest.java` in a Java 21 or newer test project with jqwik, alongside the queue example if desired.
 
 ```java
 import net.jqwik.api.Data;
