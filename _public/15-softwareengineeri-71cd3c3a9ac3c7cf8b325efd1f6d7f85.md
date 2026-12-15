@@ -1,0 +1,117 @@
+(chapter-softwareengineering)=
+
+# Software Engineering Context
+
+The {ref}`chapter-overview` showed how a microwave model could pass a check without establishing door safety. Now imagine you're deciding whether to release the controller. Even if the corrected model passes the door-safety check, you still need to know whether the software follows the model, whether the door sensor reports the right state, and whether the hardware actually stops heating. This chapter asks where to look for that evidence and when to revisit it.
+
+```{prf:definition} Software engineering
+*Software engineering* is the disciplined development, operation, and maintenance of software. It includes deciding what the system must do, designing and implementing it within constraints, and gathering evidence that it behaves as intended.
+```
+
+## Evidence across the development life cycle
+
+These activities need not happen in a fixed order. A failed check can send a team back to the requirements; an incident after release can expose an assumption nobody wrote down.
+
+| Activity | Question for the microwave team | Evidence to gather |
+|---|---|---|
+| Requirements | Does “stop heating” mean that the controller issues a command or that the hardware actually stops? | A reviewed requirement identifying what is measured, under which conditions, and by when. |
+| Design | What happens if the door opens just as the user presses Start? | A state-machine model and a check of the permitted event orderings. |
+| Implementation and integration | Does the controller react correctly to sensor inputs, and does the hardware respond? | Tests of the controller and instrumented tests of the integrated device. |
+| Operation and maintenance | Does new firmware or a replacement sensor invalidate earlier evidence? | Rerun affected checks and tests; review runtime observations where instrumentation is available. |
+
+Keep the requirement, the relevant model or component version, the assumptions, and the evidence linked. A model-checking result may still be correct for an old design and no longer support a decision about the current release.
+
+## Software Requirements
+
+The categories below are a way to organize requirements, not a partition. A single requirement can specify both a behavior and a timing constraint. In every category, ask what you would observe or inspect to tell whether the requirement was met.
+
+### Functional Requirements
+
+```{prf:definition} Functional requirements
+*Functional requirements* describe the specific functions or tasks that the software must perform. These requirements are directly related to the actions and behavior of the system.
+```
+
+Examples:
+
+- When Cancel is accepted, the controller shall end the current heating cycle.
+- When the door sensor reports open, the controller shall not accept a request to start heating.
+
+### Static Nonfunctional Requirements
+
+```{prf:definition} Static nonfunctional requirements
+*Static nonfunctional requirements* constrain artifacts such as the design, source, documentation, or release package. Some can be checked without executing the system.
+```
+
+Examples:
+
+- The release package shall include an inventory of the controller's runtime dependencies and their versions.
+- The controller's application logic shall access the door sensor only through the designated hardware interface.
+
+### Dynamic Nonfunctional Requirements
+
+```{prf:definition} Dynamic nonfunctional requirements
+*Dynamic nonfunctional requirements* constrain qualities of the running system, such as response time or availability, under stated conditions.
+```
+
+For example, the interval between the physical door opening and heating stopping must not exceed an agreed deadline under specified operating conditions. This is not the same as requiring heating to stop *eventually*, or measuring only how long it takes the controller to issue a command. To make the requirement checkable, agree on the deadline, the measurement points, and which failure conditions it covers. A model that represents time only as a sequence of actions cannot establish a bound in milliseconds without a justified connection to physical time.
+
+## The Software Supply Chain
+
+The software supply chain encompasses all the steps and components involved in
+creating, distributing, and using software. It's analogous to a physical
+product's supply chain, where raw materials are transformed into finished
+goods. In software, these "raw materials" are source code, libraries,
+frameworks, tools, and other software components.
+
+Key stages in the software supply chain include:
+
+1. Development: Writing source code, using libraries and frameworks.
+2. Building: Compiling, linking, and packaging the software.
+3. Distribution: Publishing and distributing the software (e.g., through
+   package repositories).
+4. Deployment: Installing and running the software in a production
+   environment.
+5. Maintenance: Updating and patching the software.
+
+### Dependency Management
+
+Dependency management is a critical part of the supply chain.
+Modern software development heavily relies on reusing existing code in the form
+of libraries and frameworks (dependencies). Dependency management tools
+automate the process of:
+
+- Declaring Dependencies: Specifying which libraries a project needs.
+- Resolving Dependencies: Finding and downloading the correct versions of
+  required libraries and their own dependencies (transitive dependencies).
+- Managing Versions: Handling different versions of libraries and ensuring
+  compatibility.
+- Building the Project: Integrating the dependencies into the build process.
+
+For example, Maven projects declare dependencies in `pom.xml`; npm projects declare them in `package.json`. An npm lockfile records the resolved dependency tree. Recording versions helps reproduce dependency selection, but it does not keep artifacts available or show that the chosen components are trustworthy.
+### Two failures, two different questions
+
+- **Availability — `left-pad`.** In March 2016, [`left-pad` was unpublished from npm](https://blog.npmjs.org/post/141577284765/kik-left-pad-and-npm.html), disrupting builds that depended on it. A proof that the package pads strings correctly would not make its files available, and pinning a version does not help if that version cannot be retrieved. A separate availability measure is to retain approved build inputs in an artifact store and check that a clean build can use them.
+- **Security — Log4Shell.** In December 2021, the [Apache Software Foundation documented a serious vulnerability in Log4j 2](https://security.apache.org/blog/cve-2021-44228/). A dependency inventory helps teams identify affected releases and check that updated artifacts actually reach deployment. A specification or proof of an application's business logic does not establish the security of libraries outside its scope.
+
+Both cases involve a dependency, but they call for different evidence. Build checks can show that required artifacts were available in a particular environment. Dependency scanning can flag matches against known advisories. Neither establishes that a library implements a behavioral contract; a proof about that contract does not replace either practice.
+
+## Formal Methods in Software Engineering
+
+```{prf:definition} Formal methods
+*Formal methods* use mathematical specifications and analysis to state properties precisely and establish results about models, programs, or observed executions under explicit assumptions.
+```
+
+Start with a claim that matters and ask which uncertainty you need to reduce. If you're unsure what the requirement means, review scenarios with the people who depend on the system. If the risk comes from surprising event orderings, explore a small state-machine model before implementation. If the requirement must hold for arbitrarily many steps, consider an invariant proof. If the uncertainty is sensor timing or an integration assumption, measure it on the device. Several approaches may be needed for a single release decision.
+
+The U.S. Office of the National Cyber Director's 2024 report [*Back to the Building Blocks*](https://bidenwhitehouse.archives.gov/wp-content/uploads/2024/02/Final-ONCD-Technical-Report.pdf) discusses formal methods alongside memory safety. The distinction is useful here: a memory-safe language can rule out certain memory errors, but it does not decide when a controller should accept Start. Conversely, a model check of door safety need not say anything about memory access. Each addresses a different claim.
+
+```{important} Evidence has a scope
+Before relying on a result, name the artifact and version, the requirement, the assumptions, and what the check did not cover. Apply the same rule to human-written and AI-generated artifacts: a successful check is useful only if it addresses the requirement you need.
+```
+
+## Before you move on
+
+1. A replacement door sensor reports Open later than the old one. Which earlier result might remain valid, and what evidence would you gather again before release?
+2. A locked build fails because a transitive dependency is no longer available. What would help you reproduce the build? What different evidence would you need to assess the dependency's behavior?
+
+In {ref}`chapter-logic`, you'll learn to express conditions like “if the door is open, heating is off” precisely. In {ref}`chapter-testing`, you'll use such conditions to check selected and generated executions of an implementation.
