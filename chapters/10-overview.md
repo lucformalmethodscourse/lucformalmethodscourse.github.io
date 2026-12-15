@@ -70,7 +70,7 @@ By the end of the course, you should be able to:
 
 ## How the course fits together
 
-The {ref}`chapter-softwareengineering` situates verification in the development process, the {ref}`chapter-logic` supplies the language of predicates and logical reasoning, and {ref}`chapter-testing` connects precise properties to executable tests. You'll build on the logic foundations in the Lean module. The {ref}`chapter-specification` introduces Alloy through a bounded queue, and {ref}`chapter-modelchecking` develops the microwave example and moves on to transactional and concurrent systems. The {ref}`chapter-rtverification` currently points to a TeSSLa tutorial; the planned module also covers executable contracts and event monitors in Python. See {ref}`appendix-software` for setup resources.
+The {ref}`chapter-softwareengineering` situates verification in the development process, the {ref}`chapter-logic` supplies the language of predicates and logical reasoning, and {ref}`chapter-testing` connects precise properties to executable tests. You'll build on the logic foundations in the Lean module. The {ref}`chapter-specification` introduces Alloy through resource sharing and exclusive ownership, continues with dependency-graph histories, and develops a bounded FIFO queue as an extended case study, and {ref}`chapter-modelchecking` develops the microwave example and moves on to transactional and concurrent systems. The {ref}`chapter-rtverification` covers executable contracts with `icontract` and offline event-stream monitoring with PyContract, with TeSSLa available as optional timed-stream exploration. See {ref}`appendix-software` for setup resources.
 
 ### Before you move on
 
