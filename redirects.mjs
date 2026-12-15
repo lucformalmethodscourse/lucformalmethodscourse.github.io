@@ -4,7 +4,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 const root = '_build/html';
 const chapters = [
   '10-overview', '15-softwareengineering', '20-foundations', '30-testing',
-  '35-specification', '40-modelchecking', '50-rtverification',
+  '35-specification', '40-modelchecking', '50-rtverification', '70-summary',
   '80-software', '85-resources', '90-syllabi',
 ];
 
@@ -32,7 +32,7 @@ redirect('genindex', '/');
 redirect('search', '/');
 
 // Preserve both Sphinx and MyST bookmarks for retired pages.
-for (const chapter of ['70-summary', '95-todo']) {
+for (const chapter of ['95-todo']) {
   redirect(chapter, '/');
   const path = `chapters/${chapter.slice(3)}`;
   mkdirSync(`${root}/${path}`, { recursive: true });

@@ -62,6 +62,7 @@ Curious how formal methods and AI meet in practice? Our [AI4FM project](https://
 ### Where to begin
 
 - Start with the {ref}`chapter-overview` for the concepts, learning outcomes, and course roadmap.
+- Revisit the {ref}`chapter-summary` to compare methods and see how they work together.
 - See {ref}`appendix-software` for setup options.
 - Consult {ref}`appendix-syllabi` for course requirements and schedules from previous offerings.
 
