@@ -9,7 +9,7 @@
 | When | Install or obtain | What the build or script supplies |
 | --- | --- | --- |
 | Getting started | Git and an editor; VS Code is recommended | — |
-| Part I: {ref}`chapter-testing` | JDK 21 and Maven for the setup below | jqwik and the JUnit Jupiter assertion API |
+| Part I: {ref}`chapter-testing` | JDK 21 and Gradle for the setup below | jqwik and the JUnit Jupiter assertion API |
 | Module 1: {ref}`chapter-theoremproving` | Lean 4 through Elan; the Lean 4 extension for interactive work | — |
 | Module 2: {ref}`chapter-specification` | Alloy 6 Analyzer | — |
 | Module 3: {ref}`chapter-modelchecking` | Reuse Java; obtain the TLC JAR | — |
@@ -21,7 +21,7 @@ Use the versions listed in the chapters when reproducing their results. The firs
 
 Install [Git](https://git-scm.com/install/) if `git --version` doesn't work in your terminal. Use an editor and a terminal you are comfortable with. [Visual Studio Code](https://code.visualstudio.com/) is a good default, especially for Lean's interactive proof view. Add extensions only as you need them. When following commands in the book, open the terminal in the directory containing the example files.
 
-The [course repositories](https://github.com/lucformalmethodscourse) are public; you don't need a GitHub account to read or clone them. When working from a repository, follow its README and use its build wrapper if it provides one. For example, [hello-jqwik-gradle](https://github.com/lucformalmethodscourse/hello-jqwik-gradle) is a separate example with its own Gradle wrapper; you don't need Gradle for the Maven setup below.
+The [course repositories](https://github.com/lucformalmethodscourse) are public; you don't need a GitHub account to read or clone them. When working from a repository, follow its README and use its build wrapper if it provides one. For example, [hello-jqwik-gradle](https://github.com/lucformalmethodscourse/hello-jqwik-gradle) is a separate example with its own Gradle wrapper; Use ./gradlew test in repositories that provide a wrapper; use the installed gradle command for the standalone setup below.
 
 ## Part I: Software testing
 
@@ -59,6 +59,7 @@ tasks.named<Test>("test") {
 }
 ```
 
+Course repositories may include a Gradle wrapper (./gradlew). When cloning a course example, prefer `./gradlew test` over the installed `gradle` command; the wrapper downloads the correct Gradle version automatically.
 **Check your setup:** Run `gradle test` from the directory containing `build.gradle.kts`. All three classes should be discovered and pass before you change the code. Gradle counts tests, not the generated trials within a property. A successful build with zero tests does not verify the setup.
 
 ## Module 1: Interactive theorem proving
