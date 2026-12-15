@@ -2,45 +2,77 @@
 
 # Overview
 
-In this chapter, we provide an outline of the course, along with a brief motivation and key learning outcomes.
+What exactly must be true about a system, and how do we know it is? This course studies how to turn an informal requirement into a precise statement and how to choose evidence that answers the question you actually care about.
 
-## Motivation
+## A microwave that passes the wrong check
 
-As embedded and distributed systems are becoming ever more ubiquitous,
-we depend increasingly on the correctness of the software that
-controls such systems.
-This course studies the formal specification, verification, and
-synthesis of software.
+The first configuration of our [microwave model](https://github.com/lucformalmethodscourse/microwave-tla) checks that the door and heating states have valid values and that the timer is a natural number. It doesn't check how those values relate to each other. “Door open” and “heating on” are both valid values, but we don't want them in the same state. The checker reports no errors because the rule forbidding that combination wasn't selected for checking.
 
-## Key learning outcomes
+A **requirement** says what we need: the microwave must not heat with the door open. A **specification** states that requirement precisely enough to check. A **model** represents the parts of the system we need to reason about: the door, the heating state, the time remaining, and the actions that change them. None of these is the **implementation**: the actual controller, sensors, and hardware that heat the food.
 
-- An understanding of the role of formal methods in the construction
-  of software systems
+**Verification** asks whether the artifact under study satisfies a specified property. **Validation** asks whether the specification captures what people need and whether the model is adequate for that question. A model of door position and timer values can help us examine controller behavior; without temperatures or heat transfer, it cannot tell us whether dinner is warm enough.
 
-- Proficiency in the representative methods and tools, such as
+## States, actions, and behaviors
 
-  - design-by-contract
-  - property-based testing
-  - model-checking sequential and concurrent systems
+A property can describe a state, a relationship between successive states, or a whole execution. These distinctions help us decide how to check it.
 
-## Course outline
+- **State:** If the door is open, heating is off. A state condition that holds in every reachable state is an *invariant*.
+- **Action:** If the door is opened while heating, heating is off in the resulting state. This relates what was true before the action to what must be true afterward.
+- **Behavior:** Whenever heating is on, it eventually turns off. “Eventually” cannot be decided from the current state alone.
 
-To be expanded...
+The door rule is a **safety** property: a finite sequence ending in a state with the door open and heating on is enough to refute it. The eventual shutoff rule is a **liveness** property: if the oven is still heating in every state we've seen, it might yet stop. In our model, checking eventual shutoff depends on a progress assumption about the timer. We'll examine that assumption in the model-checking module.
 
-- software engineering context
-- logic foundations
-- design by contract
-- property-based testing
-- modeling and model checking
-  : - sequential systems
-    - concurrent systems
-- run-time verification
+Would a microwave that never turns on satisfy both rules? Yes. It never heats with the door open, and whenever it heats, it eventually stops—because it never heats in the first place. That's **vacuous satisfaction**. If we also want the model to guarantee that a valid request leads to heating, we need a separate requirement that says when a request is valid and what must happen next.
 
-## Bloom's taxonomy
+## Four complementary approaches
 
-The letters refer to the successive levels of learning from the cognitive domain of [Bloom's taxonomy](http://en.wikipedia.org/wiki/Bloom's_taxonomy#Cognitive):
+| Module | Question | Evidence and its limits |
+|---|---|---|
+| **Interactive theorem proving — Lean** | Does the property follow from the definitions and assumptions? | A machine-checked proof of the stated proposition, not a guarantee that we chose the right proposition. |
+| **Relational modeling and analysis — Alloy** | What structures or behaviors do the constraints permit? | An instance or counterexample, or none found within the scope of the analysis. |
+| **State-machine modeling and model checking — TLA+ and TLC** | Can a permitted execution of the model violate the property? | A counterexample trace or a successful check of the selected properties for the configured finite model. |
+| **Runtime verification — executable contracts and event monitors** | Does an observed execution respect the property? | Check results for the calls or events actually observed; some obligations may still be pending. |
 
-- K: know/remember the term
-- C: comprehend/understand the concept
-- A: apply the technique
-- analyze/evaluate/create (advanced levels)
+**Prove it.** To prove door safety for every reachable state, we can show that each initial state is safe and that every permitted action preserves safety. Induction then gives us a result for any finite number of actions, without checking sequences one by one. Lean checks that the argument follows from the action definitions and hypotheses. A proof about those definitions does not, by itself, verify the controller code.
+
+**Model it.** Suppose two processes both appear to own a resource that should have only one owner. In Alloy, we can describe processes, resources, and an ownership relation, then ask whether our constraints permit that configuration. An unexpected instance can reveal a missing constraint. If we want to know whether an allocation operation *preserves* exclusive ownership, we check that claim rather than assuming it for every state. Alloy can describe behavior as well as structure; the scope matters in either case.
+
+**Explore its behavior.** TLA+ describes initial states, permitted actions, and properties; TLC is the model checker. When the door invariant is included in the check, the unsafe model allows the following counterexample. Each row shows the state after the listed action.
+
+| Step | Action | Door | Heating | Time left |
+|---:|---|---|---|---:|
+| 0 | Initial state | Open | Off | 0 s |
+| 1 | Add one second | Open | Off | 1 s |
+| 2 | Start | Open | On | 1 s |
+
+The last state violates door safety. Disallowing Start while the door is open rules out this trace. Is that enough? Try writing another trace that begins with the door closed.
+
+**Watch it run.** An executable contract could check that a call to Cancel leaves the controller's heating flag off. An event monitor could instead follow door and heating events across many calls. Neither can report a physical condition it cannot observe. If the instrumented controller reports “off” but the hardware is still on, a monitor that only sees controller events won't detect the discrepancy. And reporting a violation is not the same as preventing or correcting it.
+
+## Where testing fits
+
+Suppose we want the timer never to become negative. An example-based test might check what a tick does when one second remains. A property-based test could generate timer values or sequences of actions and look for a violation, often reducing a failure to a simpler example. A model checker can examine the reachable states of a bounded timer model; a proof can establish nonnegativity for every reachable state under stated rules; a runtime check can catch a negative value during an observed run. These are complementary forms of evidence. In particular, tests can exercise the implementation and its hardware interfaces even when we've proved a property of the model.
+
+```{important} Read the result before trusting the conclusion
+Ask what was analyzed, which property was checked, and under what assumptions or bounds. Then ask what the result establishes and what remains unchecked. The first microwave run didn't establish door safety: it wasn't asked to check it.
+```
+
+## What you'll learn
+
+By the end of the course, you should be able to:
+
+- Translate informal requirements into predicates, contracts, invariants, and temporal properties.
+- Construct machine-checked proofs of selected properties in Lean and explain their assumptions.
+- Build relational models in Alloy and interpret instances and counterexamples within a chosen scope.
+- Model sequential and concurrent systems in TLA+ and use TLC to check safety and liveness.
+- Write executable contracts and monitor event traces, distinguishing detected violations from pending obligations.
+- Use property-based tests to investigate specifications, and select and combine techniques based on the evidence a system needs.
+
+## How the course fits together
+
+The {ref}`chapter-softwareengineering` situates verification in the development process, the {ref}`chapter-logic` supplies the language of predicates and logical reasoning, and {ref}`chapter-testing` connects precise properties to executable tests. You'll build on the logic foundations in the Lean module. The {ref}`chapter-specification` introduces Alloy through a bounded queue, and {ref}`chapter-modelchecking` develops the microwave example and moves on to transactional and concurrent systems. The {ref}`chapter-rtverification` currently points to a TeSSLa tutorial; the planned module also covers executable contracts and event monitors in Python. See {ref}`appendix-software` for setup resources.
+
+### Before you move on
+
+1. What would you add to the microwave model if you needed to check a deadline for shutting off, rather than just eventual shutoff?
+2. Suppose we verify door safety in the model. What would you test on the real microwave, and why?

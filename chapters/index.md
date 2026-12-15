@@ -23,40 +23,47 @@ and [pull requests](https://github.com/lucformalmethodscourse/lucformalmethodsco
 
 ## Why take this course?
 
-**Testing can show that bugs exist. It can never show that they don't.**
+**Your program passes every test you've written. What might you still have missed?**
 
-That gap is why security agencies are rethinking how software gets built. Memory-safety flaws like Heartbleed, which exposed over 800,000 of the web's most-visited sites, have plagued software for 35 years. NSA and CISA now urge a shift to memory-safe languages. When Android prioritized them for new code, memory-safety bugs fell from 76% to 24% of its vulnerabilities.
+Passing tests gives you evidence about the cases you tried. It doesn't tell you what happens when two requests arrive in an order you didn't anticipate, or when someone presses Cancel just as a device changes state. **Formal methods** use mathematics to state what a system must do and to check whether a design, program, or observed execution meets those requirements.
 
-But those agencies are clear that language choice is no cure-all, and a White House technical report calls testing "necessary but insufficient." It points to **formal methods**, mathematical techniques for demonstrating that software meets its requirements, as a way to gain assurance that entire classes of vulnerabilities, well beyond memory bugs, are absent. It also notes that formal methods remain under-used and need to become far more accessible.
+Different engineering choices address different risks. In September 2024, [Google reported](https://security.googleblog.com/2024/09/eliminating-memory-safety-vulnerabilities-Android.html) that memory-safety issues accounted for 24% of Android vulnerabilities, down from 76% in 2019, as the team shifted new development toward memory-safe languages. But memory safety alone can't tell you whether a program refunds the right amount or whether a controller shuts off when it should. Those are requirements you have to state and check.
 
-**That's where this course comes in.** DARPA reports that formal methods have already made quadcopters, helicopters, and automobiles resistant to cyberattack, and that broad adoption is the next hurdle. You can help clear it.
-
-**Formal methods are also at the center of the AI revolution.** When AI models recently cracked longstanding open math problems—including the Jacobian conjecture, Navier-Stokes, and the Riemann hypothesis—they relied on Lean, a dependently typed functional language and proof assistant, to machine-check every logical step down to the axioms. That same technology lets you verify that critical software and AI-generated code actually do what they claim.
-
-### What you'll do
-
-- **Say what you mean.** Learn to state precisely what a system must (and must not) do, using formal specification built on the discrete-math foundations you already know.
-- **Explore every possibility.** Use model checking to examine all the ways a design can behave, including the rare corner cases tests miss.
-- **Prove it with Lean.** Get hands-on experience with the proof assistant powering 2026's AI-enabled math breakthroughs to machine-verify properties that testing and model checking alone can't cover.
-- **Watch it run.** Apply runtime verification to check, while a program executes, that it keeps its promises.
-- **Connect it to practice.** See where these techniques fit alongside testing in everyday software engineering.
-
-### What you'll take with you
-
-You'll learn a way of thinking that outlasts any framework or language: asking "what exactly must be true, and how do I know it is?" Whether you build web services, embedded systems, or AI-assisted code, that question makes you a sharper engineer. It's also a rare skill, because the White House report itself notes that formal methods are still not widely deployed.
-
-**If you’ve ever shipped code and wondered "but what did I miss?", this course gives you better tools than hope. As Ignatian engineers, we have a moral obligation to reach for the strongest tools available—not settle for good enough.**
-
-### Go further with undergraduate research
-
-Curious how formal methods and AI meet in practice? Our [AI4FM project](http://ai4fm.cs.luc.edu/) studies how language models can help write and verify formal specifications—building directly on the tools and ideas in this course. Several undergraduates already co-author papers and build open datasets with our team. All you need to bring is curiosity, patience for detail, and a willingness to stick with tough problems.
+The same question comes up when an AI assistant writes the code. Generating a plausible solution and checking that it meets a requirement are different tasks. A proof assistant such as Lean can check a formal proof regardless of who wrote it. But if the implementation and the specification make the same mistake, what would alert you?
 
 ### See it in action: the microwave oven
 
-Consider a simple microwave oven. Safety says something bad never happens: the heating element is never on while the door is open. Liveness says something good eventually happens: if you close the door and press start, it eventually heats, and eventually stops. Testing a few button sequences can't tell you these hold in every situation, but a formal model can. Explore the microwave oven example to see how we specify both kinds of property and check them against every possible behavior, a preview of what you'll do all semester.
+A microwave oven should never heat with the door open. That's a *safety* requirement. Once heating starts, it should eventually stop. That's a *liveness* requirement.
 
-- [presentation slides](https://docs.google.com/presentation/d/1JiV463yvAvAq0gPybtmtVe4dumtHiEEf_r6eV1Mo4KE/edit?slide=id.g30ad3e90926_0_44#slide=id.g30ad3e90926_0_44)
-- [model source](https://github.com/lucformalmethodscourse/microwave-tla)
+In our first model of the microwave, heating with the door open is possible. Yet the initial model-checking run reports no errors. **What did we forget to ask the checker?** Try the demo or continue to the {ref}`chapter-overview` to see what a successful check actually tells you.
+
+- [Presentation slides](https://docs.google.com/presentation/d/1JiV463yvAvAq0gPybtmtVe4dumtHiEEf_r6eV1Mo4KE/edit?slide=id.g30ad3e90926_0_44#slide=id.g30ad3e90926_0_44)
+- [Model source](https://github.com/lucformalmethodscourse/microwave-tla)
+
+### What you'll do
+
+- **Prove it — interactive theorem proving.** Use Lean to construct and check proofs of precisely stated properties.
+- **Model it — relational modeling and analysis.** Use Alloy to describe objects and their relationships, then look for examples and counterexamples within a chosen scope.
+- **Explore its behavior — state-machine modeling and model checking.** Describe how a system changes in TLA+, then use TLC to look for sequences of actions that violate a requirement in a finite model.
+- **Watch it run — runtime verification.** Use executable contracts and event monitors to check what a program does during observed executions.
+
+Along the way, you'll build on discrete mathematics and use these techniques alongside example-based and property-based testing.
+
+### What you'll take with you
+
+Whether you build web services, embedded systems, or software with an AI assistant, you'll learn to ask: **What exactly must be true, and how do I know it is?** You'll practice choosing evidence that fits the question and explaining what that evidence leaves open.
+
+If you've ever shipped code and wondered “but what did I miss?”, **this course gives you better tools than hope.** As Ignatian engineers, we have a responsibility to consider who depends on our software, what could go wrong, and what evidence of correctness those people deserve.
+
+### Go further with undergraduate research
+
+Curious how formal methods and AI meet in practice? Our [AI4FM project](https://ai4fm.cs.luc.edu/) studies how language models can help people write and check formal specifications. Undergraduate and graduate students contribute to the research, and you don't need prior formal methods experience to get involved.
+
+### Where to begin
+
+- Start with the {ref}`chapter-overview` for the concepts, learning outcomes, and course roadmap.
+- See {ref}`appendix-software` for setup options.
+- Consult {ref}`appendix-syllabi` for course requirements and schedules from previous offerings.
 
 ## Build status and repository
 
@@ -85,10 +92,9 @@ Releases
 
 ## AI Disclosure
 
-This text contains a mix of original writing and programming with strategic use of ChatGPT via intentional prompting.
-Some examples will be available in our repository with an appropriate build configurations and tests.
-We may also make some prompts and analyses available, similar to what my colleagues have done for their recent ongoing study of ChatGPT and Systems Programming.
-See also <https://doi.org/10.6084/m9.figshare.22257274>.
+These notes combine original writing and programming with assistance from ChatGPT. AI assistance is not a verification step. Where examples include build configurations or tests, those artifacts let readers reproduce the corresponding checks.
+
+We may also share selected prompts and analyses. See [related work on ChatGPT and systems programming](https://doi.org/10.6084/m9.figshare.22257274). If you spot an error in the notes or an example, please [open an issue](https://github.com/lucformalmethodscourse/lucformalmethodscourse.github.io/issues).
 
 ## Reusing these materials
 
