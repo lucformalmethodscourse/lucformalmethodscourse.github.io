@@ -2,7 +2,7 @@
 
 # Software Testing
 
-In {ref}`chapter-logic`, we used a finite sequence of actions to refute a universal claim about a model. A test can do something similar for an implementation: run it on selected inputs or through selected actions, then compare the observed behavior with a requirement. In this chapter, we'll move from handpicked examples to generated histories of a bounded queue, the data structure you'll later model in {ref}`chapter-specification`.
+In {ref}`chapter-logic`, we used a finite sequence of actions to refute a universal claim about a model. A test can do something similar for an implementation: run it on selected inputs or through selected actions, then compare the observed behavior with a requirement. We'll start with individual strings for a palindrome recognizer, then generate histories of a bounded queue, the data structure you'll later model in {ref}`chapter-specification`.
 
 ## Purpose
 
@@ -99,9 +99,114 @@ Automated unit tests make it practical to repeat small checks after each change.
 
 Distinguish a failed assertion from a setup error, unexpected exception, or timeout. A failing assertion compares an observation with an expected result; a crash or timeout may prevent that comparison entirely. Record enough context to reproduce the failure, including the generated input or action sequence when applicable.
 
-### Example-based and table-driven testing
+### Stateless testing: palindrome recognition
 
-Choose examples to illustrate the contract or exercise a boundary. Consider a queue of capacity three. `offer` adds to the tail and returns `true` if there is room; when full, it returns `false` and leaves the queue unchanged. `poll` removes and returns the oldest item, or returns `null` when empty. The examples below each start with a fresh queue.
+A palindrome reads the same in either direction. Here the input is a non-null string of lowercase ASCII letters, comparisons are exact, and the empty string counts as a palindrome. The recognizer is *stateless*: the answer for `radar` does not depend on which strings you checked before it.
+
+Choose examples to illustrate both outcomes and the boundaries. These rows become a **table-driven test** when we store the inputs and expected results as data and use the same test logic for each row.
+
+| Input | Expected result | What the example checks |
+|---|---|---|
+| `radar` | True | Odd-length palindrome |
+| `abba` | True | Even-length palindrome |
+| `lidar` | False | Non-palindrome |
+| `a` | True | Single-character boundary |
+| `""` | True | Empty-string boundary |
+
+### Property-Based Testing
+
+Instead of writing every row ourselves, we can state what must hold for any input. Let $S$ be the domain of strings above. The recognizer must agree with the reversal definition:
+
+$$
+\forall s \in S,\quad
+\operatorname{isPalindrome}(s) \iff s = \operatorname{reverse}(s).
+$$
+
+A counterexample is a witness to the negation of this claim: one string on which the recognizer and the reversal check disagree. The reversal check is our **oracle**; it expresses the definition directly, independently of the recognizer's two-pointer algorithm.
+
+In [jqwik](https://jqwik.net/docs/1.9.2/user-guide.html), `@Property` marks the check and `@ForAll` asks jqwik to **generate** an input for each trial. The annotations below restrict these trials to strings of at most 20 characters over `a`, `b`, and `c`. A small alphabet makes repeated letters easier to encounter, but leaves much of the specified domain untested. If a trial fails, jqwik tries to **shrink** the counterexample to a simpler input that still fails, not necessarily the shortest possible one. A passing sampled run does not establish the universal claim.
+
+Save this complete class as `PalindromeTest.java` in a Java 17 or newer test project with jqwik, alongside the queue example if desired.
+
+```java
+import java.util.List;
+import net.jqwik.api.Example;
+import net.jqwik.api.ForAll;
+import net.jqwik.api.Property;
+import net.jqwik.api.constraints.CharRange;
+import net.jqwik.api.constraints.StringLength;
+
+/** Tests a stateless recognizer for non-null lowercase ASCII strings. */
+class PalindromeTest {
+  /** One handpicked input and its independently chosen classification. */
+  private record Case(String input, boolean expected) {}
+
+  /** Compares mirrored characters; empty and single-letter strings pass. */
+  private static boolean isPalindrome(String input) {
+    for (int left = 0, right = input.length() - 1; left < right; left++, right--) {
+      if (input.charAt(left) != input.charAt(right)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  /** Returns the reversal used to express the specification for ASCII inputs. */
+  private static String reverse(String input) {
+    return new StringBuilder(input).reverse().toString();
+  }
+
+  /** Checks fixed positive, negative, and boundary cases. */
+  @Example
+  void selectedExamples() {
+    for (var row : List.of(new Case("radar", true), new Case("abba", true),
+        new Case("lidar", false), new Case("a", true), new Case("", true))) {
+      if (isPalindrome(row.input()) != row.expected()) {
+        throw new AssertionError("Expected " + row.expected() + " for: " + row.input());
+      }
+    }
+  }
+
+  /** Checks both acceptance and rejection against the reversal definition. */
+  @Property
+  boolean agreesWithDefinition(
+      @ForAll @CharRange(from = 'a', to = 'c') @StringLength(max = 20) String input) {
+    // Use reversal here so the oracle does not repeat the mirrored-index logic.
+    return isPalindrome(input) == input.equals(reverse(input));
+  }
+
+  /** Checks guaranteed palindromes of both even and odd lengths. */
+  @Property
+  boolean acceptsConstructedPalindromes(
+      @ForAll @CharRange(from = 'a', to = 'c') @StringLength(max = 20) String half) {
+    var mirrored = reverse(half);
+    return isPalindrome(half + mirrored) && isPalindrome(half + "b" + mirrored);
+  }
+
+  /** Checks that reversing an input does not change its classification. */
+  @Property
+  boolean classificationSurvivesReversal(
+      @ForAll @CharRange(from = 'a', to = 'c') @StringLength(max = 20) String input) {
+    return isPalindrome(input) == isPalindrome(reverse(input));
+  }
+}
+```
+
+**Try a faulty recognizer.** In a local copy, replace the body of `isPalindrome` with `return input.length() < 2 || input.charAt(0) == input.charAt(input.length() - 1);`. The fixed examples still pass, but `abca` is a counterexample: its endpoints match and its interior does not. Run the properties and compare the generated failure with the shrunk sample. Restore the recognizer and save a failing input as a regression case.
+
+#### Choosing effective properties and generators
+
+`acceptsConstructedPalindromes` builds inputs with known answers: a string followed by its reverse is an even-length palindrome, and inserting a middle letter makes it odd-length. This deliberately exercises positive cases. For perspective, if ten-letter strings were sampled uniformly from all 26 lowercase letters, only one in $26^5$ would be a palindrome: the first five letters determine the last five. That's a counting argument, not a description of jqwik's distribution.
+
+`classificationSurvivesReversal` is a **metamorphic property**: it relates the results of two calls without giving the expected answer for either one. Both this property and the constructive property are useful, but neither can reject an implementation that always returns `true`. They both also pass for the endpoint-only recognizer. Like the microwave that never heats in {ref}`chapter-overview`, an implementation can meet the properties we wrote and still fail to do its job.
+
+**Try it:** Find a shortest counterexample to the endpoint-only recognizer and explain why no shorter one works. Then design a generator for strings with matching endpoints that are guaranteed *not* to be palindromes. What changes to the specification and oracle would you need if punctuation and case were ignored?
+
+### Stateful property testing: a bounded queue
+
+What if the result depends on what happened before the call? A `poll` on an empty queue and a `poll` after an offer have the same arguments but different outcomes. A single trial now generates a whole history, starting with a fresh implementation and reference model so earlier trials cannot affect the result.
+
+Consider a queue of capacity three. `offer` adds to the tail and returns `true` if there is room; when full, it returns `false` and leaves the queue unchanged. `poll` removes and returns the oldest item, or returns `null` when empty. The examples below each start with a fresh queue.
 
 | Actions | Expected results, in order | What the example checks |
 |---|---|---|
@@ -109,21 +214,13 @@ Choose examples to illustrate the contract or exercise a boundary. Consider a qu
 | Offer 7, offer 9, poll, poll | `true`, `true`, `7`, `9` | FIFO order |
 | Offer 7, offer 9, offer 2, offer 4, poll | `true`, `true`, `true`, `false`, `7` | Capacity and preservation of the oldest item |
 
-When several tests follow the same pattern, put the chosen inputs and expected results in a table and execute each row with the same test logic. A table makes the cases easier to read without extending the check beyond those cases.
-
-### Property-Based Testing
-
-Rather than selecting every case yourself, state what must hold for any input or history in the intended domain. For the queue, let $Q$ be the implementation's observable results, and $M$ those of a list-based reference model, starting empty in each case. For the set $\mathcal{H}$ of finite histories of offers and polls, the property is:
+As with the palindrome, the property compares observable results with an independently expressed specification. Let $Q(h)$ be the implementation's responses to history $h$, and $M(h)$ the list model's responses. For the set $\mathcal{H}$ of finite histories of offers and polls, the property is:
 
 $$
 \forall h \in \mathcal{H},\quad Q(h) = M(h).
 $$
 
-With [jqwik](https://jqwik.net/docs/1.9.2/user-guide.html), a **generator** supplies cases and the test evaluates the property on each case. A failure gives a concrete counterexample; **shrinking** means trying simpler inputs that still fail, such as shorter histories or offers with smaller values. The result need not be globally minimal. The property states a universal claim, but a sampled run does not establish it. Here the generator tests only histories of up to 20 actions and offers only integers from 0 through 9.
-
-### Stateful property testing: a bounded queue
-
-For a stateless function, a generated input can be enough for one trial. For a queue, earlier actions affect later results, so generate a list of actions and run the whole list against a fresh queue and a fresh reference model. Check their results at every step. The code below is a complete `BoundedQueueTest.java` for a Java 17 or newer test project with jqwik. It uses jqwik for both selected examples and generated histories, without a separate assertion library.
+Unlike the string generator, this one builds lists of actions using a named `@Provide` method. The test compares responses at each step. The generator samples histories of up to 20 actions, with offered values from 0 through 9, and shrinking can remove actions or simplify their values. The code below is a complete `BoundedQueueTest.java` for a Java 17 or newer test project with jqwik. It uses jqwik for both selected examples and generated histories, without a separate assertion library.
 
 ```java
 import java.util.ArrayDeque;
