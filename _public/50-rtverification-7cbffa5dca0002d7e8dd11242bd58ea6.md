@@ -522,9 +522,14 @@ An inline check adds latency and can change the schedule of a concurrent program
 2. **Trace replay:** Extend the file protocol with read-only and writable handles. Find an illegal write and a pending close. Explain why dropping a `close` from a log is not proof that the program leaked a handle.
 3. **Deadlines:** Compare response at time 5, response at 6, and no response with an observation ending at 5. What must the observer know before it can report a missed deadline in an out-of-order stream?
 4. **Transfer:** Monitor the print-buffer lab from {ref}`chapter-modelchecking`. Require each completed job to have been submitted and each accepted job to be accounted for at a trustworthy session end. Which identifiers and event boundaries do you need?
-5. **COMP 435 extension:** In the retry example, design a monitor for duplicate delivery after observer restart or reuse of a message ID. Exhibit two executions it cannot distinguish and propose a minimal additional observation. Alternatively, measure contract and event-monitor overhead on the same workload and explain how instrumentation could change the schedules observed.
+5. **From observation back to specification:** Suppose a monitor reports that the microwave heated while the door was open, even though TLC found no door-safety violation in the configured model. Give three possible explanations. For each, say what evidence you would seek and which method you would use next. Start by checking whether the model and monitor mean the same thing by “heating.”
+6. **COMP 435 extension:** In the retry example, design a monitor for duplicate delivery after observer restart or reuse of a message ID. Exhibit two executions it cannot distinguish and propose a minimal additional observation. Alternatively, measure contract and event-monitor overhead on the same workload and explain how instrumentation could change the schedules observed.
 
-For optional timed-stream work, see the [TeSSLa runtime verification tutorial](https://tessla.io/rv-tutorial/). Compare its C instrumentation and stream specification with the Python recorder and monitor. TeSSLa isn't required for this module.
+## Further reading
+
+- **Yliès Falcone, Klaus Havelund, and Giles Reger, [*A Tutorial on Runtime Verification*](https://pure.manchester.ac.uk/ws/portalfiles/portal/33443611/FULL_TEXT.PDF) (IOS Press, 2013).** Start with Sections 4 and 5, where a rover's resource-allocation rules motivate what its Java software needs to record. Compare tracking each resource grant with tracking each open file handle in our replay example. Then pick one requirement and compare how two of the tutorial's monitoring notations express it.
+- **Christian Colombo and Gordon J. Pace, [*Runtime Verification: A Hands-On Approach in Java*](https://link.springer.com/book/10.1007/978-3-031-09268-8) (Springer, 2022).** Start with **Manual Monitoring** to see how checks like ours look in Java. **Symbolic Automata** offers another way to express monitor states and transitions that depend on event data. For extensions of the worked examples, read **Monitoring Real-Time Properties** alongside the deadline exercise and **Offline Runtime Verification** alongside file-trace replay. Institutional access may be required.
+- **[Runtime Verification With TeSSLa](https://tessla.io/rv-tutorial/).** This optional tutorial instruments C code and checks the resulting timed event streams. Compare where it produces and timestamps events with where the Python examples record them. TeSSLa isn't required for this module.
 
 ## One requirement, four kinds of evidence
 
@@ -538,3 +543,9 @@ Return to “the microwave must not heat while its door is open.” Each module 
 | Runtime verification | A verdict on observed calls or trace events | What happened outside those observations or what will happen in future runs |
 
 Testing can supply executions to check, and a runtime finding can send us back to revise the model, property, or instrumentation. For every result, ask: **What did we analyze? What did we ask it to establish? What assumptions made the answer possible? What remains unchecked?**
+
+## Where we go next
+
+A runtime finding can tell you where to look next. If a trace exposes behavior your model omits, revise the model and check whether other executions can produce the same failure. If the model checker finds a counterexample, turn its relevant steps into a regression test when you can reproduce them in the implementation. If the trace cannot distinguish a controller command from its physical effect, refine the instrumentation before drawing a stronger conclusion.
+
+In the {ref}`chapter-summary`, we'll revisit the learning outcomes and compare how proofs, model checks, tests, and monitors contribute different kinds of evidence. Carry the microwave question forward: what combination of evidence would justify the door-safety claim, and what would still be uncertain?
