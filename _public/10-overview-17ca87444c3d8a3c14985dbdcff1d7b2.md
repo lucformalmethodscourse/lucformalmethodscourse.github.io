@@ -57,6 +57,29 @@ Suppose we want the timer never to become negative. An example-based test might 
 Ask what was analyzed, which property was checked, and under what assumptions or bounds. Then ask what the result establishes and what remains unchecked. The first microwave run didn't establish door safety: it wasn't asked to check it.
 ```
 
+## Formal methods in practice
+
+Formal methods are used in production systems where the cost of failure is high, not only in academic exercises. The table below shows representative applications of each technique across conventional computing and embedded or cyber-physical systems. These rows describe plausible uses of the techniques; they are not claims about any particular deployed system.
+
+| Technique | Computer and operating systems | Embedded and cyber-physical systems |
+|---|---|---|
+| Executable contracts | Library preconditions and object invariants | Sensor input validation |
+| Property-based testing | Collection and serialization libraries | Sensor-data transformations |
+| Relational modeling and analysis | Access-control policies | Network and component configuration |
+| State-machine modeling and model checking | Locking and concurrent queues | Controller coordination and failover |
+| Interactive theorem proving | Data structure and algorithm correctness | Numerical error bounds |
+| Runtime verification | Resource lifecycles | Sensor timing and actuator-command sequences |
+
+Documented applications show what formal methods can achieve when applied with care:
+
+- **seL4 microkernel:** The seL4 operating-system kernel was proved to implement its abstract specification correctly, using machine-checked proofs in Isabelle/HOL. The result covers the C source code and establishes functional correctness plus security properties such as integrity and confidentiality.
+
+- **CompCert C compiler:** CompCert is a C compiler whose correctness was mechanically verified in Coq. The proof establishes that the generated assembly preserves the semantics of the source program, ruling out entire classes of compiler-introduced bugs.
+
+- **AWS distributed systems:** Amazon Web Services uses TLA+ to model distributed systems such as DynamoDB and S3 before implementation. Model checking with TLC has found design bugs early, when they are inexpensive to fix.
+
+These examples use different tools (Isabelle/HOL, Coq, and TLA+) and establish different properties under different assumptions. They illustrate the range of formal methods rather than endorsing any single tool as the answer to every problem.
+
 ## What you'll learn
 
 By the end of the course, you should be able to:
@@ -70,7 +93,7 @@ By the end of the course, you should be able to:
 
 ## How the course fits together
 
-The {ref}`chapter-softwareengineering` situates verification in the development process, the {ref}`chapter-logic` supplies the language of predicates and logical reasoning, and {ref}`chapter-testing` connects precise properties to executable tests. You'll build on the logic foundations in the Lean module. The {ref}`chapter-specification` introduces Alloy through a bounded queue, and {ref}`chapter-modelchecking` develops the microwave example and moves on to transactional and concurrent systems. The {ref}`chapter-rtverification` currently points to a TeSSLa tutorial; the planned module also covers executable contracts and event monitors in Python. See {ref}`appendix-software` for setup resources.
+The {ref}`chapter-softwareengineering` situates verification in the development process, the {ref}`chapter-logic` supplies the language of predicates and logical reasoning, and {ref}`chapter-testing` connects precise properties to executable tests. You'll build on the logic foundations in the Lean module. The {ref}`chapter-specification` introduces Alloy through resource sharing and exclusive ownership, continues with dependency-graph histories, and develops a bounded FIFO queue as an extended case study. {ref}`chapter-modelchecking` develops the microwave example and moves on to transactional and concurrent systems. The {ref}`chapter-rtverification` covers executable contracts with `icontract` and offline event-stream monitoring with PyContract, with TeSSLa available as optional timed-stream exploration. See {ref}`appendix-software` for setup resources.
 
 ### Before you move on
 

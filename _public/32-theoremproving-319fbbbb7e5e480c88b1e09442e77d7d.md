@@ -1,0 +1,163 @@
+(chapter-theoremproving)=
+
+# Interactive Theorem Proving
+
+Suppose a passing test suite has never seen a microwave heat with the door open. Could one more sequence of button presses prove that it never will? The {ref}`chapter-testing` explains why testing selected histories cannot answer that question. Here we'll take a different approach: give a reason that applies no matter how many steps the model takes, and have a proof assistant check the argument.
+
+In **interactive theorem proving**, you guide the construction of a proof. The proof assistant keeps track of the facts you can use and the goals still to be shown, and checks the finished proof. In **automated theorem proving**, the tool searches for a proof with less step-by-step guidance. The two approaches can work together: you can choose the overall argument and let automation handle routine steps.
+
+In this course, we use **Lean**, a programming language and proof assistant. The examples use Lean's syntax, but the skills transfer: read the goal, identify the assumptions that matter, and break the argument into steps you can justify.
+
+By the end of this chapter, you should be able to read a Lean goal, build a proof one step at a time, and prove a safety invariant by induction. Just as importantly, you should be able to say **which system the proof is about** and **which assumptions make it work**.
+
+## Your first proof: read the goal before choosing a tactic
+
+Use the [official Lean setup guide](https://lean-lang.org/install/) to install Lean and the Lean 4 extension for VS Code. Put the examples in a `.lean` file and open it in VS Code. The examples use only Lean core; they were checked with Lean 4.36.0. You can also check the file from a terminal with `lean YourFile.lean`. Use the editor's InfoView for the interactive part: move the cursor through a proof to see how the current goal and its local context change.
+
+In Lean, a proposition is a type in `Prop`, and a proof is a term of that type. If you have a proof of {math}`P → Q` and a proof of `P`, applying the first to the second gives a proof of `Q`. This is the modus ponens rule from {ref}`chapter-logic`, expressed as function application. A `by` block uses *tactics* to build a proof term; Lean's kernel checks the resulting term. The tactics aren't additional premises of the theorem.
+
+```lean
+/-! First proof: expose the assumptions of an implication and apply modus ponens. -/
+
+/-- A proof of the premise and a proof of the implication yield the conclusion. -/
+theorem applyImplication (P Q : Prop) : (P → Q) → P → Q := by
+  intro hRule hPremise                   -- Name the assumptions in order; the goal is now Q.
+  have hConclusion : Q := hRule hPremise -- hRule takes a proof of P and gives a proof of Q.
+  exact hConclusion                     -- Use the named proof of Q to close the goal.
+```
+
+After `intro`, the important part of the goal display looks like this:
+
+```text
+P Q : Prop
+hRule : P → Q
+hPremise : P
+⊢ Q
+```
+
+Above {math}`⊢` is what you may use; after {math}`⊢` is what you still owe. After `have`, the display looks like this:
+
+```text
+P Q : Prop
+hRule : P → Q
+hPremise : P
+hConclusion : Q
+⊢ Q
+```
+
+`hConclusion : Q` says that `hConclusion` is a proof of `Q`. The goal is still `Q`: `have` adds the proof to the local context, but doesn't use it to close the goal. Move the cursor to the end of `exact hConclusion` and check that no goals remain.
+
+Try temporarily replacing the last line with `exact hPremise`. Even though `hConclusion` is available, `exact` checks the term you give it. `hPremise` has type `P`, but the goal requires `Q`. Restore `exact hConclusion` and check that no goals remain. A failed tactic tells you that this proof step doesn't work; it doesn't tell you that the theorem is false.
+
+Once you can read the three steps, you can replace the last two with `exact hRule hPremise`. Unlike `intro hRule hPremise`, which takes two names, `exact hRule hPremise` takes **one term**: the result of applying `hRule` to `hPremise`. It's the same proof of `Q`, supplied directly instead of given a name first.
+
+The [official guide to tactics](https://lean-lang.org/theorem_proving_in_lean4/Tactics/) covers more tools for working with goals. For now, it's more useful to predict what a tactic will do than to memorize a long list.
+
+## Make the assumption visible
+
+Suppose `Reaches a b` means there is a path from `a` to `b`. If paths can be joined, and the relay reaches the destination, then a source that cannot reach the destination cannot reach the relay either. The important assumption is *transitivity*: `Reaches` might mean paths of any length, but if it meant only direct links, the same argument would not work.
+
+```lean
+/-! A reachability argument with an explicit transitivity hypothesis. -/
+
+/-- If reaching the relay would imply reaching the destination, the relay is unreachable too. -/
+theorem cannotReachRelay {Node : Type} (Reaches : Node → Node → Prop)
+    (trans : ∀ a b c, Reaches a b → Reaches b c → Reaches a c)
+    (source relay destination : Node) (noDestination : ¬ Reaches source destination)
+    (relayReachesDestination : Reaches relay destination) : ¬ Reaches source relay := by
+  intro sourceReachesRelay        -- To prove a negation, assume its operand and aim for False.
+  have joined := trans source relay destination sourceReachesRelay relayReachesDestination
+                                  -- The two paths give the forbidden source-to-destination path.
+  exact noDestination joined     -- Apply the negation to the path proof to close the False goal.
+```
+
+Here {math}`∀ a b c` says the rule applies to arbitrary nodes, and `have` names an intermediate proof. The theorem **uses** transitivity; it doesn't prove that a particular graph model has it. To see why that matters, draw a graph with direct edges from source to relay and relay to destination, but no direct edge from source to destination. With “reaches” interpreted as “has a direct edge to,” the proposed conclusion is false.
+
+## Case study: prove the microwave invariant
+
+Return to the deliberately small model in {ref}`chapter-logic`. A state records whether the door is open and whether heating is on. Initially, either door position is allowed and heating is off. Start requires a closed door; Open door switches heating off in the *same modeled step*. We leave the timer and physical hardware out of this abstraction.
+
+There is a deliberate modeling choice here: `State` can represent an unsafe combination. We do **not** take safety as a constraint on the type of states or as an assumption on every transition. Instead, we prove that the initial states and permitted transitions cannot lead to that combination.
+
+`Step before after` is a proposition: its constructors are the allowed ways of deriving a transition. `Reachable state` has two constructors: one for an initial state and one for extending an existing history. A proof of reachability is therefore evidence of a finite history, and induction on that proof is the machine-checked counterpart of induction on the number of steps. See the [Lean guide to inductive types](https://lean-lang.org/theorem_proving_in_lean4/Inductive-Types/) for the general pattern.
+
+```lean
+/-! A timer-free microwave model: no reachable state has an open door and active heating.
+The model uses Lean core and treats opening the door and stopping heat as one transition. -/
+
+namespace Microwave
+
+/-- The two observations needed for door safety; unsafe combinations are representable. -/
+structure State where
+  doorOpen : Bool
+  heating : Bool
+
+/-- An open door requires heating to be off. An idle oven is allowed with either door position. -/
+def Safe (state : State) : Prop :=
+  state.doorOpen = true → state.heating = false
+
+/-- Permitted atomic updates. Start requires a closed door; Open door also stops heating. -/
+inductive Step : State → State → Prop where
+  | start (heating : Bool) : Step ⟨false, heating⟩ ⟨false, true⟩
+  | openDoor (state : State) : Step state ⟨true, false⟩
+  | closeDoor (state : State) : Step state ⟨false, state.heating⟩
+  | cancel (state : State) : Step state ⟨state.doorOpen, false⟩
+  | stay (state : State) : Step state state
+
+/-- An initial state is reachable in zero steps; a permitted step extends a finite history. -/
+inductive Reachable : State → Prop where
+  | initial (doorOpen : Bool) : Reachable ⟨doorOpen, false⟩
+  | next {before after : State} : Reachable before → Step before after → Reachable after
+
+/-- Any permitted step from a safe state has a safe successor. -/
+theorem stepPreservesSafety {before after : State}
+    (step : Step before after) (safeBefore : Safe before) : Safe after := by
+  cases step with                 -- Replace the general step with one case per transition rule.
+  | start heating =>               -- The successor's door is closed.
+    simp [Safe]                    -- The open-door premise reduces to false.
+  | openDoor state =>              -- The successor's door is open, but heating is off.
+    simp [Safe]                    -- The required heating equality reduces to false = false.
+  | closeDoor state =>             -- Closing the door need not change heating.
+    simp [Safe]                    -- The open-door premise reduces to false.
+  | cancel state =>                -- Either door position is possible after Cancel.
+    simp [Safe]                    -- Heating is off regardless of the premise.
+  | stay state =>                  -- Nothing changed, so the old safety fact is still relevant.
+    exact safeBefore               -- The original and successor safety goals are identical.
+
+/-- Door safety holds after any finite permitted history from an initial state. -/
+theorem reachableIsSafe {state : State} (history : Reachable state) : Safe state := by
+  induction history with           -- Use the two rules by which reachability can be derived.
+  | initial doorOpen =>            -- The history has length zero.
+    simp [Safe]                    -- Both initial door positions have heating off.
+  | next previous step ih =>       -- The induction hypothesis gives safety before the last step.
+    exact stepPreservesSafety step ih -- Reuse the preservation theorem for that step.
+
+/-- A witness that this model can actually reach a heating state with the door closed. -/
+theorem closedHeatingIsReachable : Reachable ⟨false, true⟩ :=
+  Reachable.next (Reachable.initial false) (Step.start false)
+
+end Microwave
+```
+
+Read the proof in two passes. First, move the cursor into the `stay` branch of `stepPreservesSafety`. There's nothing to simplify about the fields: you need the hypothesis that the previous state was safe. Then inspect the `next` branch of `reachableIsSafe`. The induction hypothesis `ih` supplies precisely that kind of evidence for the state before the final step. Separating preservation from induction lets us read the proof without reasoning about a particular history length.
+
+### Break the model, not the proof
+
+In a scratch copy, change the successor of `openDoor` from `⟨true, false⟩` to `⟨true, state.heating⟩`. The old preservation proof can no longer close the Open door case. Before trying a different tactic, work out why: start with the door closed and heating off, Start, then Open door. The final state has the door open and heating still on. The trace shows that the theorem is false *for the changed model*, not just that the original script stopped working. Restore the original transition before moving on.
+
+### What did the proof buy us?
+
+- **All finite modeled histories:** The proof doesn't pick a maximum length or sample sequences. Every reachable state has a finite derivation covered by the induction.
+- **Not progress:** `closedHeatingIsReachable` rules out the trivial interpretation that the model never heats. It does not say all requests succeed or that heating eventually stops. `stay` would allow the model to remain in a heating state indefinitely.
+- **Not a physical guarantee:** The proof depends on Open door and stopping heat being a single modeled transition. It says nothing about sensor delay, relay behavior, or whether the implementation follows the model. Those require additional modeling or evidence, as discussed in {ref}`chapter-softwareengineering`.
+
+To inspect logical dependencies, run `#print axioms Microwave.reachableIsSafe` in the same file. This reports axioms used by the proof, not assumptions about the physical oven. Those are found in the model and in the argument connecting it to reality.
+
+## Practice
+
+1. **Read a goal.** Prove {math}`P ∧ Q → Q ∧ P`. After introducing the premise, name the two facts it contains and explain which one belongs in each position of the conclusion.
+2. **Challenge an assumption.** Use three nodes to show why the relay theorem would fail if `Reaches` meant a direct edge. Which hypothesis does your graph violate?
+3. **Extend the model.** Add a Timeout step that switches heating off without changing the door position, then repair the preservation proof. Does the new step establish eventual shutoff, or merely make shutoff possible? Explain using `stay`.
+4. **Audit a guarantee.** Suppose the real door sensor updates a tick late. Which definition or assumption would you revisit? Name one additional property and one observation or test you would need before making a claim about an actual appliance.
+
+In {ref}`chapter-specification`, you'll ask a tool to search for instances and counterexamples within a scope. In {ref}`chapter-modelchecking`, you'll revisit the microwave through executable state exploration. In both cases, carry forward the same question: **what claim did we actually express, and what evidence did the tool give us?**
