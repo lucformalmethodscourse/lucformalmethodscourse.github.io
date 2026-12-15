@@ -15,7 +15,7 @@ These are deployment choices, not limits of the libraries. PyContract evaluates 
 
 ## 1. Online: Check a withdrawal as it happens
 
-An account starts at 100 units. Withdrawing 30 should leave 70. Leaving 69 is wrong even though the balance is nonnegative. We need three different claims:
+An account starts at 100 monies. Withdrawing 30 should leave 70. Leaving 69 is wrong even though the balance is nonnegative. We need three different claims:
 
 | Contract | When it applies | Requirement |
 |---|---|---|
