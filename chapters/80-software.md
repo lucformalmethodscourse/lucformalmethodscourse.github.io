@@ -9,7 +9,7 @@
 | When | Install or obtain | What the build or script supplies |
 | --- | --- | --- |
 | Getting started | Git and an editor; VS Code is recommended | — |
-| Part I: {ref}`chapter-testing` | JDK 21 and Gradle for the setup below | jqwik and the JUnit Jupiter assertion API |
+| Part I: {ref}`chapter-testing` | JDK 21 or newer (25 recommended); Gradle for the standalone setup | jqwik and the JUnit Jupiter assertion API |
 | Module 1: {ref}`chapter-theoremproving` | Lean 4 through Elan; the Lean 4 extension for interactive work | — |
 | Module 2: {ref}`chapter-specification` | Alloy 6 Analyzer | — |
 | Module 3: {ref}`chapter-modelchecking` | Reuse Java; obtain the TLC JAR | — |
@@ -21,15 +21,16 @@ Use the versions listed in the chapters when reproducing their results. The firs
 
 Install [Git](https://git-scm.com/install/) if `git --version` doesn't work in your terminal. Use an editor and a terminal you are comfortable with. [Visual Studio Code](https://code.visualstudio.com/) is a good default, especially for Lean's interactive proof view. Add extensions only as you need them. When following commands in the book, open the terminal in the directory containing the example files.
 
-The [course repositories](https://github.com/lucformalmethodscourse) are public; you don't need a GitHub account to read or clone them. When working from a repository, follow its README and use its build wrapper if it provides one. For example, [hello-jqwik-gradle](https://github.com/lucformalmethodscourse/hello-jqwik-gradle) is a separate example with its own Gradle wrapper; Use ./gradlew test in repositories that provide a wrapper; use the installed gradle command for the standalone setup below.
+The [course repositories](https://github.com/lucformalmethodscourse) are public; you don't need a GitHub account to read or clone them. When working from a repository, follow its README. If it includes the Gradle Wrapper (`gradlew`), as [hello-jqwik-gradle](https://github.com/lucformalmethodscourse/hello-jqwik-gradle) does, prefer `./gradlew test`. The wrapper uses the Gradle version specified by the repository and downloads it if needed, so you don't need a separate Gradle installation. For the standalone setup below, use the installed `gradle` command.
 
 ## Part I: Software testing
 
-Install a JDK, not just a Java runtime: compiling the tests requires `javac`. The examples require **Java 21 or newer**; Java 25 is recommended for new work. [Eclipse Temurin JDK 21](https://adoptium.net/temurin/releases/?version=21) is the minimum course baseline. Install [Gradle](https://gradle.org/install/) for the standalone setup below. Check `java -version`, `javac -version`, and `gradle --version`. The last command tells you which Java installation Gradle uses; your editor can select a different one.
+Install a JDK, not just a Java runtime: compiling the tests requires `javac`. The course setup requires **Java 21 or newer** and recommends **Java 25**. [Eclipse Temurin JDK 21](https://adoptium.net/temurin/releases/?version=21) meets the minimum. Install [Gradle](https://gradle.org/install/) **9.9.4** for the standalone setup; this release supports both Java 21 and Java 25. Check `java -version`, `javac -version`, and `gradle --version`. The last command tells you which Java installation Gradle uses; your editor can select a different one.
 
 To run the three standalone classes from {ref}`chapter-testing`, create a folder for the project. In it, create `src/test/java/` and save the full class blocks as `PalindromeTest.java`, `BoundedQueueTest.java`, and `QueueExceptionTest.java` in that directory. Save this `build.gradle.kts` at the project root:
 
 ```kotlin
+// Standalone build for the Part I jqwik examples, targeting Java 21.
 plugins {
     java
 }
@@ -37,9 +38,9 @@ plugins {
 group = "edu.luc.comp335"
 version = "1.0.0"
 
-java {
-    sourceCompatibility = JavaLanguageVersion.of(21)
-    targetCompatibility = JavaLanguageVersion.of(21)
+tasks.withType<JavaCompile>().configureEach {
+    // Keep the examples compatible with Java 21 APIs even on a newer JDK.
+    options.release.set(21)
 }
 
 repositories {
@@ -49,9 +50,10 @@ repositories {
 dependencies {
     // jqwik discovers and runs the @Example and @Property methods.
     testImplementation("net.jqwik:jqwik:1.9.2")
-    // The queue examples use Jupiter assertions; the engine runs them.
+    // Jupiter supplies assertions; jqwik supplies the test engine.
     testImplementation("org.junit.jupiter:junit-jupiter-api:5.11.3")
-    testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:5.11.3")
+    // Gradle needs the launcher on the test runtime classpath.
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.11.3")
 }
 
 tasks.named<Test>("test") {
@@ -59,8 +61,7 @@ tasks.named<Test>("test") {
 }
 ```
 
-Course repositories may include a Gradle wrapper (./gradlew). When cloning a course example, prefer `./gradlew test` over the installed `gradle` command; the wrapper downloads the correct Gradle version automatically.
-**Check your setup:** Run `gradle test` from the directory containing `build.gradle.kts`. All three classes should be discovered and pass before you change the code. Gradle counts tests, not the generated trials within a property. A successful build with zero tests does not verify the setup.
+**Check your setup:** Run `gradle test` from the directory containing `build.gradle.kts`. Open `build/reports/tests/test/index.html` and confirm that all 12 tests passed: seven in `PalindromeTest`, four in `BoundedQueueTest`, and one in `QueueExceptionTest`. Gradle counts each property once, not each generated trial. A successful build with zero tests does not verify the setup.
 
 ## Module 1: Interactive theorem proving
 

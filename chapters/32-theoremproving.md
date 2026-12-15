@@ -14,7 +14,7 @@ By the end of this chapter, you should be able to read a Lean goal, build a proo
 
 Use the [official Lean setup guide](https://lean-lang.org/install/) to install Lean and the Lean 4 extension for VS Code. Put the examples in a `.lean` file and open it in VS Code. The examples use only Lean core; they were checked with Lean 4.36.0. You can also check the file from a terminal with `lean YourFile.lean`. Use the editor's InfoView for the interactive part: move the cursor through a proof to see how the current goal and its local context change.
 
-In Lean, a proposition is a type in `Prop`, and a proof is a term of that type. If you have a proof of `P → Q` and a proof of `P`, applying the first to the second gives a proof of `Q`. This is the modus ponens rule from {ref}`chapter-logic`, expressed as function application. A `by` block uses *tactics* to build a proof term; Lean's kernel checks the resulting term. The tactics aren't additional premises of the theorem.
+In Lean, a proposition is a type in `Prop`, and a proof is a term of that type. If you have a proof of {math}`P → Q` and a proof of `P`, applying the first to the second gives a proof of `Q`. This is the modus ponens rule from {ref}`chapter-logic`, expressed as function application. A `by` block uses *tactics* to build a proof term; Lean's kernel checks the resulting term. The tactics aren't additional premises of the theorem.
 
 ```lean
 /-! First proof: expose the assumptions of an implication and apply modus ponens. -/
@@ -35,7 +35,7 @@ hPremise : P
 ⊢ Q
 ```
 
-Above `⊢` is what you may use; after `⊢` is what you still owe. After `have`, the display looks like this:
+Above {math}`⊢` is what you may use; after {math}`⊢` is what you still owe. After `have`, the display looks like this:
 
 ```text
 P Q : Prop
@@ -71,7 +71,7 @@ theorem cannotReachRelay {Node : Type} (Reaches : Node → Node → Prop)
   exact noDestination joined     -- Apply the negation to the path proof to close the False goal.
 ```
 
-Here `∀ a b c` says the rule applies to arbitrary nodes, and `have` names an intermediate proof. The theorem **uses** transitivity; it doesn't prove that a particular graph model has it. To see why that matters, draw a graph with direct edges from source to relay and relay to destination, but no direct edge from source to destination. With “reaches” interpreted as “has a direct edge to,” the proposed conclusion is false.
+Here {math}`∀ a b c` says the rule applies to arbitrary nodes, and `have` names an intermediate proof. The theorem **uses** transitivity; it doesn't prove that a particular graph model has it. To see why that matters, draw a graph with direct edges from source to relay and relay to destination, but no direct edge from source to destination. With “reaches” interpreted as “has a direct edge to,” the proposed conclusion is false.
 
 ## Case study: prove the microwave invariant
 
@@ -155,7 +155,7 @@ To inspect logical dependencies, run `#print axioms Microwave.reachableIsSafe` i
 
 ## Practice
 
-1. **Read a goal.** Prove `P ∧ Q → Q ∧ P`. After introducing the premise, name the two facts it contains and explain which one belongs in each position of the conclusion.
+1. **Read a goal.** Prove {math}`P ∧ Q → Q ∧ P`. After introducing the premise, name the two facts it contains and explain which one belongs in each position of the conclusion.
 2. **Challenge an assumption.** Use three nodes to show why the relay theorem would fail if `Reaches` meant a direct edge. Which hypothesis does your graph violate?
 3. **Extend the model.** Add a Timeout step that switches heating off without changing the door position, then repair the preservation proof. Does the new step establish eventual shutoff, or merely make shutoff possible? Explain using `stay`.
 4. **Audit a guarantee.** Suppose the real door sensor updates a tick late. Which definition or assumption would you revisit? Name one additional property and one observation or test you would need before making a claim about an actual appliance.
