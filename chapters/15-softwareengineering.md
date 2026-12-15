@@ -2,52 +2,28 @@
 
 # Software Engineering Context
 
-Software engineering is a systematic, disciplined, and quantifiable approach to the development, operation, and maintenance of software. It encompasses a set of methodologies, tools, and techniques for the creation of software applications and systems.
+The {ref}`chapter-overview` showed how a microwave model could pass a check without establishing door safety. Now imagine you're deciding whether to release the controller. Even if the corrected model passes the door-safety check, you still need to know whether the software follows the model, whether the door sensor reports the right state, and whether the hardware actually stops heating. This chapter asks where to look for that evidence and when to revisit it.
 
 ```{prf:definition} Software engineering
-*Software engineering* is defined as the application of engineering principles to the software development process. It involves the use of structured programming, rigorous testing, and documentation to ensure the development of reliable, efficient, and maintainable software.
+*Software engineering* is the disciplined development, operation, and maintenance of software. It includes deciding what the system must do, designing and implementing it within constraints, and gathering evidence that it behaves as intended.
 ```
 
-## Key Aspects
+## Evidence across the development life cycle
 
-Software Development Life Cycle (SDLC)
+These activities need not happen in a fixed order. A failed check can send a team back to the requirements; an incident after release can expose an assumption nobody wrote down.
 
-: This includes stages such as planning, requirements analysis, design, implementation, testing, deployment, and maintenance.
+| Activity | Question for the microwave team | Evidence to gather |
+|---|---|---|
+| Requirements | Does “stop heating” mean that the controller issues a command or that the hardware actually stops? | A reviewed requirement identifying what is measured, under which conditions, and by when. |
+| Design | What happens if the door opens just as the user presses Start? | A state-machine model and a check of the permitted event orderings. |
+| Implementation and integration | Does the controller react correctly to sensor inputs, and does the hardware respond? | Tests of the controller and instrumented tests of the integrated device. |
+| Operation and maintenance | Does new firmware or a replacement sensor invalidate earlier evidence? | Rerun affected checks and tests; review runtime observations where instrumentation is available. |
 
-Quality Assurance
-
-: Ensuring the software meets specified requirements and standards through various testing and review methods.
-
-Software Design and Architecture
-
-: Creating a blueprint for the software that defines its structure, components, and their interactions.
-
-Project Management
-
-: Managing resources, timelines, and budgets to efficiently deliver software projects.
-
-Maintenance and Support
-
-: Providing ongoing support and making necessary modifications and updates to the software.
-
-## Significance
-
-Software engineering is crucial because it:
-
-- Ensures the creation of reliable and high-quality software.
-- Improves efficiency in software development.
-- Facilitates collaboration among cross-functional teams.
-- Helps in managing complex software projects effectively.
-
-To recap, in today's technology-driven world, software engineering plays a pivotal role in the development of a wide range of applications, from small-scale systems to large enterprise solutions. Its methodologies and practices continue to evolve with the advancement of technology, making it an ever-important field in the realm of computing and software development.
+Keep the requirement, the relevant model or component version, the assumptions, and the evidence linked. A model-checking result may still be correct for an old design and no longer support a decision about the current release.
 
 ## Software Requirements
 
-Software requirements are a critical part of system design and development. They define what a software product should do and how it should perform. There are three main types of software requirements:
-
-- Functional Requirements
-- Static Nonfunctional Requirements
-- Dynamic Nonfunctional Requirements
+The categories below are a way to organize requirements, not a partition. A single requirement can specify both a behavior and a timing constraint. In every category, ask what you would observe or inspect to tell whether the requirement was met.
 
 ### Functional Requirements
 
@@ -57,37 +33,27 @@ Software requirements are a critical part of system design and development. They
 
 Examples:
 
-- The system shall allow users to log in using their email and password.
-- The software shall generate monthly sales reports.
-- The application shall encrypt user data before storing it.
+- When Cancel is accepted, the controller shall end the current heating cycle.
+- When the door sensor reports open, the controller shall not accept a request to start heating.
 
 ### Static Nonfunctional Requirements
 
 ```{prf:definition} Static nonfunctional requirements
-*Static nonfunctional requirements* refer to the characteristics of the system that define its quality and standards. These requirements are not about specific behaviors but rather about the system's attributes.
+*Static nonfunctional requirements* constrain artifacts such as the design, source, documentation, or release package. Some can be checked without executing the system.
 ```
 
 Examples:
 
-- The website shall be accessible according to WCAG 2.1 standards.
-- The software shall have a user interface available in English, Spanish, and French.
-- The system shall comply with GDPR and other relevant data protection laws.
+- The release package shall include an inventory of the controller's runtime dependencies and their versions.
+- The controller's application logic shall access the door sensor only through the designated hardware interface.
 
 ### Dynamic Nonfunctional Requirements
 
 ```{prf:definition} Dynamic nonfunctional requirements
-*Dynamic nonfunctional requirements* concern the performance and responsiveness of the system under certain conditions. These are about how the system behaves under various scenarios.
+*Dynamic nonfunctional requirements* constrain qualities of the running system, such as response time or availability, under stated conditions.
 ```
 
-Examples:
-
-- The system shall handle at least 10,000 simultaneous users.
-- The response time for any query shall not exceed 2 seconds.
-- The system shall have an uptime of 99.9%.
-
-### Recap
-
-Each of these requirements plays a vital role in the success and usability of the software. Properly defining and addressing these requirements ensures a high-quality product that meets user needs and expectations.
+For example, the interval between the physical door opening and heating stopping must not exceed an agreed deadline under specified operating conditions. This is not the same as requiring heating to stop *eventually*, or measuring only how long it takes the controller to issue a command. To make the requirement checkable, agree on the deadline, the measurement points, and which failure conditions it covers. A model that represents time only as a sequence of actions cannot establish a bound in milliseconds without a justified connection to physical time.
 
 ## The Software Supply Chain
 
@@ -121,122 +87,31 @@ automate the process of:
   compatibility.
 - Building the Project: Integrating the dependencies into the build process.
 
-In the Java ecosystem, build tools such as Maven, Gradle, or sbt provide dependency management:
+For example, Maven projects declare dependencies in `pom.xml`; npm projects declare them in `package.json`. An npm lockfile records the resolved dependency tree. Recording versions helps reproduce dependency selection, but it does not keep artifacts available or show that the chosen components are trustworthy.
+### Two failures, two different questions
 
-- `pom.xml`: Maven uses a `pom.xml` (Project Object Model) file to define
-  project metadata, including dependencies.
-- Repositories: Maven uses repositories (e.g., Maven Central) to store and
-  distribute libraries (JAR files).
-- Dependency Declaration: Dependencies are declared using `<dependency>`
-  elements in the `pom.xml` file, specifying the group ID, artifact ID,
-  and version.
-- Transitive Dependencies: Maven automatically resolves transitive
-  dependencies (dependencies of your dependencies).
-- Version Management: Maven provides mechanisms for managing versions,
-  including specifying exact versions, version ranges, and snapshot
-  versions.
-- Build Lifecycle: Maven defines a build lifecycle (e.g., compile, test,
-  package, install, deploy) that automates the build process, including
-  dependency resolution.
+- **Availability — `left-pad`.** In March 2016, [`left-pad` was unpublished from npm](https://blog.npmjs.org/post/141577284765/kik-left-pad-and-npm.html), disrupting builds that depended on it. A proof that the package pads strings correctly would not make its files available, and pinning a version does not help if that version cannot be retrieved. A separate availability measure is to retain approved build inputs in an artifact store and check that a clean build can use them.
+- **Security — Log4Shell.** In December 2021, the [Apache Software Foundation documented a serious vulnerability in Log4j 2](https://security.apache.org/blog/cve-2021-44228/). A dependency inventory helps teams identify affected releases and check that updated artifacts actually reach deployment. A specification or proof of an application's business logic does not establish the security of libraries outside its scope.
 
-Similarly, in the JavaScript ecosystem, the Node Package Manager (npm) manages dependencies:
-
-- `package.json`: npm uses a `package.json` file to define project
-  metadata, including dependencies.
-- npm Registry: npm uses the npm registry to store and distribute packages.
-- Dependency Declaration: Dependencies are declared in the `dependencies`
-  or `devDependencies` sections of the `package.json` file, specifying
-  the package name and version or version range.
-- Transitive Dependencies: npm also resolves transitive dependencies.
-- Version Management: npm uses semantic versioning (semver) to manage
-  versions and provides mechanisms for specifying version ranges and locking
-  dependencies to specific versions.
-- `package-lock.json` (or `yarn.lock`): npm (and Yarn) generate lock files
-  (`package-lock.json` or `yarn.lock`) to ensure consistent builds across
-  different environments by locking down the exact versions of all
-  dependencies.
-
-### A Prominent Supply Chain Failure: leftpad
-
-The 2016 [leftpad incident](https://qz.com/646467/how-one-programmer-broke-the-internet-by-deleting-a-tiny-piece-of-code) illustrates the vulnerability of the software supply chain.
-(See also [this reference](https://en.wikipedia.org/wiki/Npm_left-pad_incident).)
-
-- Dependency Removal: The removal of a small, seemingly insignificant
-  package (`leftpad`) from the npm registry had a cascading effect on
-  thousands of projects that depended on it (directly or indirectly).
-- Lack of Version Pinning: Many projects were not using version pinning
-  (locking down the exact version of `leftpad`), which meant they were
-  relying on the latest version. When the package was removed, their builds
-  broke.
-- Impact on Downstream Projects: The incident highlighted how a small issue
-  in one part of the supply chain can have a significant impact on
-  downstream projects.
-
-### A Prominent Supply Chain Security Vulnerability: log4j
-
-[Log4j](https://logging.apache.org/log4j/) is a widely used *Java-based logging library* developed by the Apache Software Foundation.
-Known for its configurability, Log4j allows developers to define logging levels (e.g., DEBUG, INFO, WARN, ERROR) and customize how and where logs are output using configuration files.
-
-The [Log4j software supply chain vulnerability](https://en.wikipedia.org/wiki/Log4Shell), widely known as *Log4Shell*, was a critical zero-day exploit discovered in December 2021 in Log4j v2. This vulnerability (CVE-2021-44228) allowed attackers to execute arbitrary code on affected systems by exploiting how Log4j handled user-supplied input.
-
-The vulnerability highlighted significant risks in the software supply chain, particularly in open-source dependencies, where a flaw in a widely adopted library can propagate vulnerabilities to countless downstream applications.
-Mitigation involved rapidly updating Log4j to patched versions and applying runtime protections, while the incident underscored the urgent need for enhanced software supply chain security practices.
-
-### Lessons Learned and Connections to Formal Methods
-
-- Formal Specification: A formal specification of `leftpad`'s behavior
-  could have helped prevent unexpected changes or removals.
-- Dependency Management Best Practices: The incident emphasized the
-  importance of using version pinning and other dependency management best
-  practices.
-- Formal Verification of Dependencies: More advanced formal methods could be
-  used to verify the compatibility and correctness of dependencies.
-- Software Composition Analysis (SCA): Modern SCA tools can analyze project
-  dependencies and identify potential vulnerabilities or licensing issues.
+Both cases involve a dependency, but they call for different evidence. Build checks can show that required artifacts were available in a particular environment. Dependency scanning can flag matches against known advisories. Neither establishes that a library implements a behavioral contract; a proof about that contract does not replace either practice.
 
 ## Formal Methods in Software Engineering
 
-Formal methods in software engineering refer to a set of techniques and tools for specifying, developing, and verifying software systems with respect to their requirements.
-These methods are based on formal mathematical principles and logic, providing a rigorous framework for software design and analysis.
-
 ```{prf:definition} Formal methods
-*Formal methods* involve the use of mathematical models to represent the desired properties and behavior of a software system. These models are used to prove correctness, check for errors, and ensure that the system adheres to its specifications.
+*Formal methods* use mathematical specifications and analysis to state properties precisely and establish results about models, programs, or observed executions under explicit assumptions.
 ```
 
-### Key Features
+Start with a claim that matters and ask which uncertainty you need to reduce. If you're unsure what the requirement means, review scenarios with the people who depend on the system. If the risk comes from surprising event orderings, explore a small state-machine model before implementation. If the requirement must hold for arbitrarily many steps, consider an invariant proof. If the uncertainty is sensor timing or an integration assumption, measure it on the device. Several approaches may be needed for a single release decision.
 
-Mathematical Rigor
+The U.S. Office of the National Cyber Director's 2024 report [*Back to the Building Blocks*](https://bidenwhitehouse.archives.gov/wp-content/uploads/2024/02/Final-ONCD-Technical-Report.pdf) discusses formal methods alongside memory safety. The distinction is useful here: a memory-safe language can rule out certain memory errors, but it does not decide when a controller should accept Start. Conversely, a model check of door safety need not say anything about memory access. Each addresses a different claim.
 
-: Utilizing mathematical logic and discrete mathematics to model software systems.
+```{important} Evidence has a scope
+Before relying on a result, name the artifact and version, the requirement, the assumptions, and what the check did not cover. Apply the same rule to human-written and AI-generated artifacts: a successful check is useful only if it addresses the requirement you need.
+```
 
-Specification and Verification
+## Before you move on
 
-: Developing precise and unambiguous specifications for software behavior and verifying that the software meets these specifications.
+1. A replacement door sensor reports Open later than the old one. Which earlier result might remain valid, and what evidence would you gather again before release?
+2. A locked build fails because a transitive dependency is no longer available. What would help you reproduce the build? What different evidence would you need to assess the dependency's behavior?
 
-Model Checking
-
-: Systematically examining the model of a software system to verify properties such as correctness, safety, and security.
-
-Theorem Proving
-
-: Using logical reasoning and algorithms to prove or disprove theorems about a software system.
-
-### Importance
-
-Formal methods are particularly valuable in:
-
-- Developing critical systems where failure can have severe consequences (e.g., aerospace, nuclear, and medical systems).
-- Ensuring the reliability and security of software.
-- Providing a clear and precise framework for understanding complex systems.
-
-### Challenges
-
-While beneficial, formal methods can be:
-
-- Time-consuming and require specialized expertise.
-- Difficult to apply in large-scale software due to the complexity of real-world systems.
-- Challenging to integrate with more traditional, less formal development processes.
-
-### Recap
-
-Formal methods offer a high degree of assurance for software correctness and reliability. Their application is most effective in high-stakes domains where system failure is not an option. Despite their complexity and resource-intensive nature, these methods continue to be an important area of research and application in software engineering.
+In {ref}`chapter-logic`, you'll learn to express conditions like “if the door is open, heating is off” precisely. In {ref}`chapter-testing`, you'll use such conditions to check selected and generated executions of an implementation.
