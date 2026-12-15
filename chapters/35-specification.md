@@ -1,131 +1,265 @@
 (chapter-specification)=
 
-# Formal Specification
+# Relational Modeling and Analysis
 
-In this chapter, we discuss formal specification of software systems.
-We will use Alloy, a lightweight modeling language based on relational logic, to express our specifications.
-We focus on modeling data structures, defining constraints, specifying operations, and reasoning about system behavior using Alloy's built-in analysis tools.
+Two processes both claim the same resource. The specification says that a process may own several resources. It never says how many processes may own the **same** resource. There is no implementation yet, but there is already a bug to investigate.
 
-More details, including additional examples, are available in the book [Formal Software Design with Alloy 6](https://haslab.github.io/formal-software-design).
+In {ref}`chapter-theoremproving`, you constructed a proof that a conclusion follows from assumptions. Here you'll ask a complementary question: **what do these assumptions still permit?** You'll translate a class diagram into a relation, find a missing constraint, and then repair a dependency manager whose operations can create a cycle. We'll use Alloy 6, but the workflow transfers: state the rule, look for a violation, and check that your repair still permits useful behavior.
 
-## Introduction to Alloy
+## Can two processes own the same resource?
 
-Alloy is a declarative language for specifying structural properties of systems. It is built on first-order relational logic and provides an automatic analysis engine, the Alloy Analyzer, to explore instances and verify properties.
+Start with a skeletal class diagram: `Process ── owns ──▶ Resource`. On paper or in a design review, an arrow alone might leave the multiplicities unstated. In a relational model, `owns` is a set of ordered pairs, a subset of $Process \times Resource$ (see {ref}`chapter-logic`). Consider these pairs:
 
-These are Alloy's key features:
+| Process | Resource |
+|---|---|
+| P1 | R1 |
+| P1 | R2 |
+| P2 | R2 |
 
-- Uses *signatures* (`sig`) to define entities and their relationships.
-- Defines *constraints* using *facts*, *predicates*, and *assertions*.
-- Allows *instance exploration* and *counterexample generation*.
-- Supports *temporal reasoning* with basic transition modeling.
+Which row is wrong? No row is wrong by itself. The last two rows **together** violate exclusive ownership. And exclusive doesn't mean mandatory: a resource may have no owner.
 
-Alloy 6 extends earlier versions with improved support for expressing operations and transitions.
+### Run the model before you check it
 
-## Modeling Data Structures in Alloy: A Simple Queue
-
-We begin by modeling a *bounded queue* to illustrate formal specification concepts using Alloy as a notation.
-A queue holds elements in a *first-in, first-out (FIFO) order*. We define a basic queue structure:
+Open the [Alloy Analyzer](https://alloytools.org/download.html) and save this block as `ownership.als`. Each of the three model blocks in this chapter belongs in a separate `.als` file. The commands were checked with Alloy 6.2.0.
 
 ```alloy
-module Queue
+// Resource ownership: the association starts out unrestricted in both directions.
+sig Resource {}
+sig Process { owns: set Resource }
 
-sig Element {}
-
-sig Queue {
-    elements: seq Element
+/** A resource may be unowned, but it cannot have two owners. */
+pred exclusiveOwnership {
+  all resource: Resource | lone resource.~owns
 }
+
+/** Does exclusive ownership follow from the declarations alone? */
+assert Exclusive { exclusiveOwnership }
+
+// Require at least one link so the first visualization has something to inspect.
+showOwnership: run { some owns } for 3 but exactly 2 Process, exactly 2 Resource
+oneProcess: check Exclusive for 3 but exactly 1 Process, exactly 1 Resource
+twoProcesses: check Exclusive for 3 but exactly 2 Process, exactly 1 Resource
+showShared: run { not exclusiveOwnership } for 3 but exactly 2 Process, exactly 1 Resource
+showFree: run { some owns and (some resource: Resource | no resource.~owns) }
+  for 3 but exactly 2 Process, exactly 2 Resource
 ```
 
-Here, `Element` is a basic type representing items in the queue. The `Queue` signature has a relation `elements` using a **sequence** (`seq`), which ensures order.
+1. Select `showOwnership` in the **Execute** menu. Open the instance in the Visualizer. Find the two `Process` atoms and the two `Resource` atoms; each `owns` arrow represents one ordered pair. If an unconnected atom is hidden in your graph view, inspect the instance as text or a table.
+2. Ask for another instance. Which arrows changed? Which signature sizes stayed fixed? An instance is an example of what the description permits, not a run of an operating system.
+3. Predict the results of `oneProcess` and `twoProcesses` before executing them. Both check `Exclusive`; only the scope changes.
 
-## Basic Constraints
+A **signature** (`sig`) declares a set of atoms, and a **field** declares a relation. `owns: set Resource` lets each process own zero or more resources. Changing `set` to `lone` would constrain the number of resources **per process**, not the number of processes **per resource**. To count owners, reverse the arrows with `~owns`, then use join (`.`) to follow those reversed arrows from `resource`. `lone resource.~owns` says that the resulting set contains at most one atom. Compare `one` (exactly one) and `some` (at least one).
 
-We now define a *fact* to limit the queue’s size:
+| Experiment | Result | What to look for |
+|---|---|---|
+| `showOwnership` | Instance | At least one ownership arrow |
+| `Exclusive` with one process and one resource | No counterexample | There aren't two processes to share a resource |
+| `Exclusive` with two processes and one resource | Counterexample | Two arrows into the same resource |
+| `showShared` | Instance | The same kind of violation, requested directly |
+
+Now add `fact { exclusiveOwnership }` in a scratch copy. The two-process check no longer finds a counterexample, `showShared` finds no instance, and `showFree` still finds a configuration with both a held resource and a free one. It makes sense to put exclusive ownership in a *static* specification if it's a rule for which configurations are legal. But checking it afterward only confirms what you've required. To ask whether a resource **manager maintains** the rule, you'd have to model the manager's operations and check what they permit, rather than exclude bad states up front.
+
+## What did the analyzer establish?
+
+Read a `fact` as an assumption about the model. A `pred` names a formula; it doesn't impose that formula just by being defined. An `assert` states something you expect to follow. If $M$ describes the model and $P$ a condition, then `run` on $P$ looks for $M \land P$, while `check` on $P$ looks for $M \land \neg P$.
+
+| Command | If a result is found | If a completed search finds none |
+|---|---|---|
+| `run` | At least one permitted instance satisfies the requested condition | No such instance exists within the scope |
+| `check` | A permitted instance violates the assertion | No such violation exists within the scope |
+
+A timeout is neither result. Nor does “no counterexample” tell you that the model admits any interesting instances, or even that it admits an instance at all. Pair a safety check with a `run` for a behavior you intended to keep.
+
+`for 3` provides a default upper bound for the example's object signatures; `exactly 2 Process` requires two process atoms instead of allowing up to two. The one-process result wasn't evidence that we'd repaired the design: we'd made the two-owner scenario impossible **by the scope alone**. The practical idea behind the *small-scope hypothesis* is that many mistakes have small witnesses, not that all mistakes do. One reason bounds matter is that each possible ownership pair can be represented by a Boolean choice. With three processes and two resources there are six such choices, or $2^6 = 64$ candidate ownership relations before applying constraints. The analyzer uses SAT solving rather than showing you those candidates one by one.
+
+## Case study: Can a dependency graph develop a cycle?
+
+Imagine adding build dependencies one at a time. The arrow `Compile → GenerateSources` means Compile needs GenerateSources to finish first. If GenerateSources in turn needs ReadSchema, then Compile needs ReadSchema indirectly. An edge back from ReadSchema to Compile makes the build impossible to schedule. Can a rule that approves one edge at a time prevent that?
+
+`task.needs` follows one edge by relational join. `task.^needs` follows one **or more** edges; `task.*needs` also includes the zero-edge path from the task to itself. Try both on the three-task chain. Which expression can you use to detect a cycle by asking whether a task reaches itself?
+
+This is the distinction behind the relay theorem in {ref}`chapter-theoremproving`: direct edges need not be transitive, but reachability by nonempty paths is. Here we construct reachability from the edges instead of assuming that the direct-edge relation is transitive.
+
+### Give the graph a history
+
+Save this model as `dependencies.als`. Start with unrestricted addition; you'll edit the operation twice, leaving the assertion alone.
 
 ```alloy
-fact BoundedSize {
-    all q: Queue | #q.elements <= 5
+// The same tasks persist; only their direct dependencies change.
+sig Task { var needs: set Task }
+
+/** Add one dependency without discarding any existing edges. */
+pred addDependency[task, prerequisite: Task] {
+  needs' = needs + (task -> prerequisite)
 }
+
+/** A build configuration may go unchanged for a step. */
+pred stay { needs' = needs }
+
+fact GraphBehavior {
+  no needs
+  always (stay or (some task, prerequisite: Task | addDependency[task, prerequisite]))
+}
+
+/** No reachable state contains a path of positive length back to its origin. */
+assert Acyclic { always (no task: Task | task in task.^needs) }
+
+oneTask: check Acyclic for 3 but exactly 1 Task, 3 steps
+twoTasks: check Acyclic for 3 but exactly 2 Task, 4 steps
+largerGraph: check Acyclic for 4 but 4 Task, 6 steps
+
+// Demand two different tasks with the same prerequisite, to rule out a frozen graph.
+showSharing: run {
+  eventually (some disj left, right, common: Task | common in left.needs & right.needs)
+} for 3 but exactly 3 Task, 4 steps
+
+// The last task must be reachable from the first without a direct edge.
+showChain: run {
+  eventually (some disj first, middle, last: Task |
+    middle in first.needs and last in middle.needs and last not in first.needs)
+} for 3 but exactly 3 Task, 4 steps
 ```
 
-This constraint ensures no queue contains more than five elements.
+`var` lets `needs` change; without it the relation would be fixed. `no needs` constrains the initial state. `always` applies a condition in every state, including the initial state. `needs'` denotes the value of `needs` in the next state. The equality is not an assignment: it specifies which pairs of consecutive states count as an addition. `task -> prerequisite` is a singleton relation, and `+` here is union. `stay` explicitly permits no change, including after there are no more new edges to add.
 
-## Exploring Instances
+The Visualizer displays a finite sequence of states with a loop from the last one back to a displayed state, representing an infinite trace. Follow the arrows between successive graph states until the first violation. The loop isn't a dependency edge; it's a transition in the **trace**. The `4 steps` bound covers traces with one to four transitions in that finite representation, counting the loop-closing transition as well. It is separate from the number of `Task` atoms.
 
-We can generate sample instances using the Alloy Analyzer:
+### Break it, repair it, and try to break it again
+
+1. **Unrestricted addition.** Run the one-task check. The empty initial graph can acquire `A → A`. This is a real counterexample, but the obvious repair isn't enough.
+2. **Reject direct self-dependencies.** Add `task != prerequisite` as a separate line in `addDependency`. Rerun the one-task check and then the two-task check. The latter can start empty, add `A → B`, then add `B → A`. Each addition is legal under the new rule, but the resulting cycle violates the assertion.
+3. **Reject the edge that closes a path.** Replace the inequality with `task not in prerequisite.*needs`. If `prerequisite` can already reach `task`, adding `task → prerequisite` creates a cycle. Including the zero-length path also rejects `task → task`; using `^` in this guard would miss that case. Rerun the checks and both `run` commands.
+
+| Version | Command scope | Result to explain |
+|---|---|---|
+| Unrestricted | Exactly one task, up to three steps | Self-loop counterexample |
+| No self-edges | Exactly one task, up to three steps | No counterexample |
+| No self-edges | Exactly two tasks, up to four steps | Two-task cycle |
+| Reachability guard | Up to four tasks and six steps (also try the smaller checks) | No counterexample in the completed searches |
+| Reachability guard | Exactly three tasks, up to four steps | `showChain` and `showSharing` each find a witness |
+
+Notice what changed: an **operation**, not the assertion. To see why the witness queries matter, try changing the transition fact to `always stay`. The assertion still passes in scope, but neither witness exists. A dependency manager that never adds dependencies isn't the design we wanted.
+
+## Extended example: Specify the bounded FIFO queue
+
+In {ref}`chapter-testing`, a Java queue of capacity three accepts offers while there is room and rejects an offer to a full queue without changing it. Polling removes and returns the oldest item, or returns no item when empty. Here we specify that contract without choosing a Java representation. A set would confuse `[7, 9]`, `[9, 7]`, and `[7, 7, 9]`: they all give the same set of values. A sequence distinguishes positions, even when two positions hold the same item.
+
+Save the following as `bounded_queue.als`. An `Item` is an abstract value: it can stand for `7` or `9`, but the model does no arithmetic on items. `Accepted` and `Rejected` represent the boolean result of `offer`; `none` represents the empty result of `poll`. These are operation parameters, not a separate stored log. The queries describe the results of the operations they ask for.
 
 ```alloy
-run {} for 3 Queue, 5 Element
+// Abstract queue: the contents record occurrences in FIFO order, not a Java layout.
+sig Item {}
+abstract sig OfferResult {}
+one sig Accepted, Rejected extends OfferResult {}
+one sig Queue { var contents: seq Item }
+
+/** With room, append and succeed. At capacity, reject without changing contents. */
+pred offer[item: Item, result: OfferResult] {
+  let current = Queue.contents, nextContents = Queue.contents' | {
+    (#current < 3 and result = Accepted and nextContents = current.add[item])
+    or
+    (#current >= 3 and result = Rejected and nextContents = current)
+  }
+}
+
+/** Return and remove the first occurrence; an empty poll has no item to return. */
+pred poll[result: lone Item] {
+  let current = Queue.contents, nextContents = Queue.contents' | {
+    (some current and result = current.first and nextContents = current.rest)
+    or
+    (no current and no result and nextContents = current)
+  }
+}
+
+/** Allow idle steps so a finite client history can have an unchanged suffix. */
+pred idle { Queue.contents' = Queue.contents }
+
+fact QueueBehavior {
+  no Queue.contents
+  always (idle or poll[none] or (some item: Item | poll[item])
+    or (some item: Item, result: OfferResult | offer[item, result]))
+}
+
+assert Capacity { always (#Queue.contents <= 3) }
+
+assert RejectedOfferKeepsContents {
+  always (all item: Item | offer[item, Rejected] implies Queue.contents' = Queue.contents)
+}
+
+assert EmptyPollReturnsNoItem {
+  always (no Queue.contents implies (no item: Item | poll[item]))
+}
+
+/** Starting empty, two successful offers followed by two nonempty polls are FIFO. */
+assert TwoItemFIFO {
+  all disj older, newer: Item |
+    (offer[older, Accepted]; offer[newer, Accepted];
+      (some item: Item | poll[item]); (some item: Item | poll[item]))
+    implies after after (poll[older]; poll[newer])
+}
+
+check Capacity for 4 but 4 Item, 4 Int, 4 seq, 6 steps
+check RejectedOfferKeepsContents for 4 but 4 Item, 4 Int, 4 seq, 6 steps
+check EmptyPollReturnsNoItem for 4 but 4 Item, 4 Int, 4 seq, 6 steps
+check TwoItemFIFO for 4 but exactly 2 Item, 4 Int, 4 seq, 6 steps
+
+showEmptyPoll: run { poll[none] } for 4 but 1 Item, 4 Int, 4 seq, 2 steps
+
+showOrderedPolls: run {
+  some disj older, newer: Item |
+    (offer[older, Accepted]; offer[newer, Accepted]; poll[older]; poll[newer])
+} for 4 but exactly 2 Item, 4 Int, 4 seq, 6 steps
+
+showDuplicate: run {
+  some item: Item |
+    (offer[item, Accepted]; offer[item, Accepted]; poll[item]; poll[item]; no Queue.contents)
+} for 4 but exactly 1 Item, 4 Int, 4 seq, 6 steps
+
+showFullHistory: run {
+  some disj oldest, second, third, extra: Item |
+    (offer[oldest, Accepted]; offer[second, Accepted]; offer[third, Accepted];
+     offer[extra, Rejected]; poll[oldest]; poll[second]; poll[third]; poll[none])
+} for 4 but exactly 4 Item, 4 Int, 4 seq, 10 steps
 ```
 
-This command searches for valid queue instances under the given bounds.
+Read `offer` as two contracts. When there is space the result must be `Accepted` and the sequence must grow at the tail. When full, the result must be `Rejected` **and** the sequence must be unchanged. That equality is a *frame condition*: it says what the operation leaves unchanged. Merely returning failure doesn't imply it. `poll` distinguishes an empty result from a successful removal, and its empty branch also has a frame condition. The `;` operator moves to the next state for the next formula: `p; q` means `p` now and `q` after one transition. The two `after`s in `TwoItemFIFO` reach the first poll after the two offers. The assertion checks that particular shape of history; it isn't a general FIFO theorem for all histories.
 
-## Modeling operations: Enqueue and Dequeue
+`#current` counts index–item pairs, so it counts both occurrences in `[7, 7]`. `4 Int` is a four-bit signed integer scope, and `4 seq` allows sequences of length up to four. Neither sets the queue's capacity; the contract sets it to **three**. If the sequence scope were three, the analyzer couldn't show a fourth item even if the offer guard were wrong.
 
-We now add operations to manipulate the queue.
-In Alloy, we define these using *predicates*:
+All four checks find no counterexample in their stated scopes. All four `run` commands find instances. In `showFullHistory`, rename the four distinct atoms in your head to `7`, `9`, `2`, and `4` in offer order. Inspect the before-and-after contents at the fourth offer: the sequence remains `[7, 9, 2]`. The later polls return `7`, `9`, `2`, then no item, just as in the testing chapter. Follow the loop arrow if the final empty poll doesn't get a new panel: an empty-to-empty transition can loop back to the same state. `showDuplicate` needs only **one** item atom to describe two queued occurrences.
 
-```alloy
-pred enqueue[q: Queue, e: Element] {
-    #q.elements < 5
-    q.elements' = q.elements + e
-}
+Try three independent mutations in scratch copies; restore the original after each experiment:
 
-pred dequeue[q: Queue, e: Element] {
-    some q.elements
-    e = first q.elements
-    q.elements' = rest q.elements
-}
-```
+| Change | Which check exposes it? | What to look for |
+|---|---|---|
+| Offer accepts at `#current <= 3` and rejects at `#current > 3` | `Capacity` | Four offers succeed without an intervening poll |
+| Drop `and nextContents = current` from the rejected-offer branch only | `RejectedOfferKeepsContents` | A full queue rejects an offer but its contents can change |
+| Replace `current.first` and `current.rest` with `current.last` and `current.butlast` | `TwoItemFIFO` | Two distinct items are returned in reverse order |
 
-Here, `enqueue` adds an element (if space allows), and `dequeue` removes the first element.
+The Java tests execute an implementation. These queries explore a specification. Agreement on familiar histories is useful evidence that you modeled the intended contract, but neither the bounded checks nor the Java tests prove conformance between the two artifacts.
 
-## Checking Properties
+## What did we learn about the design?
 
-We verify queue behavior using *assertions*:
+| Approach | Artifact | What a result tells you |
+|---|---|---|
+| Property-based testing | Code and generated inputs or histories | A failing execution exposes a mismatch with a test property; passing trials don't cover every execution |
+| Interactive theorem proving | Formal statement, assumptions, and proof | A checked proof establishes the formal statement under its assumptions; a rejected tactic is not a counterexample |
+| Bounded relational analysis | Relations, constraints, and permitted behaviors | A counterexample shows what the model fails to rule out; no counterexample rules out violations only in the completed scope |
 
-```alloy
-assert FIFO {
-    all q: Queue, e1, e2: Element |
-        enqueue[q, e1] and enqueue[q, e2] implies
-        dequeue[q, e1]
-}
+For any of today's results, ask: **What artifact was analyzed? What property was stated? Which assumptions and bounds mattered? What remains unchecked?** For the dependency manager, for example, we checked acyclicity of a modeled graph, not whether real build tools obey the guarded operation or whether a build eventually completes.
 
-check FIFO for 5 Queue, 5 Element
-```
+## Practice
 
-If a counterexample exists, Alloy will generate one.
+1. **Read the arrows.** Add mandatory exclusive ownership instead of optional exclusive ownership. Before running anything, identify which ownership witness this should rule out. Can one process still own two resources?
+2. **Change only the scope.** Find the smallest object counts that expose two owners. Explain why increasing only the number of resources can't fix the one-process experiment.
+3. **Revisit the relay.** Draw a three-task graph where the relay conclusion fails for direct edges. Explain which hypothesis of the Lean theorem fails, then repeat the argument using `^needs`.
+4. **Break a repair.** Change the graph guard from `*needs` to `^needs`. Predict the shortest bad history and choose a scope that can display it. Then write a witness query that tells a useful model apart from one that can only stay put.
+5. **Check a different queue history.** Ask for an offer, a poll, another offer of the same item, and a second poll. How does the trace differ from `showDuplicate`? Remove the frame condition from the empty `poll` branch and design a check that detects the change.
+6. **Model a new domain.** For a package manager, model dependency and conflict relations. Can two packages each be installed on their own, yet have no legal joint installation? For a sensor network, which single link failures can disconnect a chosen node? For either, name a witness you want to retain when you strengthen the constraints.
+7. **COMP 435 extension: circular wait.** Model processes, exclusive ownership, and outstanding requests. Find a circular wait, then state what assumptions about blocking, release, and alternative resources would be necessary to call that instance a deadlock.
 
-## Basic Behavioral Specification
+## Where we go next
 
-We now model *state transitions* in Alloy.
-We start with a state-based view of the queue:
+The dependency manager can stay forever without adding an edge. That's compatible with acyclicity, which says nothing about progress. In {ref}`chapter-modelchecking`, we'll return to the microwave and separate “the door never opens while heating” from “once heating starts, it eventually stops.” Alloy 6 can express temporal properties too; the next module puts state machines, progress, and fairness at the center of the investigation.
 
-```alloy
-sig State {
-    queues: Queue
-}
-
-pred step[s, s': State] {
-    some q: Queue |
-        enqueue[q, some Element] or dequeue[q, some Element]
-}
-```
-
-## Temporal Properties
-
-We check sequences of operations:
-
-```alloy
-pred always_not_empty {
-    all s: State | some s.queues.elements
-}
-
-check always_not_empty
-```
-
-This verifies that the queue is never empty across all states.
-
-## Conclusion
-
-This chapter introduced Alloy 6 for modeling data structures, specifying operations, and verifying behaviors using constraints and assertions. The next topic extends these concepts to *temporal logic and model checking*.
+For further reading, see [*Practical Alloy*](https://practicalalloy.github.io/), the expanded successor to *Formal Software Design with Alloy 6*, and the official [Alloy language reference](https://alloytools.org/spec.html) and [Alloy 6 guide](https://alloytools.org/alloy6.html).
