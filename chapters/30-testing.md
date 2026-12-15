@@ -103,7 +103,7 @@ Distinguish a failed assertion from a setup error, unexpected exception, or time
 
 A palindrome reads the same in either direction. Here the input is a non-null string of lowercase ASCII letters, comparisons are exact, and the empty string counts as a palindrome. The recognizer is *stateless*: the answer for `radar` does not depend on which strings you checked before it.
 
-Choose examples to illustrate both outcomes and the boundaries. These rows become a **table-driven test** when we store the inputs and expected results as data and use the same test logic for each row.
+Choose examples to illustrate both outcomes and the boundaries. A named `@Example` makes an individual case easy to identify. When several cases use the same check, put their inputs and expected results in a **table-driven test**: `@Data` supplies the rows, and `@FromData` tells jqwik to feed them to the test. Unlike generated inputs, these rows are fixed and are not shrunk on failure.
 
 | Input | Expected result | What the example checks |
 |---|---|---|
@@ -129,18 +129,18 @@ In [jqwik](https://jqwik.net/docs/1.9.2/user-guide.html), `@Property` marks the 
 Save this complete class as `PalindromeTest.java` in a Java 17 or newer test project with jqwik, alongside the queue example if desired.
 
 ```java
-import java.util.List;
+import net.jqwik.api.Data;
 import net.jqwik.api.Example;
 import net.jqwik.api.ForAll;
+import net.jqwik.api.FromData;
 import net.jqwik.api.Property;
+import net.jqwik.api.Table;
+import net.jqwik.api.Tuple;
 import net.jqwik.api.constraints.CharRange;
 import net.jqwik.api.constraints.StringLength;
 
 /** Tests a stateless recognizer for non-null lowercase ASCII strings. */
 class PalindromeTest {
-  /** One handpicked input and its independently chosen classification. */
-  private record Case(String input, boolean expected) {}
-
   /** Compares mirrored characters; empty and single-letter strings pass. */
   private static boolean isPalindrome(String input) {
     for (int left = 0, right = input.length() - 1; left < right; left++, right--) {
@@ -156,15 +156,37 @@ class PalindromeTest {
     return new StringBuilder(input).reverse().toString();
   }
 
-  /** Checks fixed positive, negative, and boundary cases. */
+  /** Checks the zero-length boundary, where no character pairs need to match. */
   @Example
-  void selectedExamples() {
-    for (var row : List.of(new Case("radar", true), new Case("abba", true),
-        new Case("lidar", false), new Case("a", true), new Case("", true))) {
-      if (isPalindrome(row.input()) != row.expected()) {
-        throw new AssertionError("Expected " + row.expected() + " for: " + row.input());
-      }
-    }
+  boolean emptyStringIsAPalindrome() {
+    return isPalindrome("");
+  }
+
+  /** Checks that a single letter needs no matching partner. */
+  @Example
+  boolean singleLetterIsAPalindrome() {
+    return isPalindrome("a");
+  }
+
+  /** Checks that an odd-length palindrome can have an unmatched center. */
+  @Example
+  boolean radarIsAPalindrome() {
+    return isPalindrome("radar");
+  }
+
+  /** Supplies an even-length palindrome and a non-palindrome. */
+  @Data
+  Iterable<Tuple.Tuple2<String, Boolean>> palindromeCases() {
+    return Table.of(
+        Tuple.of("abba", true),
+        Tuple.of("lidar", false));
+  }
+
+  /** Compares each fixed input with its handpicked classification. */
+  @Property
+  @FromData("palindromeCases")
+  boolean agreesWithTable(@ForAll String input, @ForAll boolean expected) {
+    return isPalindrome(input) == expected;
   }
 
   /** Checks both acceptance and rejection against the reversal definition. */
