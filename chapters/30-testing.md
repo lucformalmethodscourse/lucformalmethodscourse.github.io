@@ -14,17 +14,15 @@ Different requirements call for different observations (see {ref}`chapter-softwa
 
 Functional Requirements
 
-> - Testing whether the software performs its intended functions.
-> - Includes unit testing, integration testing, system testing, and acceptance testing.
+: Testing whether the software performs its intended functions. Includes unit testing, integration testing, system testing, and acceptance testing.
 
 Dynamic Nonfunctional Requirements
 
-> - Assessing aspects like performance, scalability, reliability, and more.
-> - Involves performance testing, stress testing, load testing, reliability testing, and more.
+: Assessing aspects like performance, scalability, reliability, and more. Involves performance testing, stress testing, load testing, reliability testing, and more.
 
 Static Nonfunctional Requirements
 
-> - A test runner can also execute checks about artifacts rather than program behavior. For example, an [ArchUnit check](https://github.com/lucproglangcourse/stopwatch-java/blob/main/src/test/java/edu/luc/etl/cs313/android/simplestopwatch/architecture/PackageDependencyTest.java) can inspect dependencies between packages without exercising the application.
+: A test runner can also execute checks about artifacts rather than program behavior. For example, an [ArchUnit check](https://github.com/lucproglangcourse/stopwatch-java/blob/main/src/test/java/edu/luc/etl/cs313/android/simplestopwatch/architecture/PackageDependencyTest.java) can inspect dependencies between packages without exercising the application.
 
 ## Limitations of Software Testing
 

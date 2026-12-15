@@ -20,7 +20,7 @@ Which row is wrong? No row is wrong by itself. The last two rows **together** vi
 
 ### Run the model before you check it
 
-Open the [Alloy Analyzer](https://alloytools.org/download.html) and save this block as `ownership.als`. The chapter has three standalone models; the two shorter ownership experiments below are additions to scratch copies, not standalone files. The commands were checked with Alloy 6.2.0.
+Open the [Alloy Analyzer](https://alloytools.org/download.html) and save this block as `ownership.als`. The chapter has three standalone models; the two shorter ownership experiments below are additions to scratch copies, not standalone files. The commands were checked with **Alloy 6.2.0**. These models use Alloy 6 features (`var` relations and temporal `always`/`eventually`) that are **not supported by Alloy 5**. If you download the Analyzer, make sure you get Alloy 6 or later.
 
 ```alloy
 // Resource ownership: the association starts out unrestricted in both directions.

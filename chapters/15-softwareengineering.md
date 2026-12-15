@@ -4,7 +4,7 @@
 
 The {ref}`chapter-overview` showed how a microwave model could pass a check without establishing door safety. Now imagine you're deciding whether to release the controller. Even if the corrected model passes the door-safety check, you still need to know whether the software follows the model, whether the door sensor reports the right state, and whether the hardware actually stops heating. This chapter asks where to look for that evidence and when to revisit it.
 
-```{prf:definition} Software engineering
+```{note} Software engineering
 *Software engineering* is the disciplined development, operation, and maintenance of software. It includes deciding what the system must do, designing and implementing it within constraints, and gathering evidence that it behaves as intended.
 ```
 
@@ -27,7 +27,7 @@ The categories below are a way to organize requirements, not a partition. A sing
 
 ### Functional Requirements
 
-```{prf:definition} Functional requirements
+```{note} Functional requirements
 *Functional requirements* describe the specific functions or tasks that the software must perform. These requirements are directly related to the actions and behavior of the system.
 ```
 
@@ -38,7 +38,7 @@ Examples:
 
 ### Static Nonfunctional Requirements
 
-```{prf:definition} Static nonfunctional requirements
+```{note} Static nonfunctional requirements
 *Static nonfunctional requirements* constrain artifacts such as the design, source, documentation, or release package. Some can be checked without executing the system.
 ```
 
@@ -49,7 +49,7 @@ Examples:
 
 ### Dynamic Nonfunctional Requirements
 
-```{prf:definition} Dynamic nonfunctional requirements
+```{note} Dynamic nonfunctional requirements
 *Dynamic nonfunctional requirements* constrain qualities of the running system, such as response time or availability, under stated conditions.
 ```
 
@@ -97,7 +97,7 @@ Both cases involve a dependency, but they call for different evidence. Build che
 
 ## Formal Methods in Software Engineering
 
-```{prf:definition} Formal methods
+```{note} Formal methods
 *Formal methods* use mathematical specifications and analysis to state properties precisely and establish results about models, programs, or observed executions under explicit assumptions.
 ```
 
