@@ -99,6 +99,8 @@ Automated unit tests make it practical to repeat small checks after each change.
 
 Distinguish a failed assertion from a setup error, unexpected exception, or timeout. A failing assertion compares an observation with an expected result; a crash or timeout may prevent that comparison entirely. Record enough context to reproduce the failure, including the generated input or action sequence when applicable.
 
+In jqwik, a `boolean` test reports success with `true` and failure with `false`. A `void` test passes if it completes normally; a failed assertion or unexpected exception fails it. Use a boolean result for a single predicate, as in the palindrome examples, and assertions when you want to identify which of several observations disagreed with the contract. jqwik runs the tests and handles generation and shrinking; [JUnit Jupiter Assertions](https://docs.junit.org/5.11.3/api/org.junit.jupiter.api/org/junit/jupiter/api/Assertions.html) check individual expectations. Add `org.junit.jupiter:junit-jupiter-api` as a test dependency alongside jqwik for the queue examples; they do not require the Jupiter test engine.
+
 ```{tip} Choosing cases with ZOMBIES
 James Grenning's [ZOMBIES mnemonic](https://blog.wingman-sw.com/tdd-guided-by-zombies) helps you decide what to test next. Start with **Zero**, **One**, and **Many**: try a fresh queue, then one item, then several. Look for **Boundary** behavior (empty or full), check what the **Interface** promises (return a value or throw?), and exercise **Exceptional** behavior (such as a rejected offer). Keep the scenarios and solutions **Simple**. This is a prompt for choosing cases, not a coverage guarantee.
 ```
@@ -246,13 +248,17 @@ $$
 \forall h \in \mathcal{H},\quad Q(h) = M(h).
 $$
 
-Unlike the string generator, this one builds lists of actions using a named `@Provide` method. The test compares responses at each step. The generator samples histories of up to 20 actions, with offered values from 0 through 9, and shrinking can remove actions or simplify their values. The code below is a complete `BoundedQueueTest.java` for a Java 17 or newer test project with jqwik. It uses jqwik for both selected examples and generated histories, without a separate assertion library.
+Unlike the string generator, this one builds lists of actions using a named `@Provide` method. The test compares responses at each step. The generator samples histories of up to 20 actions, with offered values from 0 through 9, and shrinking can remove actions or simplify their values. The code below is a complete `BoundedQueueTest.java` for a Java 17 or newer test project with jqwik and the JUnit Jupiter API.
 
 ```java
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import net.jqwik.api.Arbitraries;
 import net.jqwik.api.Arbitrary;
 import net.jqwik.api.Example;
@@ -290,32 +296,32 @@ class BoundedQueueTest {
   /** Checks the empty-queue boundary independently of the generator. */
   @Example
   void emptyQueueReturnsNull() {
-    expect(null, new BoundedQueue().poll(), "poll on an empty queue");
+    assertNull(new BoundedQueue().poll(), "poll on an empty queue");
   }
 
   /** Uses distinct values so returning the newest item would fail. */
   @Example
   void twoItemsComeOutInInsertionOrder() {
     var queue = new BoundedQueue();
-    expect(true, queue.offer(7), "first offer");
-    expect(true, queue.offer(9), "second offer");
-    expect(7, queue.poll(), "first poll");
-    expect(9, queue.poll(), "second poll");
+    assertTrue(queue.offer(7), "first offer");
+    assertTrue(queue.offer(9), "second offer");
+    assertEquals(7, queue.poll(), "first poll");
+    assertEquals(9, queue.poll(), "second poll");
   }
 
   /** Rejects an offer at capacity without changing which items can be polled. */
   @Example
   void fullQueueRejectsOfferAndPreservesContents() {
     var queue = new BoundedQueue();
-    expect(true, queue.offer(7), "first offer");
-    expect(true, queue.offer(9), "second offer");
-    expect(true, queue.offer(2), "offer at the last available slot");
-    expect(false, queue.offer(4), "offer to a full queue");
+    assertTrue(queue.offer(7), "first offer");
+    assertTrue(queue.offer(9), "second offer");
+    assertTrue(queue.offer(2), "offer at the last available slot");
+    assertFalse(queue.offer(4), "offer to a full queue");
     // Drain the queue: returning false alone doesn't show that its contents survived.
-    expect(7, queue.poll(), "first original item");
-    expect(9, queue.poll(), "second original item");
-    expect(2, queue.poll(), "third original item");
-    expect(null, queue.poll(), "no extra item");
+    assertEquals(7, queue.poll(), "first original item");
+    assertEquals(9, queue.poll(), "second original item");
+    assertEquals(2, queue.poll(), "third original item");
+    assertNull(queue.poll(), "no extra item");
   }
 
   /** Generates bounded histories including empty histories and repeated actions. */
@@ -340,18 +346,11 @@ class BoundedQueueTest {
         if (hasRoom) {
           model.add(offer.value());
         }
-        expect(hasRoom, queue.offer(offer.value()), context);
+        assertEquals(hasRoom, queue.offer(offer.value()), context);
       } else {
         Integer oldest = model.isEmpty() ? null : model.remove(0);
-        expect(oldest, queue.poll(), context);
+        assertEquals(oldest, queue.poll(), context);
       }
-    }
-  }
-
-  /** Compares nullable results and reports the action that first disagreed. */
-  private static void expect(Object expected, Object actual, String context) {
-    if (!Objects.equals(expected, actual)) {
-      throw new AssertionError(context + ": expected " + expected + ", got " + actual);
     }
   }
 }
@@ -365,9 +364,11 @@ Notice that the property compares *responses*, not private fields. A bug that si
 
 An operation that cannot complete can still behave correctly. The full-queue test passes when `offer` returns `false` **and** preserves the existing items. An unexpected exception, a successful fourth offer, or a changed poll result would instead fail the test.
 
-When the interface promises an exception, check the specified type and keep the check focused on the one call expected to throw. For example, Java's [`Queue.remove()`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Queue.html#remove()) throws `NoSuchElementException` on an empty queue, whereas `poll()` returns `null`. The following standalone jqwik example checks `remove()` without changing the teaching queue's `poll()` contract.
+When the interface promises an exception, check the specified type and keep the check focused on the one call expected to throw. For example, Java's [`Queue.remove()`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Queue.html#remove()) throws `NoSuchElementException` on an empty queue, whereas `poll()` returns `null`. This standalone `QueueExceptionTest.java` uses jqwik and the JUnit Jupiter API without changing the teaching queue's `poll()` contract.
 
 ```java
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
 import java.util.ArrayDeque;
 import java.util.NoSuchElementException;
 import java.util.Queue;
@@ -375,22 +376,16 @@ import net.jqwik.api.Example;
 
 /** Tests the exception promised by the Java Queue interface for an empty queue. */
 class QueueExceptionTest {
-  /** Passes only when removal from the empty queue throws the documented exception. */
+  /** Checks that removal from an empty queue throws the documented exception type. */
   @Example
   void removeFromEmptyQueueThrows() {
     Queue<Integer> queue = new ArrayDeque<>();
-    // Keep setup outside the try so only the operation under test can satisfy the check.
-    try {
-      queue.remove();
-    } catch (NoSuchElementException expected) {
-      return;
-    }
-    throw new AssertionError("Expected remove() to throw NoSuchElementException");
+    assertThrows(NoSuchElementException.class, queue::remove);
   }
 }
 ```
 
-If `remove()` returns normally, the assertion fails. If it throws the wrong kind of exception, that exception escapes and the test fails. Merely checking that *something* threw could hide a defect.
+`assertThrows` passes for the specified exception type or a subtype, and fails if the call returns normally or throws an unrelated exception. Merely checking that *something* threw could hide a defect.
 
 ## Frameworks and Tools
 
