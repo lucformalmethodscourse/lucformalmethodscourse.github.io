@@ -181,6 +181,7 @@ In {ref}`chapter-softwareengineering`, we'll look at when different kinds of evi
 
 ## Further reading
 
+- **Flemming Nielson and Hanne Riis Nielson, [*Formal Methods: An Appetizer*](https://link.springer.com/book/10.1007/978-3-030-05156-3) (Springer, 2019).** Start with Chapter 1, *Program Graphs*. Compare how it represents control flow and state changes with the state machines in these notes.
 - **Klein et al., [*seL4: Formal Verification of an OS Kernel*](https://isabelle.in.tum.de/~kleing/papers/sosp09.html).** Start with the abstract and note where the proof stops: which artifacts are verified and which are assumed to work?
 - **Xavier Leroy, [*Formal Verification of a Realistic Compiler*](https://xavierleroy.org/publi/compcert-CACM.pdf).** Read the introduction for the CompCert case study. Ask why proving a property of source code isn't enough if the compiler can change its meaning.
 - **Newcombe et al., [*How Amazon Web Services Uses Formal Methods*](https://www.amazon.science/publications/how-amazon-web-services-uses-formal-methods).** Read this engineering account for examples of how checking a design can uncover problems before implementation.

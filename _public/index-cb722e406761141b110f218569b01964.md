@@ -93,7 +93,7 @@ Releases
 
 ## AI Disclosure
 
-These notes combine original writing and programming with assistance from ChatGPT. AI assistance is not a verification step. Where examples include build configurations or tests, those artifacts let readers reproduce the corresponding checks.
+These notes combine original writing and programming with assistance from OpenAI and Gemini models. AI assistance is not a verification step. Where examples include build configurations or tests, those artifacts let readers reproduce the corresponding checks.
 
 We may also share selected prompts and analyses. See [related work on ChatGPT and systems programming](https://figshare.com/articles/preprint/Conversations_with_ChatGPT_about_C_Programming_An_Ongoing_Study/22257274). If you spot an error in the notes or an example, please [open an issue](https://github.com/lucformalmethodscourse/lucformalmethodscourse.github.io/issues).
 
