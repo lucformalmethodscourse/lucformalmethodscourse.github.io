@@ -32,11 +32,14 @@ project:
       output: _build/typst/formalmethods.typ
       show_pagenumber: true
       papersize: us-letter
-      # Side margins are percentages of page width (1.02 inches each on Letter).
-      margin_left: 12
-      margin_right: 12
-      # In em; the default 0.5 produced layout convergence warnings on Letter.
-      linespacing: 0.55
+      # Side margins are percentages of page width (1.275 inches each on Letter).
+      margin_left: 15
+      margin_right: 15
+      # Vertical margins are in centimeters; leave extra room for page numbers.
+      margin_top: 2.5
+      margin_bottom: 3
+      # In em; verified with the wider margins and all three code fonts.
+      linespacing: 0.62
 
 site:
   template: book-theme
