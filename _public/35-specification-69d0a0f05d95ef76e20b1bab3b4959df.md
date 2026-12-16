@@ -62,7 +62,14 @@ Now add `fact { exclusiveOwnership }` in a scratch copy. The two-process check n
 
 ## What did the analyzer establish?
 
-Read a `fact` as an assumption about the model. A `pred` names a formula; it doesn't impose that formula just by being defined. An `assert` states something you expect to follow. If $M$ describes the model, $D$ a desired scenario, and $P$ a required property, the three questions lead to three searches:
+Read a `fact` as an assumption about the model. A `pred` names a formula; it doesn't impose that formula just by being defined. An `assert` states something you expect to follow.
+
+:::{proof:definition} Alloy scope
+
+A **scope** limits which instances the Analyzer searches, for example by bounding the number of atoms of each signature. Temporal commands can also bound the number of steps in the trace representation.
+:::
+
+If $M$ describes the model, $D$ a desired scenario, and $P$ a required property, the three questions lead to three searches:
 
 | Question | Search for an instance satisfying | Alloy command | If the completed search finds none |
 |---|---|---|---|
@@ -70,7 +77,13 @@ Read a `fact` as an assumption about the model. A `pred` names a formula; it doe
 | Does it permit this desired scenario? | $M ∧ D$ | `run` with the scenario | No witness for that scenario in scope |
 | Does it rule out violations of the property? | $M ∧ \neg P$ | `check` the assertion | No counterexample in scope |
 
-A timeout is not a completed search. A specification is **inconsistent** if nothing satisfies it. It is **overconstrained** if it rules out a scenario we wanted and **underconstrained** if it allows a violation we meant to forbid. The same specification can be too restrictive in one respect and too permissive in another.
+:::{proof:remark} Scope of a successful check
+:label: rem-alloy-check-scope
+
+A completed check that finds no counterexample rules out violations only within the chosen scope. It does not establish that the facts admit an instance there. A timeout is not a completed search.
+:::
+
+A specification is **inconsistent** if nothing satisfies it. It is **overconstrained** if it rules out a scenario we wanted and **underconstrained** if it allows a violation we meant to forbid. The same specification can be too restrictive in one respect and too permissive in another.
 
 ### Does the specification have a model?
 

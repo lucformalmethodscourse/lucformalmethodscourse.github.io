@@ -508,7 +508,17 @@ The pair printed is `(door violation observed, shutoff status)`. The unsafe star
 
 **Are your observations atomic?** If a controller emits `DoorOpened` and `HeatOff` separately for a single modeled transition, checking the invariant after each notification may confuse a reporting order with an actual intermediate state. Agree on what a snapshot means and where to take it. Do not batch events merely to hide an intermediate state that really is observable and matters to the requirement.
 
-**Why a missing signal cannot be reconstructed.** Let $\pi$ map executions to observation traces and let $P$ be the property. If $\pi(\tau_1)=\pi(\tau_2)$ but $P(\tau_1)\ne P(\tau_2)$, no monitor receiving only that trace can classify both executions correctly. It has the same input in both cases. This is a limit of the observation interface, not a shortcoming of PyContract.
+:::{proof:proposition} Indistinguishable observations
+:label: prop-monitor-observations
+
+Let $\pi$ map executions to observation traces and let $P$ be the property. If $\pi(\tau_1)=\pi(\tau_2)$ but $P(\tau_1)\ne P(\tau_2)$, no monitor receiving only that trace can classify both executions correctly.
+:::
+
+:::{proof}
+The monitor has the same input in both cases, so the verdict it produces from that input cannot be correct for both executions.
+:::
+
+This is a limit of the observation interface, not a shortcoming of PyContract.
 
 ## Engineering the observation path
 

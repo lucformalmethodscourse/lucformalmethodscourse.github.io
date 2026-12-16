@@ -119,14 +119,28 @@ Choose examples to illustrate both outcomes and the boundaries. A named `@Exampl
 
 ### Property-based testing
 
-Instead of writing every row ourselves, we can state what must hold for any input. Let $S$ be the domain of strings above. The recognizer must agree with the reversal definition:
+Instead of writing every row ourselves, we can state what must hold for any input.
+
+:::{proof:property} Agreement with reversal
+
+Let $S$ be the domain of strings above. The recognizer must agree with the reversal definition:
 
 $$
 \forall s \in S,\quad
 \operatorname{isPalindrome}(s) ⇔ s = \operatorname{reverse}(s).
 $$
 
-A counterexample is a witness to the negation of this claim: one string on which the recognizer and the reversal check disagree. The reversal check is our **oracle**; it expresses the definition directly, independently of the recognizer's two-pointer algorithm.
+:::
+
+A counterexample is a witness to the negation of this claim: one string on which the recognizer and the reversal check disagree.
+
+:::{proof:definition} Test oracle
+:label: def-test-oracle
+
+A **test oracle** is a rule or source of expected results used to decide whether the observed outcome of a test is acceptable.
+:::
+
+The reversal check is our oracle here; it expresses the definition directly, independently of the recognizer's two-pointer algorithm.
 
 In [jqwik](https://jqwik.net/docs/1.9.2/user-guide.html), `@Property` marks the check and `@ForAll` asks jqwik to **generate** an input for each trial. The annotations below restrict these trials to strings of at most 20 characters over `a`, `b`, and `c`. A small alphabet makes repeated letters easier to encounter, but leaves much of the specified domain untested. If a trial fails, jqwik tries to **shrink** the counterexample to a simpler input that still fails, not necessarily the shortest possible one. A passing sampled run does not establish the universal claim.
 

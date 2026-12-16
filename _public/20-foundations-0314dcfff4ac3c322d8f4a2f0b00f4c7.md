@@ -8,11 +8,15 @@ The {ref}`chapter-overview` gives us a requirement: the microwave must not heat 
 
 Propositional logic combines statements that can be true or false. In a particular microwave state, let $D$ mean “the door is open” and $H$ mean “heating is on.” We can combine them to describe which states are safe.
 
+:::{proof:definition} Proposition
+:label: def-logic-proposition
+
+In classical logic, a **proposition** is a statement that is either true or false.
+:::
+
+The truth of $D$ depends on the state we're describing.
+
 ### Key concepts
-
-Propositions
-
-: In classical logic, a proposition is a statement that is either true or false. The truth of $D$ depends on the state we're describing.
 
 Logical Connectives
 
@@ -116,7 +120,30 @@ Relations describe both the ownership examples in {ref}`chapter-specification` a
 
 ## Proving an invariant by induction
 
-An **invariant** is a condition that holds in every reachable state. One way to establish it is to show that it holds initially and that every permitted transition preserves it. Let's do that for door safety in a deliberately simplified microwave model with just two fields: door position and heating state. It has no timer, so this example makes no claim about eventual shutoff or physical timing.
+The truth table tells us which microwave states are unsafe. How can we show that none of them is reachable?
+
+:::{proof:definition} Invariant
+:label: def-invariant
+
+An **invariant** is a state predicate that holds in every reachable state of a transition system.
+:::
+
+One way to establish an invariant is to show that it holds initially and that every permitted transition preserves it. Let's do that for door safety in a deliberately simplified microwave model with just two fields: door position and heating state.
+
+:::{proof:property} Door safety
+:label: prop-door-safety-condition
+
+The microwave must not heat while its door is open. A state $s$ satisfies door safety if $\operatorname{DoorOpen}(s) \Rightarrow \neg\operatorname{Heating}(s)$.
+:::
+
+:::{proof:proposition} Door safety is an invariant
+:label: prop-microwave-door-safety
+
+Every reachable state of the simplified microwave model satisfies door safety.
+:::
+
+:::{proof}
+Proceed by induction on the number of transitions.
 
 **Base case.** Initially, either door position is allowed and heating is off. Therefore, the state satisfies $\operatorname{DoorOpen}(s) \Rightarrow \neg\operatorname{Heating}(s)$.
 
@@ -130,7 +157,13 @@ An **invariant** is a condition that holds in every reachable state. One way to 
 | Cancel | Turns heating off and leaves the door unchanged. | Heating is off. |
 | Stay put | Changes neither field. | The previous state was safe. |
 
-Thus the condition holds after $n+1$ transitions. By induction it holds after any finite number of transitions, which covers every reachable state. The argument depends on the action list and on treating the effect of Open door as a single transition. If the model separates opening from stopping, this argument no longer applies without revisiting the property or the transitions. Also, preserving safety does not guarantee progress: a behavior that stays put forever can be safe.
+Thus the condition holds after $n+1$ transitions. By induction it holds after any finite number of transitions, which covers every reachable state.
+:::
+
+:::{proof:remark} Scope of the result
+
+The argument depends on the action list and on treating opening the door and stopping the heat as a single transition. If the model separates those effects, the argument no longer applies without revisiting the property or the transitions. The model has no timer and makes no claim about physical timing or eventual shutoff. Preserving safety does not guarantee progress: a behavior that stays put forever can be safe.
+:::
 
 (practice-before-the-modules)=
 ## Practice

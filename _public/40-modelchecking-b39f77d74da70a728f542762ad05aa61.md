@@ -137,7 +137,7 @@ Read one action closely. In the repository's `Tick`, heating must be on, the nex
 | `Microwave_4_Stuttering.cfg` | Also check `HeatLiveness` | Heating can continue forever |
 | `Microwave_5_Live.cfg` | Check the same properties under `FairSpec` | Both properties hold in this finite model under weak fairness of `Tick` |
 
-For the first run, `open`, `on`, and `1` are individually legal values. **The combination is the problem.** The property we meant to check was `DoorSafety == door = OPEN => radiation = OFF`, a state predicate required at every reachable state. Turning it on in the configuration exposes the missing start guard. Before you run the next configuration, predict the alternative way to reach the same unsafe combination.
+For the first run, `open`, `on`, and `1` are individually legal values. **The combination is the problem.** The TLA+ version of the [door-safety property](#prop-door-safety-condition) is `DoorSafety == door = OPEN => radiation = OFF`. Checking it as an [invariant](#def-invariant) exposes the missing start guard. Before you run the next configuration, predict the alternative way to reach the same unsafe combination.
 
 | Action | Unsafe Start: door / heat / time | Unsafe opening: door / heat / time |
 |---|---|---|
@@ -163,7 +163,15 @@ The fifth run reaches a state with the door closed, heat on, and one second left
 
 The obligation is `radiation = ON ~> radiation = OFF`. The course module wraps that expression in an extra `[]`; `~>` already imposes the obligation at every point. In a **safety** counterexample, a finite prefix suffices to demonstrate the harm. In a **liveness** counterexample, the finite report represents an infinite behavior (a self-loop, or a prefix followed by a longer loop). Reading “Back to state …” as a restart instead of a loop would miss the violation.
 
-In the sixth run, `FairSpec == Spec /\ WF_vars(Tick)` adds **weak fairness**: if a state-changing `Tick` remains continuously enabled, the behavior cannot postpone it forever. This doesn't ban stuttering or promise any deadline. If heating never stops, `Tick` stays enabled, each tick reduces the remaining time, and users cannot add time while heating. Those facts together make perpetual heating impossible in this model. Fairness is an assumption about admitted behaviors, not a feature TLC adds to the controller.
+In the sixth run, `FairSpec == Spec /\ WF_vars(Tick)` adds weak fairness for `Tick`.
+
+:::{proof:definition} Weak fairness
+:label: def-weak-fairness
+
+An action is **weakly fair** if a state-changing occurrence of it cannot be postponed forever while it is continuously enabled.
+:::
+
+This doesn't ban stuttering or promise any deadline. If heating never stops, `Tick` stays enabled, each tick reduces the remaining time, and users cannot add time while heating. Those facts together make perpetual heating impossible in this model. Fairness is an assumption about admitted behaviors, not a feature TLC adds to the controller.
 
 **Try to defeat the fairness argument.** In a scratch copy, remove only the `radiation = OFF` guard from `IncTime`; use `Microwave_5_Live.cfg` unchanged. The liveness check now fails even though door safety is still checked. With heat on and the door closed, alternating `IncTime` and `Tick` between one and two seconds is a fair infinite behavior that never shuts off. The clock still works; the environment can undo the progress it makes.
 
