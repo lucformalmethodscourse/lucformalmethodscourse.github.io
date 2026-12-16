@@ -36,6 +36,15 @@ An exhaustive check covers more than a sample **of the same search space**. It d
 
 Start with the claim you need to support, the artifact you can examine, and the evidence you would accept. Then ask what that evidence would leave open. Combine methods where one can answer a question another cannot.
 
+```{figure} images/synthesis/method-selection.svg
+:label: fig-method-selection
+:alt: Start with the claim and choose evidence from a formal description, a running system, or both. Audit each result and use what remains unchecked to choose the next question.
+
+Turn the two evidence paths from the {ref}`opening diagram <fig-requirement-to-evidence>` into an audit. For each result, record the claim, the artifact and version, the assumptions or bounds, the evidence obtained, and what remains unchecked. Use the next question to choose complementary evidence, not to rank methods.
+```
+
+Before reading the microwave example, predict what you would measure next if a model proof and controller tests both pass, but the tests check only the command to stop heating.
+
 ### Microwave controller: from reachable states to measured behavior
 
 For **door safety**, use TLC to find whether a permitted execution can reach a state with the door open and heating on. In the smaller, timer-free Lean model, prove that every permitted step preserves door safety, which gives a result for reachable states after any finite number of steps in that model. In particular, that proof treats opening the door and stopping heat as one modeled step. To check that assumption on the appliance, you need observations of the physical door and heating, not just the controller's record that it commanded heating to stop.
