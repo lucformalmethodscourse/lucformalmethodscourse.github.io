@@ -146,13 +146,38 @@ In [jqwik](https://jqwik.net/docs/1.9.2/user-guide.html), `@Property` marks the 
 
 Before following [the testing loop](#fig-property-testing-loop), suppose the recognizer checks only the endpoints. If `abca` fails but a shrink candidate is `aba`, should the framework keep `aba` as a counterexample?
 
-```{figure} images/testing/property-testing-loop.svg
+```{code} text
 :label: fig-property-testing-loop
-:width: 72%
-:alt: Each generated string goes to the recognizer and reversal oracle. Agreement passes the trial; disagreement starts shrinking, which compares both answers again before a still-failing input is saved as a regression case.
+:caption: A property test and its follow-up
+
+                  Input generator
+                         │
+                         ▼
+                  Generated string
+                    /          \
+                   ▼            ▼
+             Recognizer     Reversal oracle
+                   │            │
+                   └─────┬──────┘
+                         ▼
+                  Results agree?
+                    /          \
+                  Yes           No
+                   │             │
+                   ▼             ▼
+              Next trial    Counterexample
+                                 │
+                                 ▼
+                       Shrink: retest candidates
+                                 │
+                                 ▼
+                       Smaller failing input
+                                 │
+                                 ▼
+                         Regression test
+```
 
 One property-based testing trial and what follows. During shrinking, agreement rules out that candidate as a counterexample; it does not erase the original failure. A shrunk example need not be globally shortest, and saving it as a regression case is a separate step.
-```
 
 Save this complete class as `PalindromeTest.java` in a Java 21 or newer test project with jqwik, alongside the queue example if desired.
 
@@ -272,13 +297,34 @@ $$
 
 Use [the two paths through the test](#fig-stateful-reference-model) to predict when a defect becomes visible. In [the full FIFO history](#fig-bounded-fifo-history), suppose the fourth offer returns `false` as expected but silently replaces the oldest item. Does that step fail the comparison? What action would expose the change?
 
-```{figure} images/testing/stateful-reference-model.svg
+```{code} text
 :label: fig-stateful-reference-model
-:width: 72%
-:alt: Every trial starts a fresh implementation and list model. Each action goes to both, and the test compares the actual and expected responses before either running the next action or reporting a mismatch.
+:caption: One history, two independent executions
+
+                 Generated history
+              Start both queues empty
+                         │
+                         ▼
+                    Next action
+                    /         \
+                   ▼           ▼
+          BoundedQueue     Reference list
+          implementation      model
+                   │           │
+                   ▼           ▼
+            Actual result  Expected result
+                   │           │
+                   └─────┬─────┘
+                         ▼
+                      Compare
+                     /       \
+                  Equal     Different
+                    │           │
+                    ▼           ▼
+              Next action   Failing history
+```
 
 The queue and the list model receive the same actions in the same order. The reference model computes its own state and responses, without inspecting the implementation's private state or using its responses as inputs.
-```
 
 Unlike the string generator, this one builds lists of actions using a named `@Provide` method. The test compares responses at each step. The generator samples histories of up to 20 actions, with offered values from 0 through 9, and shrinking can remove actions or simplify their values. The code below is a complete `BoundedQueueTest.java` for a Java 17 or newer test project with jqwik and the JUnit Jupiter API.
 

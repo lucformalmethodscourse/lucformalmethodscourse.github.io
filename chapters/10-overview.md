@@ -12,12 +12,35 @@ A **requirement** says what we need: the microwave must not heat with the door o
 
 Before reading the figure, predict which evidence could reveal that the sensor reports the wrong door position even though the model satisfies door safety.
 
-```{figure} images/overview/requirement-to-evidence.svg
+```{code} text
 :label: fig-requirement-to-evidence
-:alt: A requirement is made precise as a specification. One branch gives evidence about a model, the other about executions. A dashed arrow marks the need to check correspondence between the model and the implementation.
+:caption: From a requirement to two kinds of evidence
+
+                   Stakeholder need
+                           │
+                           ▼
+                      Requirement
+             Do not heat with the door open
+                           │
+                     Make precise
+                           ▼
+                     Specification
+                Door open ⇒ Heating off
+                           │
+              ┌────────────┴────────────┐
+              ▼                         ▼
+            Model                 Implementation
+       States and actions       Controller and device
+              │                         │
+              ▼                         ▼
+       Proof or model check       Tests and monitoring
+              │                         │
+              ▼                         ▼
+        Evidence about              Evidence about
+           the model                actual executions
+```
 
 One requirement can call for evidence about different artifacts. A result about the model does not establish that the controller and appliance behave as the model assumes.
-```
 
 A model of door position and timer values can help us examine controller behavior; without temperatures or heat transfer, it cannot tell us whether dinner is warm enough. That distinction between [verification and validation](#def-verification-validation) matters when we decide what evidence to gather.
 
@@ -31,13 +54,19 @@ A property can describe a state, a relationship between successive states, or a 
 
 Predict which questions in the figure can be answered from the prefix shown. Would seeing this one heating episode end settle the behavior question?
 
-```{figure} images/overview/state-action-behavior.svg
+```{code} text
 :label: fig-state-action-behavior
-:width: 54%
-:alt: Start takes a closed, idle microwave to closed and heating. Opening the door takes it to open and not heating. The figure asks about one state, the opening step, and every heating episode in the continuing execution.
+:caption: One execution, three kinds of question
+
+     S₀ ─── Start ───▶ S₁ ── Open door ──▶ S₂ ──▶ …
+ Closed / Off      Closed / On         Open / Off
+
+ State      S₁ alone: Is the state safe?
+ Action     S₁ to S₂: Did opening the door stop heat?
+ Behavior   Along the run: Does every heating episode end?
+```
 
 An illustrative prefix showing only the door and heating. It shows that opening the door stopped heating in this step, but it does not settle whether every heating episode ends.
-```
 
 :::{proof:definition} Safety and liveness
 :label: def-safety-liveness

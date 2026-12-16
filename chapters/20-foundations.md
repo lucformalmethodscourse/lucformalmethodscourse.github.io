@@ -118,13 +118,24 @@ A **transition relation** $\operatorname{Step} \subseteq S \times S$ relates a s
 
 Before looking at [the three relations](#fig-relation-closures), suppose Compile directly needs GenerateSources and GenerateSources directly needs ReadSchema. Does Compile need ReadSchema directly or only indirectly? Which closure relates Compile to itself even though there is no cycle?
 
-```{figure} images/foundations/relation-closures.svg
+```{code} text
 :label: fig-relation-closures
-:width: 78%
-:alt: Three panels show the same three tasks. The first has the two direct edges. The second adds Compile to ReadSchema. The third also adds a loop at each task.
+:caption: Direct dependencies and their closures
 
-The direct dependency relation $R$ has two edges. Dashed arrows show pairs added by closure: the two-step path in $R^+$, and that same path plus the three zero-step paths in $R^*$. The loops do not represent direct self-dependencies.
+R: direct dependencies
+    Compile ──▶ GenerateSources ──▶ ReadSchema
+
+R⁺: also include the pair joined through GenerateSources
+    Compile ──▶ GenerateSources ──▶ ReadSchema
+       └································▲
+
+R*: also include all three zero-step pairs
+      ↻              ↻                 ↻
+    Compile ──▶ GenerateSources ──▶ ReadSchema
+       └································▲
 ```
+
+The direct dependency relation $R$ has two edges. The dotted connector adds the pair from Compile to ReadSchema to both closures. Only $R^*$ also includes a zero-step pair from each task to itself; these are not direct self-dependencies.
 
 Relations describe both the ownership examples in {ref}`chapter-specification` and the possible next states studied in {ref}`chapter-modelchecking`. In each case, the relation records what the model allows, not necessarily what a real program does.
 
@@ -142,13 +153,34 @@ One way to establish an invariant is to show that it holds initially and that ev
 
 Before looking at [the state graph](#fig-microwave-reachability), predict which combinations can be reached if heating starts off, Start requires a closed door, and opening the door turns heating off in the same step. Why can the model represent an unsafe state without letting an execution reach it?
 
-```{figure} images/foundations/microwave-reachability.svg
+```{code} text
 :label: fig-microwave-reachability
-:width: 75%
-:alt: Both heating-off states are initial. Start reaches Closed and On, while Cancel or Open door returns it to a heating-off state. Open and On is marked unsafe and unreachable.
+:caption: Representable and reachable microwave states
+
+           Close door
+    ┌───────────────────────┐
+    ▼                       │
+┌──────────────┐       ┌──────────────┐
+│ Closed / Off │──────▶│ Open / Off   │
+│   Initial    │ Open  │   Initial    │
+└──────────────┘       └──────────────┘
+    │       ▲                 ▲
+    │       │                 │
+  Start   Cancel          Open door
+    │       │                 │
+    ▼       │                 │
+┌──────────────┐              │
+│ Closed / On  │──────────────┘
+└──────────────┘
+
+                       ┌──────────────┐
+                       │ Open / On    │
+                       │   Unsafe     │
+                       │ Unreachable  │
+                       └──────────────┘
+```
 
 All four combinations of door position and heating are representable, but only three are reachable. The arrows show all state-changing steps from reachable states; unchanged-state steps and steps originating from the unreachable state are omitted.
-```
 
 :::{proof:property} Door safety
 :label: prop-door-safety-condition
@@ -164,13 +196,21 @@ Every reachable state of the simplified microwave model satisfies door safety.
 
 Use [the two proof obligations](#fig-invariant-induction) to predict what would fail if opening the door left the heating unchanged. Would the change invalidate initialization, preservation, or both?
 
-```{figure} images/foundations/invariant-induction.svg
+```{code} text
 :label: fig-invariant-induction
-:width: 80%
-:alt: Initialization proves I for every initial state. Preservation assumes I and a permitted step and proves I for the successor. Together they establish I for every reachable state by induction.
+:caption: Two obligations for an invariant
+
+Initialization                  Preservation
+
+   s is initial                 I(s)    s ──step──▶ s′
+   ────────────                 ──────────────────────
+       I(s)                              I(s′)
+
+Together, by induction on the number of steps:
+   I holds at every reachable state.
+```
 
 Initialization covers executions of length zero. Preservation extends the result by one permitted step. Together they cover executions of any finite length, so every reachable state satisfies $I$.
-```
 
 :::{proof}
 Proceed by induction on the number of transitions.

@@ -21,9 +21,9 @@ Before publishing, run the strict HTML and Typst builds and check that the block
 
 ## Diagrams and worked investigations
 
-Keep editable Mermaid `.mmd` files beside their generated `.svg` files. Include the SVG using a MyST `figure` directive with a stable label, meaningful alt text, and a caption. MyST 1.15 can display Mermaid natively on the web but does not export Mermaid nodes to Typst. Checking in the SVG lets both builds use the same artwork without needing Mermaid CLI or Chromium in CI.
+Keep published diagrams in the chapter manuscripts as MyST `{code} text` blocks with a stable `:label:` and a short `:caption:` so links work in both HTML and Typst. Use spaces for alignment and keep diagrams narrow enough for print. Explain the key relationship in adjacent prose so readers need not rely on spacing or symbols alone. Original sketches in `notes/ascii-diagrams/` are archival; edit the manuscript version, not the archive.
 
-Group diagrams by subject under `chapters/images/` and use the shared `chapters/images/mermaid.json`. From the repository root, regenerate after editing the Mermaid sources and include both source and generated files in the change:
+The Mermaid `.mmd` sources and their adjacent generated `.svg` files under `chapters/images/` are retained for possible future graphical revisions; the chapters do not depend on them. When revising those assets, use the shared `chapters/images/mermaid.json`. From the repository root:
 
 ```sh
 node render-diagrams.mjs model-checking  # Regenerate one subject
