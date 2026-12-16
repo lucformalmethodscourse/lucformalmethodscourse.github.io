@@ -1,0 +1,15 @@
+---
+config:
+  flowchart:
+    rankSpacing: 23
+    padding: 8
+---
+%% Proof states, not model states. Each arrow names the tactic that changes the display.
+flowchart TB
+    Initial["Context: P Q : Prop<br/>⊢ (P → Q) → P → Q"]
+    Intro["hRule : P → Q<br/>hPremise : P<br/>⊢ Q"]
+    Have["hRule : P → Q<br/>hPremise : P<br/>hConclusion : Q<br/>⊢ Q"]
+    Done["No goals remain"]
+    Initial -->|"intro hRule hPremise"| Intro
+    Intro -->|"have hConclusion : Q := hRule hPremise"| Have
+    Have -->|"exact hConclusion"| Done

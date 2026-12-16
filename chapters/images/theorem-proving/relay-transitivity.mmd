@@ -1,0 +1,19 @@
+---
+config:
+  flowchart:
+    rankSpacing: 32
+---
+%% With transitivity, the temporary premise yields the forbidden path; adjacency lacks that rule.
+flowchart TB
+    subgraph Paths["A · Reachability by paths"]
+        direction LR
+        S1[Source] -. Assume .-> R1[Relay]
+        R1 -->|Given| D1[Destination]
+        S1 -. Derived but forbidden .-> D1
+    end
+    subgraph Edges["B · Direct edges only"]
+        direction LR
+        S2[Source] --> R2[Relay] --> D2[Destination]
+    end
+    Paths ~~~ Edges
+    linkStyle 2 stroke:#a04031,stroke-dasharray:7 3

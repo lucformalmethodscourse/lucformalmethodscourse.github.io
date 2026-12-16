@@ -1,0 +1,21 @@
+---
+config:
+  flowchart:
+    rankSpacing: 22
+    nodeSpacing: 22
+    padding: 7
+---
+%% Group constructors that use the same argument; the next branch reuses preservation with ih.
+flowchart TB
+    subgraph Preserve["Preservation · stepPreservesSafety"]
+        direction TB
+        Split["cases step"] --> Fields["start, openDoor,<br/>closeDoor, cancel<br/>simp [Safe]"]
+        Split --> Stay["stay<br/>exact safeBefore"]
+    end
+    subgraph Invariant["Invariance · reachableIsSafe"]
+        direction TB
+        Induct["induction history"] --> Initial["initial<br/>simp [Safe]"]
+        Induct --> Next["next: ih proves safety<br/>before the last step"]
+        Next --> Reuse["exact stepPreservesSafety step ih"]
+    end
+    Preserve -->|Reused in next| Invariant
