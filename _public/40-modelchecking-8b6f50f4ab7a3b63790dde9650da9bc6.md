@@ -82,7 +82,7 @@ java -XX:+UseParallelGC -cp tla2tools.jar tlc2.TLC -workers 1 -config Jugs.cfg J
 
 The worked runs in this chapter used TLC 2.19 (`tla2tools.jar` from release v1.7.4). You can also open the module in VS Code with the [TLA+ extension](https://github.com/tlaplus/vscode-tlaplus) and run TLC with the matching configuration. Use exhaustive model checking for these experiments, not simulation: simulation can show you a trace, but sampling isn't an exhaustive search.
 
-**If TLC reports `Invariant Unsolved is violated`, you've solved the puzzle.** Read the states from the beginning and infer each move from the changed values. TLC labels each state after the first with the action that reached it. A solution is this six-move path:
+**If TLC reports `Invariant Unsolved is violated`, you've solved the puzzle.** Read the states from the beginning and infer each move from the changed values. TLC labels each state after the first with the action that reached it. Before looking at [the partial state graph](#fig-jugs-reachability), predict which first moves are legal and mark the one your trace takes. A solution is this six-move path:
 
 | Move | Small | Big |
 |---|---:|---:|
@@ -93,6 +93,14 @@ The worked runs in this chapter used TLC 2.19 (`tla2tools.jar` from release v1.7
 | Pour big into small | 2 | 0 |
 | Fill big | 2 | 5 |
 | Pour big into small | 3 | 4 |
+
+```{figure} images/model-checking/jugs-reachability.svg
+:label: fig-jugs-reachability
+:width: 42%
+:alt: A partial graph starts at (0, 0). The dashed branch fills the small jug to (3, 0). The six solid steps visit (0, 5), (3, 2), (0, 2), (2, 0), (2, 5), and the goal (3, 4).
+
+Partial water-jug state graph. Solid arrows follow the six-move witness above; the dashed arrow shows another legal first move, not a step in that witness. Other states and transitions are omitted.
+```
 
 Like a `run` witness in Alloy, this trace establishes **possibility**, not a guarantee that every choice solves the puzzle. There are at most $4 \times 6 = 24$ candidate states. Can both jugs end a move partially full? Make a second configuration with only `TypeOK` to explore the entire graph. Compare **states generated** (which can include repeats) with **distinct states found**, and explain why an early goal violation need not enumerate every reachable state.
 
@@ -300,7 +308,16 @@ SPECIFICATION Spec
 INVARIANTS TypeOK FinalValue
 ```
 
-`[pc EXCEPT ![t] = "store"]` means the function `pc` with only thread `t`'s entry replaced. In the trace, both threads fetch zero, then both store one. Each thread completes; neither does the wrong arithmetic. It's the interleaving that loses an update. A stress test might hit this schedule; the modeled invariant asks whether **any** allowed schedule hits it.
+`[pc EXCEPT ![t] = "store"]` means the function `pc` with only thread `t`'s entry replaced. **Predict:** If both threads execute `Fetch` before either executes `Store`, what does the second store write? Run TLC and compare the action order with [this interleaving](#fig-lost-update).
+
+```{figure} images/model-checking/lost-update.svg
+:label: fig-lost-update
+:alt: Threads A and B both fetch zero into their local snapshots. A then stores one, and B stores one from its old snapshot. Both finish with the counter at one instead of two.
+
+One failing schedule in split mode, read from top to bottom. Each arrow represents a single modeled `Fetch` or `Store` action, not a request–response exchange.
+```
+
+Both threads finish and neither does the wrong arithmetic. The second write uses an old snapshot instead of incrementing the current value. Which step would the lock prevent? A stress test might hit this schedule; the modeled invariant asks whether **any** allowed schedule hits it.
 
 | Experiment (keep `TypeOK`) | What TLC shows |
 |---|---|
@@ -379,7 +396,16 @@ SPECIFICATION Spec
 INVARIANTS TypeOK NoDuplicates AckIsSound
 ```
 
-The counterexample is `Send → Receive → Lose → Send → Receive`. Losing **the acknowledgment**, not the data, causes the duplicate. Rerun with `Deduplicate = TRUE`: the invariants hold. The repair depends on remembering that this ID was already delivered and acknowledging a retry even when the application doesn't see it twice. It says nothing about order among different messages or what happens if a receiver forgets its record after a crash.
+**Predict:** After the receiver delivers the data, can a lost packet cause the same message to be delivered again? Which packet would have to be lost? Run TLC and compare with [the retry trace](#fig-retry-duplicate).
+
+```{figure} images/model-checking/retry-duplicate.svg
+:label: fig-retry-duplicate
+:alt: The sender sends data and the receiver delivers it and emits an acknowledgment. The channel loses the acknowledgment. The sender resends the same message, which the receiver delivers a second time.
+
+The trace is `Send → Receive → Lose → Send → Receive`, with deduplication off. Each `Receive` both delivers data and emits an acknowledgment in the same modeled step; the two arrows for each `Receive` do not imply separate actions.
+```
+
+Losing **the acknowledgment**, not the data, causes the duplicate. Rerun with `Deduplicate = TRUE`: the invariants hold. The repair depends on remembering that this ID was already delivered and acknowledging a retry even when the application doesn't see it twice. It says nothing about order among different messages or what happens if a receiver forgets its record after a crash. Does ruling out duplicates also rule out never delivering a message at all?
 
 Now keep deduplication on, select `SPECIFICATION RetrySpec`, and add `PROPERTY EventuallyDelivered`. Even when the sender must retry and the data packet can't sit in flight forever, TLC can cycle through `Send → Lose` forever without receiving anything. Weak fairness doesn't turn an intermittently available delivery into a required success. An assumption that successful delivery isn't postponed forever under repeated retries is a **channel assumption**, not a repair to deduplication. For a larger protocol with multiple messages and explicit assumptions about channels, see [Alternating Bit](https://github.com/tlaplus/Examples/tree/master/specifications/SpecifyingSystems/TLC) in *Specifying Systems*. For a COMP 435 project, explore how a participant failure affects progress but need not invalidate agreement in the public [two-phase commit model](https://github.com/tlaplus/Examples/tree/master/specifications/transaction_commit).
 
