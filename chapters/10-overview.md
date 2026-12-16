@@ -10,17 +10,23 @@ The first configuration of our [microwave model](https://github.com/lucformalmet
 
 A **requirement** says what we need: the microwave must not heat with the door open. A **specification** states that requirement precisely enough to check. A **model** represents the parts of the system we need to reason about: the door, the heating state, the time remaining, and the actions that change them. None of these is the **implementation**: the actual controller, sensors, and hardware that heat the food.
 
-**Verification** asks whether the artifact under study satisfies a specified property. **Validation** asks whether the specification captures what people need and whether the model is adequate for that question. A model of door position and timer values can help us examine controller behavior; without temperatures or heat transfer, it cannot tell us whether dinner is warm enough.
+A model of door position and timer values can help us examine controller behavior; without temperatures or heat transfer, it cannot tell us whether dinner is warm enough. That distinction between [verification and validation](#def-verification-validation) matters when we decide what evidence to gather.
 
 ## States, actions, and behaviors
 
 A property can describe a state, a relationship between successive states, or a whole execution. These distinctions help us decide how to check it.
 
-- **State:** If the door is open, heating is off. A state condition that holds in every reachable state is an *invariant*.
+- **State:** If the door is open, heating is off. To establish this as [an invariant](#def-invariant), we must show it holds in every reachable state.
 - **Action:** If the door is opened while heating, heating is off in the resulting state. This relates what was true before the action to what must be true afterward.
 - **Behavior:** Whenever heating is on, it eventually turns off. “Eventually” cannot be decided from the current state alone.
 
-The door rule is a **safety** property: a finite sequence ending in a state with the door open and heating on is enough to refute it. The eventual shutoff rule is a **liveness** property: if the oven is still heating in every state we've seen, it might yet stop. In our model, checking eventual shutoff depends on a progress assumption about the timer. We'll examine that assumption in the model-checking module.
+:::{proof:definition} Safety and liveness
+:label: def-safety-liveness
+
+For a **safety property**, every violating behavior has a finite prefix that no extension can repair. For a **liveness property**, every finite prefix can be extended to a behavior satisfying the property.
+:::
+
+The door rule is safety: a finite sequence ending with the door open and heating on is enough to refute it. Eventual shutoff is liveness: if the oven is still heating in every state we've seen, it might yet stop. In our model, checking eventual shutoff depends on a progress assumption about the timer. We'll examine that assumption in the model-checking module.
 
 Would a microwave that never turns on satisfy both rules? Yes. It never heats with the door open, and whenever it heats, it eventually stops—because it never heats in the first place. That's **vacuous satisfaction**. If we also want the model to guarantee that a valid request leads to heating, we need a separate requirement that says when a request is valid and what must happen next.
 

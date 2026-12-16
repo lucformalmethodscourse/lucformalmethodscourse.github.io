@@ -8,11 +8,15 @@ The {ref}`chapter-overview` gives us a requirement: the microwave must not heat 
 
 Propositional logic combines statements that can be true or false. In a particular microwave state, let $D$ mean “the door is open” and $H$ mean “heating is on.” We can combine them to describe which states are safe.
 
+:::{proof:definition} Proposition
+:label: def-logic-proposition
+
+In classical logic, a **proposition** is a statement that is either true or false.
+:::
+
+The truth of $D$ depends on the state we're describing.
+
 ### Key concepts
-
-Propositions
-
-: In classical logic, a proposition is a statement that is either true or false. The truth of $D$ depends on the state we're describing.
 
 Logical Connectives
 
@@ -127,6 +131,7 @@ An **invariant** is a state predicate that holds in every reachable state of a t
 One way to establish an invariant is to show that it holds initially and that every permitted transition preserves it. Let's do that for door safety in a deliberately simplified microwave model with just two fields: door position and heating state.
 
 :::{proof:property} Door safety
+:label: prop-door-safety-condition
 
 The microwave must not heat while its door is open. A state $s$ satisfies door safety if $\operatorname{DoorOpen}(s) \Rightarrow \neg\operatorname{Heating}(s)$.
 :::

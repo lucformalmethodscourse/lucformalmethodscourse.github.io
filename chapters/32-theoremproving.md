@@ -14,7 +14,14 @@ By the end of this chapter, you should be able to read a Lean goal, build a proo
 
 Use the [official Lean setup guide](https://lean-lang.org/install/) to install Lean and the Lean 4 extension for VS Code. Put the examples in a `.lean` file and open it in VS Code. The examples use only Lean core; they were checked with Lean 4.36.0. You can also check the file from a terminal with `lean YourFile.lean`. Use the editor's InfoView for the interactive part: move the cursor through a proof to see how the current goal and its local context change.
 
-In Lean, a proposition is a type in `Prop`, and a proof is a term of that type. If you have a proof of {math}`P → Q` and a proof of `P`, applying the first to the second gives a proof of `Q`. This is the modus ponens rule from {ref}`chapter-logic`, expressed as function application. A `by` block uses *tactics* to build a proof term; Lean's kernel checks the resulting term. The tactics aren't additional premises of the theorem.
+Lean represents the [propositions introduced in Foundations](#def-logic-proposition) as types.
+
+:::{proof:definition} Propositions and proofs in Lean
+
+In Lean, a **proposition** is a type in `Prop`, and a **proof** of that proposition is a term of that type.
+:::
+
+If you have a proof of {math}`P → Q` and a proof of `P`, applying the first to the second gives a proof of `Q`. This is the modus ponens rule from {ref}`chapter-logic`, expressed as function application. A `by` block uses *tactics* to build a proof term; Lean's kernel checks the resulting term. The tactics aren't additional premises of the theorem.
 
 ```lean
 /-! First proof: expose the assumptions of an implication and apply modus ponens. -/

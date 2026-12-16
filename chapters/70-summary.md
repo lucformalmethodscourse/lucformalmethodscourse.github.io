@@ -48,13 +48,13 @@ Offering an item to a full queue is a valid operation. It must report rejection 
 
 ## Cross-cutting themes
 
-**Abstraction and validation.** Omit details that do not matter to the claim, not details that might refute it. The queue needs a sequence rather than a set because order and repeated elements matter. Verification checks a property of an artifact; validation asks whether the property and the artifact capture the behavior people actually need.
+**Abstraction and validation.** Omit details that do not matter to the claim, not details that might refute it. The queue needs a sequence rather than a set because order and repeated elements matter. Use the distinction between [verification and validation](#def-verification-validation) to ask whether a result answers the question people actually need answered.
 
-**Invariants and reachability.** A state may be representable without being reachable. Induction proves that no permitted sequence leads from an initial state to an invariant violation, given a correct base case and preservation argument. Model checking explores reachable states of a configured model, while stateful tests execute sampled histories against code. All three involve sequences of steps, but they cover different sets of sequences.
+**Invariants and reachability.** A state may be representable without being reachable. In the [door-safety proof](#prop-microwave-door-safety), induction rules out violations along every permitted history of the model. Model checking explores reachable states of a configured model, while stateful tests execute sampled histories against code. All three involve sequences of steps, but they cover different sets of sequences.
 
-**Safety, liveness, and assumptions.** A finite bad prefix can refute a safety property. Waiting through a finite prefix does not by itself refute an unbounded eventuality. State any fairness assumptions needed for progress, and check for vacuity: a microwave that never starts can satisfy both door safety and the conditional claim that heating eventually stops.
+**Safety, liveness, and assumptions.** Use the [safety–liveness distinction](#def-safety-liveness) to decide what a finite trace can establish. State any [fairness assumptions](#def-weak-fairness) needed for progress, and check for vacuity: a microwave that never starts can satisfy both door safety and the conditional claim that heating eventually stops.
 
-**Counterexamples as feedback.** Follow the failing test or trace back to the first step that matters. Is it a bug in the implementation, a behavior the model wrongly allows, or an expectation the specification should not impose? Reproduce valid failures as focused regressions and revisit the assumptions behind successful results, especially when two checks share the same model or expectation.
+**Counterexamples as feedback.** Follow the failing test or trace back to the first step that matters. Is it a bug in the implementation, a behavior the model wrongly allows, or an expectation the [test oracle](#def-test-oracle) should not impose? Reproduce valid failures as focused regressions. When a check passes, ask what falls [outside the search scope](#rem-alloy-check-scope) or [outside the monitor's observations](#prop-monitor-observations).
 
 ## Further directions
 

@@ -21,15 +21,22 @@ These activities need not happen in a fixed order. A failed check can send a tea
 
 Keep the requirement, the relevant model or component version, the assumptions, and the evidence linked. A model-checking result may still be correct for an old design and no longer support a decision about the current release.
 
+:::{proof:definition} Verification and validation
+:label: def-verification-validation
+
+**Verification** asks whether the artifact under study satisfies a specified property. **Validation** asks whether the specification captures what people need and whether the model is adequate for that question.
+:::
+
 ## Software requirements
 
 The categories below are a way to organize requirements, not a partition. A single requirement can specify both a behavior and a timing constraint. In every category, ask what you would observe or inspect to tell whether the requirement was met.
 
 ### Functional requirements
 
-```{note} Functional requirements
+:::{proof:definition} Functional requirements
+
 *Functional requirements* describe the specific functions or tasks that the software must perform. These requirements are directly related to the actions and behavior of the system.
-```
+:::
 
 Examples:
 
@@ -38,9 +45,10 @@ Examples:
 
 ### Static nonfunctional requirements
 
-```{note} Static nonfunctional requirements
+:::{proof:definition} Static nonfunctional requirements
+
 *Static nonfunctional requirements* constrain artifacts such as the design, source, documentation, or release package. Some can be checked without executing the system.
-```
+:::
 
 Examples:
 
@@ -49,9 +57,10 @@ Examples:
 
 ### Dynamic nonfunctional requirements
 
-```{note} Dynamic nonfunctional requirements
+:::{proof:definition} Dynamic nonfunctional requirements
+
 *Dynamic nonfunctional requirements* constrain qualities of the running system, such as response time or availability, under stated conditions.
-```
+:::
 
 For example, the interval between the physical door opening and heating stopping must not exceed an agreed deadline under specified operating conditions. This is not the same as requiring heating to stop *eventually*, or measuring only how long it takes the controller to issue a command. To make the requirement checkable, agree on the deadline, the measurement points, and which failure conditions it covers. A model that represents time only as a sequence of actions cannot establish a bound in milliseconds without a justified connection to physical time.
 
