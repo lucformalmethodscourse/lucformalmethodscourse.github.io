@@ -40,8 +40,8 @@ const dois = bib.flatMap(([, , body]) => [...body.matchAll(/^\s*doi\s*=\s*\{([^}
   .map(([, doi]) => doi.toLowerCase()));
 assert.equal(new Set(dois).size, dois.length, 'Duplicate DOIs');
 
-const appendix = read('chapters/85-resources.md');
-sameKeys([...appendix.matchAll(/@([\w-]+)/g)].map(([, key]) => key), keys, 'Appendix citation keys');
+const references = read('chapters/75-references.md');
+sameKeys([...references.matchAll(/@([\w-]+)/g)].map(([, key]) => key), keys, 'References chapter citation keys');
 
 let readingCount = 0;
 for (const file of list('chapters/').filter((name) => name.endsWith('.md'))) {
@@ -56,20 +56,41 @@ for (const file of list('chapters/').filter((name) => name.endsWith('.md'))) {
 
 const format = process.argv[2];
 if (format === '--html') {
-  const appendixJson = 'chapters.resources.json';
+  const referencesJson = 'chapters.references.json';
   const pages = list('_build/html/').filter((file) => file.endsWith('.json'));
-  assert.ok(pages.includes(appendixJson), 'No exported Additional Resources page');
+  assert.ok(pages.includes(referencesJson), 'No exported References page');
   for (const name of pages) {
     const page = JSON.parse(read(`_build/html/${name}`));
     const citations = page.references?.cite?.order ?? [];
-    sameKeys(citations, name === appendixJson ? keys : [], `${name}: generated references`);
+    sameKeys(citations, name === referencesJson ? keys : [], `${name}: generated references`);
+    if (name !== referencesJson) continue;
+    const entries = page.references.cite.data;
+    sameKeys(Object.keys(entries), keys, 'Formatted HTML bibliography keys');
+    assert.ok(Object.values(entries).every(({ html }) => html?.trim()), 'Unformatted bibliography entry');
+    assert.equal(page.footer.navigation.prev.url, '/chapters/summary');
+    assert.equal(page.footer.navigation.next.url, '/chapters/software');
   }
-  assert.ok(read('_build/html/chapters/resources/index.html').includes('id="cite-'), 'No rendered HTML bibliography');
+  const html = read('_build/html/chapters/references/index.html');
+  const rendered = [...html.matchAll(/id="cite-([\w-]+)"/g)].map(([, key]) => key);
+  assert.ok(rendered.length && new Set(rendered).size === rendered.length && rendered.every((key) => keys.includes(key)), 'Missing, duplicate, or unexpected rendered entries');
+  // The book theme collapses long lists; all entries must still be available.
+  if (rendered.length < keys.length) assert.match(html, new RegExp(`Show all ${keys.length} references`));
+  assert.equal([...html.matchAll(/class="[^"]*\bmyst-bibliography-list\b/g)].length, 1, 'Expected one HTML bibliography');
+  assert.doesNotMatch(read('_build/html/chapters/resources/index.html'), /id="cite-/, 'Duplicate bibliography in Additional Resources');
+  assert.match(html, /title="9 Summary"[\s\S]*?title="References"[\s\S]*?title="10 Appendix: Course Software"[\s\S]*?title="11 Appendix: Additional Resources"[\s\S]*?title="12 Appendix: Course Syllabus"/, 'References order or appendix numbering changed');
 } else if (format === '--typst') {
   sameKeys(records(read('_build/typst/main.bib')).map(([, key]) => key), keys, 'Exported BibTeX keys');
   const book = read('_build/typst/formalmethods.typ');
-  assert.equal([...book.matchAll(/\bbibliography\(/g)].length, 1, 'Expected one PDF bibliography');
-  assert.match(book, /\bbibliography\("main\.bib",[^\n]*\bfull:\s*true/, 'Typst must print uncited readings');
+  const chapters = [...book.matchAll(/^#include "(formalmethods-chapters\.[\w-]+\.typ)"/gm)].map(([, file]) => file);
+  const referenceChapter = 'formalmethods-chapters.references.typ';
+  const referenceIndex = chapters.indexOf(referenceChapter);
+  assert.deepEqual(chapters.slice(referenceIndex - 1, referenceIndex + 2), [
+    'formalmethods-chapters.summary.typ', referenceChapter, 'formalmethods-chapters.software.typ',
+  ], 'Unexpected References position in PDF');
+  const bibliographyCount = [book, ...chapters.map((file) => read(`_build/typst/${file}`))]
+    .reduce((count, part) => count + [...part.matchAll(/\bbibliography\(/g)].length, 0);
+  assert.equal(bibliographyCount, 1, 'Expected one PDF bibliography');
+  assert.match(read(`_build/typst/${referenceChapter}`), /\bbibliography\("main\.bib",[^\n]*\bfull:\s*true/, 'The References chapter must print uncited readings');
   assert.ok(read('_build/typst/formalmethods.pdf').startsWith('%PDF-'), 'No compiled PDF');
 } else {
   assert.equal(format, undefined, 'Expected --html, --typst, or no argument');

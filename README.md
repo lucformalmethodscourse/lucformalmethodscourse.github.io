@@ -44,4 +44,4 @@ Remove `_build/typst/` before rebuilding after a template change: MyST 1.15.0 ca
 
 ## Maintain the bibliography
 
-Keep direct source links and reading guidance in the chapters. For a new Further reading item, add its record to `references.bib` and register its key in the Additional Resources appendix. Multiple recommendations for sections of *Theorem Proving in Lean 4* share the book's record. Run `node check-references.mjs` to verify coverage; CI also compares the exported reference lists with the source.
+Keep direct source links and reading guidance in the chapters. For a new Further reading item, add its record to `references.bib` and register its key in `chapters/75-references.md`. Multiple recommendations for sections of *Theorem Proving in Lean 4* share the book's record. Run `node check-references.mjs` to verify coverage; CI also compares the exported reference lists with the source.
