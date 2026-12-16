@@ -123,7 +123,7 @@ Instead of writing every row ourselves, we can state what must hold for any inpu
 
 $$
 \forall s \in S,\quad
-\operatorname{isPalindrome}(s) \iff s = \operatorname{reverse}(s).
+\operatorname{isPalindrome}(s) ⇔ s = \operatorname{reverse}(s).
 $$
 
 A counterexample is a witness to the negation of this claim: one string on which the recognizer and the reversal check disagree. The reversal check is our **oracle**; it expresses the definition directly, independently of the recognizer's two-pointer algorithm.

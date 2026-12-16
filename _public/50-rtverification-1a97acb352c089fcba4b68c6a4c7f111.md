@@ -23,7 +23,7 @@ An account starts at 100 monies. Withdrawing 30 should leave 70. Leaving 69 is w
 | Postcondition | When `withdraw` returns normally | The new balance is the old balance minus the amount |
 | Class invariant | At designated object boundaries | The balance is nonnegative |
 
-In Hoare notation, this is $\{balance=b \land 0<a\le b\}\; withdraw(a)\; \{balance=b-a\}$. Read it as a *partial correctness* claim: if the precondition holds and the command terminates normally, the postcondition holds. It doesn't promise termination. A proof would establish this for all relevant executions; the decorators below evaluate the conditions on calls that actually happen. As with Alloy and TLA+, we need to distinguish the pre-state from the post-state.
+In Hoare notation, this is $\{balance=b ∧ 0<a\le b\}\; withdraw(a)\; \{balance=b-a\}$. Read it as a *partial correctness* claim: if the precondition holds and the command terminates normally, the postcondition holds. It doesn't promise termination. A proof would establish this for all relevant executions; the decorators below evaluate the conditions on calls that actually happen. As with Alloy and TLA+, we need to distinguish the pre-state from the post-state.
 
 ### Run the contract, then break the implementation
 

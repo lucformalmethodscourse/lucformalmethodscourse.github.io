@@ -26,8 +26,8 @@ Logical Connectives
     The negation $\neg p$ is true if $p$ is false.
   - **Implication** (IF-THEN, denoted as $\Rightarrow$)
     The implication $p \Rightarrow q$ is true unless $p$ is true and $q$ is false.
-  - **Biconditional** (IF AND ONLY IF, denoted as $\iff$)
-    The biconditional $p \iff q$ is true when $p$ and $q$ have the same truth value.
+  - **Biconditional** (IF AND ONLY IF, denoted as $⇔$)
+    The biconditional $p ⇔ q$ is true when $p$ and $q$ have the same truth value.
 
 Syntax and Semantics
 
