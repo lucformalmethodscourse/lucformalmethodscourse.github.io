@@ -8,12 +8,14 @@ const chapters = [
   '80-software', '85-resources', '90-syllabi',
 ];
 
-/** Fail the build if a destination page or syllabus section has moved. */
+/** Check local page and anchor targets before writing a legacy redirect. */
 function redirect(source, destination) {
   const [page, anchor] = destination.split('#');
-  const html = readFileSync(`${root}${page}index.html`, 'utf8');
-  if (anchor && !html.includes(`id="${anchor}"`)) {
-    throw new Error(`Missing redirect target ${destination}`);
+  if (page.startsWith('/')) {
+    const html = readFileSync(`${root}${page}index.html`, 'utf8');
+    if (anchor && !html.includes(`id="${anchor}"`)) {
+      throw new Error(`Missing redirect target ${destination}`);
+    }
   }
   writeFileSync(`${root}/${source}.html`, `<!doctype html>
 <meta charset="utf-8">
@@ -40,7 +42,10 @@ for (const chapter of ['95-todo']) {
 }
 
 mkdirSync(`${root}/syllabi`, { recursive: true });
-redirect('syllabi/2022Fall', '/chapters/syllabi/#sections-335-001-488-335-fall-2022');
-redirect('syllabi/2024Spring', '/chapters/syllabi/#sections-335-001-488-001-spring-2024');
-redirect('syllabi/2025Spring', '/chapters/syllabi/#sections-335-001-488-335-spring-2025');
+// Preserve legacy URLs without republishing past syllabi in the book.
+for (const term of ['2022Fall', '2024Spring', '2025Spring']) {
+  const archive = `notes/syllabi/${term}.md`;
+  readFileSync(new URL(archive, import.meta.url));
+  redirect(`syllabi/${term}`, `https://github.com/lucformalmethodscourse/lucformalmethodscourse.github.io/blob/main/${archive}`);
+}
 redirect('syllabi/2026Spring', '/chapters/syllabi/#sections-335-001-488-335-spring-2026');

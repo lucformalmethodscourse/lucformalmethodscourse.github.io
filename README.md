@@ -27,7 +27,7 @@ myst build --html --strict
 node redirects.mjs
 ```
 
-The website is in `_build/html/`. MyST uses `chapters/index.md` as the home page and orders the other Markdown files in `chapters/` by filename. The syllabi appendix includes the files in `chapters/syllabi/`. The redirect script preserves links to the previous site. Fetch the full Git history and tags to display the latest reachable release in both formats.
+The website is in `_build/html/`. MyST uses `chapters/index.md` as the home page and orders the other Markdown files in `chapters/` by filename. The syllabus appendix contains a copy of the most recent archived syllabus; the originals in `notes/syllabi/` are not part of the book. When adding a new syllabus to the archive, replace the copy in `chapters/90-syllabi.md` and update the syllabus redirects in `redirects.mjs`. The redirect script preserves links to the previous site. Fetch the full Git history and tags to display the latest reachable release in both formats.
 
 To build the PDF on macOS or Linux, put `typst` on `PATH` (CI uses Typst 0.14.2). No TeX installation is required. The PDF build uses whichever of these code fonts Typst can see, in this order: **JuliaMono → JuliaMono Nerd Font → DejaVu Sans Mono**. The first two are optional for local builds; Typst bundles DejaVu Sans Mono. CI installs JuliaMono 0.061 and checks that the release PDF embeds it.
 
