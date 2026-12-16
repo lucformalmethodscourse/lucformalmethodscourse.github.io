@@ -75,6 +75,8 @@ For **eventual shutoff**, check a separate temporal property. A behavior can kee
 
 Offering an item to a full queue is a valid operation. It must report rejection and leave the sequence unchanged. In Alloy, explore whether the relational specification permits a different outcome within scope. In the Java tests, compare the implementation with a reference model over generated operation histories and keep a specific failing case as a regression test. In the Python example, check that the postcondition holds for each observed full-queue call. These checks reinforce one another, but a contract that simply forbids calling `offer` on a full queue would remove the very case they are meant to investigate.
 
+The {ref}`model-derived replay <queue-model-to-test>` connects those checks: use the Alloy witness to select calls and predict both their results and their effects. The contract detects corruption on the rejected offer; a caller who sees only results needs a later poll to expose it. Agreement on this history is not a proof of general conformance.
+
 ## Cross-cutting themes
 
 **Abstraction and validation.** Omit details that do not matter to the claim, not details that might refute it. The queue needs a sequence rather than a set because order and repeated elements matter. Use the distinction between [verification and validation](#def-verification-validation) to ask whether a result answers the question people actually need answered.
@@ -84,6 +86,30 @@ Offering an item to a full queue is a valid operation. It must report rejection 
 **Safety, liveness, and assumptions.** Use the [safety–liveness distinction](#def-safety-liveness) to decide what a finite trace can establish. State any [fairness assumptions](#def-weak-fairness) needed for progress, and check for vacuity: a microwave that never starts can satisfy both door safety and the conditional claim that heating eventually stops.
 
 **Counterexamples as feedback.** Follow the failing test or trace back to the first step that matters. Is it a bug in the implementation, a behavior the model wrongly allows, or an expectation the [test oracle](#def-test-oracle) should not impose? Reproduce valid failures as focused regressions. When a check passes, ask what falls [outside the search scope](#rem-alloy-check-scope) or [outside the monitor's observations](#prop-monitor-observations).
+
+(ai-assisted-engineering)=
+## Formal methods in AI-assisted engineering
+
+An AI assistant can draft code, tests, specifications, or proofs. Suppose it proposes a queue that discards the oldest item when full, a passing test that expects replacement, and an Alloy specification that allows it. The artifacts agree, but they describe a different queue from the one the caller requested. The {ref}`reviewed rejection rule <req-prose-to-rule>` gives us a reason to reject all three.
+
+**Independence doesn't require a different tool or assistant. It requires a reason to trust the expected behavior other than its agreement with the proposed solution.** A stakeholder-approved scenario or a boundary case derived from a reviewed requirement can expose a mistake shared by several artifacts.
+
+1. **Clarify the requirement.** Ask what must happen in normal, boundary, and failure cases. State the environmental assumptions.
+2. **Review the specification.** Check that it admits behavior the system must support and forbids behavior it must prevent.
+3. **Draft a candidate.** A person, an assistant, or both can propose a change. Don't silently change the requirement to make the candidate pass.
+4. **Challenge the candidate.** Choose a check suited to the claim and use expectations justified independently of the proposal.
+5. **Investigate disagreements.** Check the candidate, oracle, assumptions, and observations before deciding what to change.
+6. **Record the limits and decide.** Name the artifact and version, claim, assumptions, result, and what remains unchecked. The engineer is responsible for deciding whether that evidence is sufficient.
+
+| Proposed artifact | First audit question |
+|---|---|
+| Implementation and tests | Can an independently justified case distinguish correct behavior from a plausible bug? |
+| Lean theorem and proof | Is this the right statement, and on which definitions and axioms does the proof depend? |
+| Alloy specification | Can the model produce the scenarios the system must support, within the chosen scope? |
+| TLA+ design | Which behaviors do the assumptions exclude, and is that exclusion justified? |
+| Runtime contract or monitor | Can it detect a known violation with the observations it actually receives? |
+
+**Synthesis workshop:** You receive a bounded queue implementation, passing tests, and an Alloy check that found no counterexample. Write a short review that names one requirement to confirm, one model instance to request, one implementation test to run, and one limit to report. Explain what finding would make you withhold acceptance. The exercise uses the artifacts in these notes; no AI account is needed.
 
 ## Further directions
 

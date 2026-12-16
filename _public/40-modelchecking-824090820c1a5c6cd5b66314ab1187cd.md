@@ -131,7 +131,7 @@ In a puzzle we look for one good path. In an appliance we don't get to choose wh
 
 ### Choose the state and the events
 
-The model records `door` (open or closed), `radiation` (heating on or off), and `timeRemaining` (zero through 60 in the reachable model). It omits temperatures and sensor latency: good choices for this controller experiment, but not if we want to check a temperature limit or how quickly the hardware cuts power. Initially either door position is permitted, heating is off, and the timer is zero.
+The model records `door` (open or closed), `radiation` (heating on or off), and `timeRemaining` (zero through 60 in the reachable model). Initially either door position is permitted, heating is off, and the timer is zero.
 
 ```{code} text
 :label: fig-microwave-abstraction
@@ -150,6 +150,22 @@ The model records `door` (open or closed), `radiation` (heating on or off), and 
 ```
 
 Three observations represented in one illustrative state during heating. This is not an initial state. Adapted from Figure 1 of the [FIE 2024 paper](https://arxiv.org/abs/2407.21152).
+
+(microwave-modeling-boundaries)=
+#### Modeling boundaries
+
+The discrete state keeps distinctions we need to reason about controller actions. It does not reproduce the physical appliance.
+
+| Physical aspect | In the model | What the model leaves open |
+|---|---|---|
+| Door and latch motion | `OPEN` or `CLOSED` | Intermediate positions, sensor bounce, and reporting delay |
+| Heating mechanism | `ON` or `OFF` | Delay or failure between a command and its physical effect |
+| Clock and countdown | `Tick` and a bounded integer | Drift, delayed or missed ticks, and subsecond timing |
+| Food temperature | Not represented | How fast or how evenly the food heats |
+
+If `OpenDoor` changes both the door and heating values in one model step, what would let us conclude that the physical appliance stops emitting energy as soon as the latch starts moving? The model gives no duration to the transition and cannot distinguish a shutoff command from a measured effect. To make a physical timing claim, first say which two events bound the delay, then decide what to measure. See {ref}`chapter-rtverification` for what can be learned from those observations.
+
+**Try it:** Pick an omission from the table. Give one requirement for which the omission is reasonable and one for which you would need a richer model or additional measurements.
 
 | Event | Source | Intended effect |
 |---|---|---|
@@ -275,7 +291,13 @@ An action is **weakly fair** if a state-changing occurrence of it cannot be post
 
 This doesn't ban stuttering or promise any deadline. If heating never stops, `Tick` stays enabled, each tick reduces the remaining time, and users cannot add time while heating. Those facts together make perpetual heating impossible in this model. Fairness is an assumption about admitted behaviors, not a feature TLC adds to the controller.
 
-**Try to defeat the fairness argument.** In a scratch copy, remove only the `radiation = OFF` guard from `IncTime`; use `Microwave_5_Live.cfg` unchanged. The liveness check now fails even though door safety is still checked. With heat on and the door closed, alternating `IncTime` and `Tick` between one and two seconds is a fair infinite behavior that never shuts off. The clock still works; the environment can undo the progress it makes.
+```{tip} Audit the proposal: Justify the fairness assumption
+Suppose an AI assistant suggests adding weak fairness for `Tick` after seeing the stuttering counterexample. No controller action changed. Which behaviors did the new assumption exclude? What would you need to know about the clock and scheduler to justify excluding them?
+
+Now predict whether the same fairness assumption still ensures shutdown if users can add time during heating. In a scratch copy, remove only the `radiation = OFF` guard from `IncTime` and use `Microwave_5_Live.cfg` unchanged.
+```
+
+The liveness check now fails even though door safety is still checked. With heat on and the door closed, alternating `IncTime` and `Tick` between one and two seconds is a fair infinite behavior that never shuts off. The clock still works; the environment can undo the progress it makes.
 
 ### Design lab: Ticket vending and an alarm controller
 

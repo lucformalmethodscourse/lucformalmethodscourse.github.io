@@ -273,9 +273,13 @@ class PalindromeTest {
 
 `acceptsConstructedPalindromes` builds inputs with known answers: a string followed by its reverse is an even-length palindrome, and inserting a middle letter makes it odd-length. This deliberately exercises positive cases. For perspective, if ten-letter strings were sampled uniformly from all 26 lowercase letters, only one in $26^5$ would be a palindrome: the first five letters determine the last five. That's a counting argument, not a description of jqwik's distribution.
 
-`classificationSurvivesReversal` is a **metamorphic property**: it relates the results of two calls without giving the expected answer for either one. Both this property and the constructive property are useful, but neither can reject an implementation that always returns `true`. They both also pass for the endpoint-only recognizer. Like the microwave that never heats in {ref}`chapter-overview`, an implementation can meet the properties we wrote and still fail to do its job.
+`classificationSurvivesReversal` is a **metamorphic property**: it relates the results of two calls without giving the expected answer for either one.
 
-**Try it:** Find a shortest counterexample to the endpoint-only recognizer and explain why no shorter one works. Then design a generator for strings with matching endpoints that are guaranteed *not* to be palindromes. What changes to the specification and oracle would you need if punctuation and case were ignored?
+```{tip} Audit the proposal: Challenge the test oracle
+Suppose an AI assistant proposes a faster recognizer and offers the two properties above as evidence. Before running the tests, predict whether they would reject an implementation that always returns `true` or one that compares only the first and last characters. Find a shortest counterexample to the endpoint-only recognizer and explain why no shorter one works. How could you generate non-palindromes with matching endpoints, without using the recognizer to decide the expected answer?
+```
+
+Both incorrect implementations pass both properties. In particular, reversing a string swaps its endpoints but preserves whether they match. A property-based tool can generate many inputs; it cannot tell you whether the expected behavior is strong enough. If punctuation and case are to be ignored, review that requirement before changing either the oracle or the generator.
 
 ### Stateful property testing: a bounded queue
 
