@@ -1,0 +1,5 @@
+%% Last step of the safety counterexample after repairing Start alone.
+flowchart LR
+    Before("Door closed<br/>Heat on<br/>1 s left") -->|OpenDoor| Bad("UNSAFE<br/>Door open<br/>Heat on<br/>1 s left")
+    classDef unsafe fill:#fff1eb,stroke:#963c29,stroke-width:2px
+    class Bad unsafe

@@ -18,3 +18,21 @@ Give blocks stable `:label:` values when another passage needs to link to them. 
 Report tool results as evidence, not as unrestricted theorems. Name the artifact, selected property, assumptions, and scope or observations. A completed bounded search, a sampled test run, and a monitor verdict answer different questions. See [Course Design](course-design.md) for the shared teaching goals.
 
 Before publishing, run the strict HTML and Typst builds and check that the blocks appear in reading order and that cross-references reach the intended destinations in both outputs.
+
+## Diagrams and worked investigations
+
+Keep editable Mermaid `.mmd` files beside their generated `.svg` files. Include the SVG using a MyST `figure` directive with a stable label, meaningful alt text, and a caption. MyST 1.15 can display Mermaid natively on the web but does not export Mermaid nodes to Typst. Checking in the SVG lets both builds use the same artwork without needing Mermaid CLI or Chromium in CI.
+
+For the Chapter 7 pilot, run this from the repository root after editing the Mermaid sources, then include both source and generated files in the change:
+
+```sh
+cd chapters/images/microwave
+for source in *.mmd; do
+  npm exec --yes --package=@mermaid-js/mermaid-cli@11.12.0 -- \
+    mmdc -c mermaid.json -b white -i "$source" -o "${source%.mmd}.svg" || exit 1
+done
+```
+
+Mermaid CLI needs the Chrome version required by its Puppeteer dependency. Keep `htmlLabels` disabled so SVG text renders in Typst. Check small-screen and print legibility, and use labels or line styles as well as color to distinguish paths. Say whether a diagram is illustrative or depicts part of an actual model trace, and attribute figures adapted from another source.
+
+Ask students to predict a result before showing it. Then have them check, interpret the evidence, revise the model or property, and state what remains unverified. Add stages when the previous result motivates them, not just to make the example longer.

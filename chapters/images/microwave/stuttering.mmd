@@ -1,0 +1,4 @@
+%% The solid self-loop is the exhibited behavior; the dashed branch is not taken.
+flowchart LR
+    Heating("Door closed<br/>Heat on<br/>1 s left") -->|Stutter forever| Heating
+    Heating -.->|Tick enabled, not taken| Off("Door closed<br/>Heat off<br/>0 s left")

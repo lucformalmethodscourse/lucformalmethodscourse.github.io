@@ -113,6 +113,13 @@ In a puzzle we look for one good path. In an appliance we don't get to choose wh
 
 The model records `door` (open or closed), `radiation` (heating on or off), and `timeRemaining` (zero through 60 in the reachable model). It omits temperatures and sensor latency: good choices for this controller experiment, but not if we want to check a temperature limit or how quickly the hardware cuts power. Initially either door position is permitted, heating is off, and the timer is zero.
 
+```{figure} images/microwave/abstraction.svg
+:label: fig-microwave-abstraction
+:alt: Door position maps to door = CLOSED, heating state to radiation = ON, and the countdown display to timeRemaining = 1.
+
+Three observations represented in one illustrative state during heating. This is not an initial state. Adapted from Figure 1 of the [FIE 2024 paper](https://arxiv.org/abs/2407.21152).
+```
+
 | Event | Source | Intended effect |
 |---|---|---|
 | `IncTime` | User | Add one second while off, up to the limit |
@@ -124,9 +131,24 @@ The model records `door` (open or closed), `radiation` (heating on or off), and 
 
 Use the [complete course model and its six configurations](https://github.com/lucformalmethodscourse/microwave-tla/tree/518153353184d259bbc917216c86801f931ddac8). Keep the filenames. Substitute `Microwave.tla` and each `.cfg` name in the TLC command above, or use the [course notebook](https://figshare.com/articles/software/TLA_Model_Checking_in_Colab_Microwave_Oven_WIP_/27122916) as a companion. The same module is used throughout: configuration flags select the two safety repairs independently.
 
-Read one action closely. In the repository's `Tick`, heating must be on, the next timer value is one less and nonnegative, and the next heating value is off if the timer reaches zero. The door is unchanged. With the door closed, heat on, and one second left, the next clock tick produces **closed, off, zero**. A successful scenario is useful for validating our model, but it says nothing about a different sequence of events.
+**Predict the next state.** With the door closed, heat on, and one second left, which fields should `Tick` change? Read the action in `Microwave.tla` before comparing with [the countdown step](#fig-microwave-countdown).
+
+```{figure} images/microwave/countdown.svg
+:label: fig-microwave-countdown
+:alt: Tick takes the state from door closed, heating on, one second left to door closed, heating off, zero seconds left.
+
+The final `Tick` reaches zero and turns heat off without changing the door. Adapted from Figure 4 of the [FIE 2024 paper](https://arxiv.org/abs/2407.21152).
+```
+
+In `Tick`, heating must be on and the next timer value must be one less and nonnegative. This one successful scenario helps validate the action, but says nothing about a different sequence of events.
 
 ### Predict, check, repair, repeat
+
+Run the configurations in order. Before reading the results below, write down what each change should establish:
+
+1. **Check the property.** Would `TypeOK` reject an open door and active heating if both values are individually legal? Write the condition that should rule out their combination.
+2. **Repair the model.** After guarding `Start`, can an action other than `Start` still lead to the same unsafe state? Predict the first bad transition and compare it with TLC's trace.
+3. **Check progress.** With both door-safety repairs enabled, what prevents the system from staying in a safe heating state forever? Predict whether that answer changes when the configuration assumes weak fairness of `Tick`.
 
 | Run | What changed? | Observed TLC result |
 |---|---|---|
@@ -146,6 +168,20 @@ For the first run, `open`, `on`, and `1` are individually legal values. **The co
 | Start | **Open / on / 1** | Closed / on / 1 |
 | Open door | — | **Open / on / 1** |
 
+```{figure} images/microwave/unsafe-start.svg
+:label: fig-microwave-unsafe-start
+:alt: With the door open, heating off, and one second left, unguarded Start turns heating on without closing the door.
+
+Last step of the first safety counterexample. A guard on `Start` can rule out this step. Adapted from Figure 5 of the [FIE 2024 paper](https://arxiv.org/abs/2407.21152).
+```
+
+```{figure} images/microwave/unsafe-opening.svg
+:label: fig-microwave-unsafe-opening
+:alt: With the door closed, heating on, and one second left, the unrepaired OpenDoor action opens the door without turning heating off.
+
+Last step of the second safety counterexample. Guarding `Start` does not change the effect of `OpenDoor`. Adapted from Figure 6 of the [FIE 2024 paper](https://arxiv.org/abs/2407.21152).
+```
+
 The first repair excludes one trace, not every violation. The second makes opening the door and stopping heat atomic in the **model**. Compare {ref}`chapter-theoremproving`: Lean checks an induction argument over the timer-free model's permitted actions; TLC explores the reachable graph of this finite timed-countdown abstraction. Neither establishes that real sensors, hardware, and controller code enforce an atomic transition.
 
 For a usefulness check, copy `Microwave_3_Safe.cfg`, keep its checks, and add `NeverHeats == radiation = OFF` to a scratch copy of the module before `====`. List `NeverHeats` as an additional invariant. The intentional violation witnesses a reachable heating state, just as `closedHeatingIsReachable` did in Lean. An oven that never starts would otherwise pass both the door check and the eventual-shutoff property.
@@ -153,6 +189,13 @@ For a usefulness check, copy `Microwave_3_Safe.cfg`, keep its checks, and add `N
 ### Safety is not progress
 
 The fifth run reaches a state with the door closed, heat on, and one second left. TLC reports **Stuttering**: the last state repeats forever. This isn't a deadlock; a `Tick` is available. This behavior just never takes it. Every state in the trace satisfies the door invariant, but the timer never reaches zero.
+
+```{figure} images/microwave/stuttering.svg
+:label: fig-microwave-stuttering
+:alt: A solid self-loop repeats the closed-door heating state with one second left forever. A dashed Tick leads to heat off at zero seconds but is not taken.
+
+The solid loop is the repeating tail of the liveness counterexample; the dashed arrow is an enabled alternative, not part of that behavior. Adapted from Figure 7 of the [FIE 2024 paper](https://arxiv.org/abs/2407.21152).
+```
 
 | TLA+ | Read it as |
 |---|---|
@@ -179,7 +222,7 @@ This doesn't ban stuttering or promise any deadline. If heating never stops, `Ti
 
 For a guided extension, design a ticket machine with two destinations, different dollar fares, bounded deposits, and finite ticket inventories. Use functions from destinations to fares and counts. Specify three events: deposit a dollar, purchase a ticket (only when stock and credit suffice), or cancel. A sale retains only the fare and returns excess credit; a cancel returns all credit. Start with atomic purchase and cancellation, and make disabled choices explicit.
 
-If unsold tickets are worth $20, the bank has $5, and a passenger deposits $2, does the total amount of money **inside** the machine stay fixed? No. If the $2 credit is kept separate from earned revenue, selling a $2 ticket changes the inventory value to $18 and the bank to $7. Propose a conservation invariant, specify what each account means, and find a successful sale and a cancellation before trusting the invariant. The [course vending example](https://github.com/lucformalmethodscourse/vendingmachine-tla) is another starting point for modeling events; don't assume it implements this ticket contract.
+If unsold tickets are worth 20 dollars of monies, the bank has \$5, and a passenger deposits \$2, does the total amount of money **inside** the machine stay fixed? No. If the \$2 credit is kept separate from earned revenue, selling a \$2 ticket changes the inventory value to \$18 and the bank to \$7. Propose a conservation invariant, specify what each account means, and find a successful sale and a cancellation before trusting the invariant. The [course vending example](https://github.com/lucformalmethodscourse/vendingmachine-tla) is another starting point for modeling events; don't assume it implements this ticket contract.
 
 For a medical-device-inspired exercise, distinguish an active fault from acknowledgment of its alarm. Model `RaiseFault`, `Acknowledge`, and `ClearFault`. Can a button press silence an unresolved fault? Can an alarm remain unacknowledged forever? Explain which assumptions concern the operator. This is an abstract exercise in event logic, not evidence about a real device.
 

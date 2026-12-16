@@ -1,0 +1,5 @@
+%% Physical observations mapped to one illustrative model state, not Init.
+flowchart LR
+    Door[Door position] --> DoorState["door = CLOSED"]
+    Heating[Heating state] --> HeatState["radiation = ON"]
+    Timer[Countdown display] --> TimeState["timeRemaining = 1"]

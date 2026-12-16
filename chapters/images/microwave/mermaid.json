@@ -1,0 +1,20 @@
+{
+  "theme": "base",
+  "htmlLabels": false,
+  "deterministicIds": true,
+  "themeVariables": {
+    "fontFamily": "DejaVu Sans, sans-serif",
+    "fontSize": "18px",
+    "primaryColor": "#eef4fb",
+    "primaryTextColor": "#172637",
+    "primaryBorderColor": "#4b6380",
+    "lineColor": "#35465a",
+    "edgeLabelBackground": "#ffffff"
+  },
+  "flowchart": {
+    "curve": "linear",
+    "useMaxWidth": false,
+    "nodeSpacing": 18,
+    "rankSpacing": 64
+  }
+}
