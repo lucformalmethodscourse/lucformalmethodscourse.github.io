@@ -1,17 +1,26 @@
-Initial goal
-⊢ (P → Q) → P → Q
-          │
-          │ intro hRule
-          ▼
-hRule : P → Q
-⊢ P → Q
-          │
-          │ intro hPremise
-          ▼
-hRule    : P → Q
-hPremise : P
-⊢ Q
-          │
-          │ exact hRule hPremise
-          ▼
-     No goals
+                  HOW THE PROOF STATE CHANGES
+
+
+  1   intro hRule hPremise
+      ────────────────────────────────────────
+
+      hRule     : P → Q
+      hPremise  : P
+      ─────────────────────
+      ⊢ Q
+
+
+  2   have hConclusion : Q := hRule hPremise
+      ────────────────────────────────────────
+
+      hRule       : P → Q
+      hPremise    : P
+    + hConclusion : Q                 NEW FACT
+      ─────────────────────
+      ⊢ Q                             SAME GOAL
+
+
+  3   exact hConclusion
+      ────────────────────────────────────────
+
+      ✓ No goals remaining

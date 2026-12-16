@@ -1,0 +1,18 @@
+                  THE INDUCTIVE CASE: next
+
+
+           earlier history                 last step
+
+         previous : Reachable s        step : Step s s′
+                   │
+                   │  induction hypothesis
+                   ▼
+              ih : Safe s               step : Step s s′
+              ──────────────────────────────────────────
+                         stepPreservesSafety
+                                │
+                                ▼
+                             Safe s′
+
+
+               Lean: exact stepPreservesSafety step ih

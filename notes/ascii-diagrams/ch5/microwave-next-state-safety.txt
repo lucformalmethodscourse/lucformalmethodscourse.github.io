@@ -1,0 +1,42 @@
+                  WHY IS THE NEXT STATE SAFE?
+
+               Safe(s) ≡ doorOpen(s) ⇒ ¬heating(s)
+
+
+    ┌──────────────────────────────────────────────────┐
+    │  1    THE DOOR IS CLOSED                         │
+    │                                                  │
+    │       start          closeDoor                   │
+    │                                                  │
+    │       doorOpen(s′) = false                       │
+    │                                                  │
+    │       The premise of the implication is false.   │
+    │                                                  │
+    │       Lean:  simp [Safe]                         │
+    └──────────────────────────────────────────────────┘
+
+
+    ┌──────────────────────────────────────────────────┐
+    │  2    HEATING IS OFF                             │
+    │                                                  │
+    │       openDoor       cancel                      │
+    │                                                  │
+    │       heating(s′) = false                        │
+    │                                                  │
+    │       The conclusion of the implication holds.   │
+    │                                                  │
+    │       Lean:  simp [Safe]                         │
+    └──────────────────────────────────────────────────┘
+
+
+    ┌──────────────────────────────────────────────────┐
+    │  3    NOTHING CHANGES                            │
+    │                                                  │
+    │       stay                                       │
+    │                                                  │
+    │       s′ = s                                     │
+    │                                                  │
+    │       We already know that s is safe.            │
+    │                                                  │
+    │       Lean:  exact safeBefore                    │
+    └──────────────────────────────────────────────────┘

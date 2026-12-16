@@ -1,0 +1,32 @@
+                  WHAT CAN THE MONITOR SEE?
+
+                       Run A             Run B
+                       Healthy           Faulty
+                   ───────────────────────────────
+
+   Door                 OPEN              OPEN
+
+   Stop command         OFF               OFF
+
+   Measured heating     OFF               ON
+                                          ▲
+                                          │
+                                    physical fault
+
+
+   ┌─────────────────────────────────────────────────┐
+   │ COMMAND-ONLY OBSERVER                           │
+   │                                                 │
+   │                (open, off) = (open, off)        │
+   │                                                 │
+   │             Cannot distinguish the runs.        │
+   └─────────────────────────────────────────────────┘
+
+
+   ┌─────────────────────────────────────────────────┐
+   │ MEASUREMENT-BASED OBSERVER                      │
+   │                                                 │
+   │                (open, off) ≠ (open, on)         │
+   │                                                 │
+   │                 Safe         Violation          │
+   └─────────────────────────────────────────────────┘

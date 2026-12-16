@@ -1,0 +1,31 @@
+                 MICROWAVE DOOR SAFETY
+
+        Safe(s) ≡ doorOpen(s) ⇒ ¬heating(s)
+
+
+    INITIALIZATION                   PRESERVATION
+
+    Every initial state             Every permitted step
+    has heating off.                preserves safety.
+
+        Initial(s)                  Safe(s)     Step(s, s′)
+        ──────────                  ───────────────────────
+          Safe(s)                          Safe(s′)
+
+
+              ╲                             ╱
+               ╲                           ╱
+                ╲                         ╱
+                 ╲                       ╱
+                  └───── INDUCTION ─────┘
+                              │
+                              ▼
+
+                ┌─────────────────────────────┐
+                │                             │
+                │  Reachable(s) ⇒ Safe(s)     │
+                │                             │
+                │  Every reachable state      │
+                │  satisfies door safety.     │
+                │                             │
+                └─────────────────────────────┘

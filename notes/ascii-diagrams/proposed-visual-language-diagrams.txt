@@ -1,0 +1,24 @@
+  State transition          s ────── Start ──────▶ s′
+
+
+  Mathematical inference           P     P ⇒ Q
+                                   ───────────
+                                        Q
+
+
+  Logical equivalence         A  ⇔  B
+
+
+  Observation projection          physical state
+                                         │
+                                         ▼
+                                  observed fields
+
+
+  Hypothetical alternative    A · · · · · · · · ▶ B
+
+
+  Time progression            0 ─── 1 ─── 2 ─── 3 ───▶
+
+
+  Inductive history           s₀ ─── ··· ───▶ s ───▶ s′

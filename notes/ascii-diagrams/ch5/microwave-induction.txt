@@ -1,0 +1,32 @@
+                 THE LAST STEP OF A FINITE HISTORY
+
+
+       initial state         previous state       final state
+
+           s₀   ─── ··· ───▶       s       ────────▶   s′
+                                               step
+            └─────────────────────┘
+                 earlier history
+
+
+                          What do we know?
+
+                     ih              step
+                      │                │
+                      ▼                ▼
+                   Safe(s)         Step(s, s′)
+                      │                │
+                      └───────┬────────┘
+                              │
+                              ▼
+
+                  ┌───────────────────────┐
+                  │  stepPreservesSafety  │
+                  └───────────────────────┘
+                              │
+                              ▼
+
+                           Safe(s′)
+
+
+                exact stepPreservesSafety step ih

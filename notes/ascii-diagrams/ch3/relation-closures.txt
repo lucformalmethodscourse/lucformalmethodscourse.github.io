@@ -1,16 +1,17 @@
-Direct dependencies R
+  DIRECT RELATION R
 
-    Compile ───▶ GenerateSources ───▶ ReadSchema
-
-
-Transitive closure R⁺
-
-    Compile ───▶ GenerateSources ───▶ ReadSchema
-       └─────────────────────────────────▶
+        Compile ───────▶ Generate ───────▶ Read
 
 
-Reflexive-transitive closure R*
+  TRANSITIVE CLOSURE R⁺
 
-       ↺                ↺                  ↺
-    Compile ───▶ GenerateSources ───▶ ReadSchema
-       └─────────────────────────────────▶
+        Compile ───────▶ Generate ───────▶ Read
+           ╰ · · · · · · · · · · · · · · · ▲
+                      added path
+
+
+  REFLEXIVE TRANSITIVE CLOSURE R*
+
+           ↻                 ↻                ↻
+        Compile ───────▶ Generate ───────▶ Read
+           ╰ · · · · · · · · · · · · · · · ▲

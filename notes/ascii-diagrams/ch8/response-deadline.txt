@@ -1,13 +1,22 @@
-Time          0     1     2     3     4     5     6     7
-              │                             │
-              │                         Deadline
-              │                             │
-Timely        Request ─────────────▶ Reply  │
+                     REQUEST AT t = 0
+                     DEADLINE AT t = 5
 
-Boundary      Request ────────────────────▶ Reply
-
-Late          Request ──────────────────────┼───▶ Reply
-
-Pending       Request ─────────▶ Clock(3)   │
-
-Overdue       Request ──────────────────────┼───▶ Clock(6)
+       0       1       2       3       4       5       6 s
+       │       │       │       │       │       ║       │
+       │                                       ║
+       ●───────────────────────────────●       ║         Timely
+       │                               reply   ║
+       │                                       ║
+       ●───────────────────────────────────────●         Timely
+       │                                       ║ reply
+       │                                       ║
+       ●───────────────────────────────────────╫───────● Late
+       │                                       ║       reply
+       │                                       ║
+       ●───────────────────────○               ║         Pending
+       │                       observation     ║
+       │                       stops           ║
+       │                                       ║
+       ●───────────────────────────────────────╫───────○ Missed
+                                               ║
+                                           deadline

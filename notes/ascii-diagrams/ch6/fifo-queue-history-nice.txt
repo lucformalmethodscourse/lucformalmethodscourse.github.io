@@ -1,0 +1,27 @@
+                         A BOUNDED FIFO QUEUE
+
+                          front        rear
+                            ↓            ↓
+
+  Step   Operation        Queue contents       Result
+  ───────────────────────────────────────────────────────
+
+    0    initial          [ · ][ · ][ · ]
+
+    1    offer(7)         [ 7 ][ · ][ · ]      Accepted
+
+    2    offer(9)         [ 7 ][ 9 ][ · ]      Accepted
+
+    3    offer(2)         [ 7 ][ 9 ][ 2 ]      Accepted
+                          ┌───────────────┐
+    4    offer(4)         │ 7 │ 9 │ 2 │       Rejected
+                          └───────────────┘
+                            contents unchanged
+
+    5    poll()           [ 9 ][ 2 ][ · ]      7
+
+    6    poll()           [ 2 ][ · ][ · ]      9
+
+    7    poll()           [ · ][ · ][ · ]      2
+
+    8    poll()           [ · ][ · ][ · ]      none

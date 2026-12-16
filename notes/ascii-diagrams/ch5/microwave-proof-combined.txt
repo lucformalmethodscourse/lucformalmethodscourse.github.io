@@ -1,0 +1,54 @@
+┌──────────────────────────────────────────────────────────────┐
+│                                                              │
+│  A    WHY ONE STEP PRESERVES SAFETY                          │
+│                                                              │
+│       Safe(s′) ≡ doorOpen(s′) ⇒ ¬heating(s′)                 │
+│                                                              │
+│       Transition          Why safe?          Lean            │
+│       ───────────────────────────────────────────────────    │
+│       start               Door closed        simp [Safe]     │
+│       closeDoor           Door closed        simp [Safe]     │
+│                                                              │
+│       openDoor            Heating off        simp [Safe]     │
+│       cancel              Heating off        simp [Safe]     │
+│                                                              │
+│       stay                Unchanged          safeBefore      │
+│       ───────────────────────────────────────────────────    │
+│                                                              │
+│                   stepPreservesSafety                        │
+│                                                              │
+│              Step s s′     Safe s                            │
+│              ─────────────────────                           │
+│                    Safe s′                                   │
+│                                                              │
+└──────────────────────────────────────────────────────────────┘
+
+
+┌──────────────────────────────────────────────────────────────┐
+│                                                              │
+│  B    WHY EVERY REACHABLE STATE IS SAFE                      │
+│                                                              │
+│       INITIAL CASE                                           │
+│                                                              │
+│       Heating is off initially.                              │
+│       Therefore the initial state is safe.                  │
+│                                                              │
+│                                                              │
+│       INDUCTIVE CASE                                         │
+│                                                              │
+│          s₀ ──── ··· ────▶ s ────────▶ s′                    │
+│                              last step                       │
+│                                                              │
+│                       ih           step                      │
+│                        │             │                       │
+│                        ▼             ▼                       │
+│                     Safe s       Step s s′                   │
+│                     ──────────────────────                   │
+│                     stepPreservesSafety                      │
+│                              │                               │
+│                              ▼                               │
+│                           Safe s′                            │
+│                                                              │
+│             exact stepPreservesSafety step ih                │
+│                                                              │
+└──────────────────────────────────────────────────────────────┘

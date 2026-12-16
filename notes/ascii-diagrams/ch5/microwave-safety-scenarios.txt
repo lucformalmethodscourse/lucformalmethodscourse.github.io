@@ -1,0 +1,16 @@
+                FIVE TRANSITIONS · THREE ARGUMENTS
+
+       Safe(s′) ≡ doorOpen(s′) ⇒ heating(s′) = false
+                  ───────────     ──────────────────
+                     premise           conclusion
+
+
+       PREMISE FALSE       CONCLUSION TRUE       UNCHANGED
+
+       start               openDoor              stay
+       closeDoor           cancel
+
+       Door closed         Heating off           s′ = s
+            │                   │                   │
+            ▼                   ▼                   ▼
+       simp [Safe]         simp [Safe]        exact safeBefore

@@ -1,0 +1,88 @@
+7. A proposed textbook visual language
+Before redesigning individual figures, I would establish a small set of conventions.
+
+7.1. Different relationships should look different
+
+  State transition          s ────── Start ──────▶ s′
+
+
+  Mathematical inference           P     P ⇒ Q
+                                   ───────────
+                                        Q
+
+
+  Logical equivalence         A  ⇔  B
+
+
+  Observation projection          physical state
+                                         │
+                                         ▼
+                                  observed fields
+
+
+  Hypothetical alternative    A · · · · · · · · ▶ B
+
+
+  Time progression            0 ─── 1 ─── 2 ─── 3 ───▶
+
+
+  Inductive history           s₀ ─── ··· ───▶ s ───▶ s′
+We should not use the same unqualified arrow to represent every kind of relationship.
+
+7.2. Typography should distinguish semantic roles
+Role	Treatment
+Figure heading	Semibold, concise
+Explanatory text	Regular textbook typography
+Mathematical proposition	Mathematical notation
+Lean identifiers	Monospace
+TLA+ actions	Monospace
+Code and proof states	Monospace with preserved alignment
+Secondary annotation	Smaller, subdued typography
+Important conclusion	Deliberately emphasized
+The current diagrams overwhelmingly use the same sans-serif text treatment regardless of semantic role.
+
+That makes it harder to distinguish an identifier from a proposition, a comment, or a conclusion.
+
+7.3. Use color semantically and sparingly
+A provisional palette:
+
+Role	Visual treatment
+Ordinary information	Dark ink on white
+Hypotheses and supplied evidence	Blue accent
+Derived conclusions	Teal accent
+Unsafe states and violations	Rust-red accent
+Pending obligations	Amber accent
+Unchanged information	Neutral gray
+Newly introduced or changed information	Stronger rule or highlight
+Color should always be accompanied by labels, line styles, symbols, or other non-color indications.
+
+Crucially, not every object needs a tinted background and a border.
+
+7.4. Let whitespace do more work
+Compare:
+
+
+    ┌───────────────┐
+    │   Safe(s)     │
+    └───────────────┘
+            │
+            ▼
+    ┌───────────────┐
+    │ Step(s, s′)   │
+    └───────────────┘
+            │
+            ▼
+    ┌───────────────┐
+    │   Safe(s′)    │
+    └───────────────┘
+with:
+
+
+        Safe(s)       Step(s, s′)
+        ─────────────────────────
+                 Safe(s′)
+The second representation is smaller, clearer, and mathematically correct as an inference pattern under the preservation theorem.
+
+The first can even suggest incorrectly that safety produces a transition.
+
+This is why the issue is not merely cosmetic.
