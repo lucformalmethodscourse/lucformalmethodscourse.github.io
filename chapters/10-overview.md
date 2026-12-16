@@ -103,6 +103,25 @@ The {ref}`chapter-softwareengineering` chapter situates verification in the deve
 
 The {ref}`chapter-summary` revisits the learning outcomes and shows how to choose and combine methods based on the evidence you need.
 
+### Course Pacing and Activities
+
+Because you enter this course with discrete mathematics and core computer science foundations, the opening chapters on software engineering context, discrete structures, and example-based unit testing move quickly to establish shared terminology before shifting to property-based testing and inductive proofs. 
+
+The bulk of the semester is then devoted to the four formal verification modules and seven collaborative group activities, culminating in a synthesis workshop where you audit which kinds of evidence each method provides. 
+
+The table below outlines a typical 15-week pacing plan (45 instructional hours of 50 minutes each); see the course syllabus appendix for your section's exact dates, exams, and project deadlines.
+
+| Weeks | Instructional Hours (50 min) | Chapters / Module | Group Activities (1h each) &amp; Assessments |
+| --- | --- | --- | --- |
+| **1–2** | 2.0 wks (**6.0 hrs** / 300 min) | **Preface &amp; Ch. 1–3** (Overview, SE Context, Discrete Structures) | **Activity 1 (Ch. 2–3):** `leftpad` formal specification; Projects 0a, 0b |
+| **3** | 1.0 wk (**3.0 hrs** / 150 min) | **Ch. 4: Software Testing** (JUnit/JaCoCo recap + `jqwik` stateful testing) | Projects 1a, 1b |
+| **4–5** | 2.0 wks (**6.0 hrs** / 300 min) | **Ch. 5: Lean 4** (Interactive Theorem Proving) | **Quiz 1** (Wk 4); **Activity 2 (Ch. 5):** Inductive invariant / step-preservation proof |
+| **6–7, ½ of 9** *(Wk 8 Break)* | 2.5 wks (**7.5 hrs** / 375 min) | **Ch. 6: Alloy 6** (Relational Modeling &amp; Analysis) | **Test 1** (Wk 7); **Activity 3 (Ch. 6):** Formal software design with Alloy; Group Project 2 |
+| **½ of 9, 10–12** | 3.5 wks (**10.5 hrs** / 525 min) | **Ch. 7: TLA+ / TLC** (State-Machine Modeling &amp; Model Checking) | **Quiz 2** (Wk 10); **Activities 4 &amp; 5 (Ch. 7):** Behavioral modeling + Concurrency; Projects 3 &amp; 4 |
+| **13–14** | 2.0 wks (**6.0 hrs** / 300 min) | **Ch. 8: Runtime Verification** (`icontract`, `PyContract`, optional `TeSSLa`) | **Test 2** (Wk 13); **Activity 6 (Ch. 8):** Executable contracts &amp; offline trace monitoring |
+| **15–16** | 2.0 wks (**6.0 hrs** / 300 min) | **Ch. 9: Summary** + Presentations &amp; Finals | **Activity 7:** Method-Selection &amp; Evidence-Audit Workshop; Presentations; **Quiz 3** (Wk 16) |
+| **Total** | **15.0 active wks** | | **45.0 instructional hours** (2,250 min) |
+
 ## Practice
 
 1. What would you add to the microwave model if you needed to check a deadline for shutting off, rather than just eventual shutoff?
