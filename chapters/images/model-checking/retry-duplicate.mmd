@@ -1,0 +1,12 @@
+%% Each numbered group corresponds to one TLA+ action. Receive both accepts data and emits an ACK.
+sequenceDiagram
+    participant S as Sender
+    participant C as Channel
+    participant R as Receiver
+    S->>C: 1. Send data
+    C->>R: 2. Receive: deliver once
+    R->>C: ACK emitted in step 2
+    C--xS: 3. Lose ACK
+    S->>C: 4. Send same message
+    C->>R: 5. Receive: deliver again
+    R->>C: ACK emitted in step 5

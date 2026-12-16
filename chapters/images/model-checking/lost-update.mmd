@@ -1,0 +1,11 @@
+%% Reads and writes depict individual atomic Fetch/Store actions, not separate request and response steps.
+sequenceDiagram
+    participant A as Thread A
+    participant C as Shared counter
+    participant B as Thread B
+    Note over C: shared = 0
+    C-->>A: Fetch(A): snapshot = 0
+    C-->>B: Fetch(B): snapshot = 0
+    A->>C: Store(A): write 0 + 1
+    B->>C: Store(B): write 0 + 1
+    Note over C: Both done<br/>shared = 1 (expected 2)

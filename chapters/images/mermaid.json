@@ -16,5 +16,12 @@
     "useMaxWidth": false,
     "nodeSpacing": 18,
     "rankSpacing": 64
+  },
+  "sequence": {
+    "useMaxWidth": false,
+    "mirrorActors": false,
+    "actorMargin": 28,
+    "messageMargin": 24,
+    "noteMargin": 8
   }
 }

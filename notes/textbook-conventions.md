@@ -23,16 +23,14 @@ Before publishing, run the strict HTML and Typst builds and check that the block
 
 Keep editable Mermaid `.mmd` files beside their generated `.svg` files. Include the SVG using a MyST `figure` directive with a stable label, meaningful alt text, and a caption. MyST 1.15 can display Mermaid natively on the web but does not export Mermaid nodes to Typst. Checking in the SVG lets both builds use the same artwork without needing Mermaid CLI or Chromium in CI.
 
-For the Chapter 7 pilot, run this from the repository root after editing the Mermaid sources, then include both source and generated files in the change:
+Group diagrams by subject under `chapters/images/` and use the shared `chapters/images/mermaid.json`. From the repository root, regenerate after editing the Mermaid sources and include both source and generated files in the change:
 
 ```sh
-cd chapters/images/microwave
-for source in *.mmd; do
-  npm exec --yes --package=@mermaid-js/mermaid-cli@11.12.0 -- \
-    mmdc -c mermaid.json -b white -i "$source" -o "${source%.mmd}.svg" || exit 1
-done
+node render-diagrams.mjs model-checking  # Regenerate one subject
+node render-diagrams.mjs                # Regenerate all subjects
+node render-diagrams.mjs --check        # Check for missing SVGs without rendering
 ```
 
-Mermaid CLI needs the Chrome version required by its Puppeteer dependency. Keep `htmlLabels` disabled so SVG text renders in Typst. Check small-screen and print legibility, and use labels or line styles as well as color to distinguish paths. Say whether a diagram is illustrative or depicts part of an actual model trace, and attribute figures adapted from another source.
+The utility pins Mermaid CLI 11.12.0. To render, Puppeteer needs its matching Chrome installation; set `PUPPETEER_EXECUTABLE_PATH` if that browser is outside its cache. The `--check` mode only checks for adjacent SVG files, not their freshness or content. Keep `htmlLabels` disabled so SVG text renders in Typst. Check small-screen and print legibility, and use labels or line styles as well as color to distinguish paths. Say whether a graph is partial or complete and whether a diagram is illustrative or represents a model trace. In a sequence diagram, clarify when several arrows belong to one modeled action. Attribute figures adapted from another source.
 
 Ask students to predict a result before showing it. Then have them check, interpret the evidence, revise the model or property, and state what remains unverified. Add stages when the previous result motivates them, not just to make the example longer.
