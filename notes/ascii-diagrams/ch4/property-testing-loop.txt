@@ -1,0 +1,25 @@
+                  Input generator
+                         │
+                         ▼
+                  Generated string
+                    /          \
+                   ▼            ▼
+             Recognizer     Reversal oracle
+                   │            │
+                   └─────┬──────┘
+                         ▼
+                  Results agree?
+                    /          \
+                  Yes           No
+                   │             │
+                   ▼             ▼
+              Next trial    Counterexample
+                                 │
+                                 ▼
+                            Shrinking
+                                 │
+                                 ▼
+                       Smaller failing input
+                                 │
+                                 ▼
+                         Regression test

@@ -1,0 +1,7 @@
+                       Formal requirement
+                               │
+                               ▼
+Running system ──→ Observations ──→ Monitor ──→ Verdict
+      │                 ▲                         │
+      │                 │                         ▼
+      └──────── Instrumentation             Report or response

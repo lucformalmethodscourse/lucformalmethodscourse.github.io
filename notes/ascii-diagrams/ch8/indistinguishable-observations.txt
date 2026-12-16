@@ -1,0 +1,6 @@
+Execution A ─────┐
+                 ├────▶ Same observed trace ────▶ Monitor
+Execution B ─────┘
+                                                    │
+                                                    ▼
+                                              Same verdict

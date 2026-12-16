@@ -1,0 +1,6 @@
+       S₀ ─────▶ S₁ ─────▶ S₂ ─────▶ ...
+
+                   Heating     Heating
+                     on          off
+
+             Does heating eventually stop?

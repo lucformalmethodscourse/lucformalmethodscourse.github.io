@@ -1,0 +1,16 @@
+---
+config:
+  flowchart:
+    rankSpacing: 32
+---
+%% Partial graph: solid edges mark the six-move witness; a dashed edge shows another legal first move.
+flowchart TB
+    Start("(0, 0) · initial") -->|Fill big| FullBig("(0, 5)")
+    Start -. Fill small .-> FullSmall("(3, 0)")
+    FullBig -->|Pour big into small| FirstPour("(3, 2)")
+    FirstPour -->|Empty small| EmptySmall("(0, 2)")
+    EmptySmall -->|Pour big into small| SecondPour("(2, 0)")
+    SecondPour -->|Fill big| Refill("(2, 5)")
+    Refill -->|Pour big into small| Goal("(3, 4) · goal")
+    classDef goal fill:#e9f6eb,stroke:#386744,stroke-width:2px
+    class Goal goal

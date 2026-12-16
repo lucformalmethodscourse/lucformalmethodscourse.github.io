@@ -1,0 +1,4 @@
+    Closed / Off      Closed / On       Open / Off
+         S₀                S₁               S₂
+          │                 │                │
+          └──── Start ─────▶└── Open door ──▶│

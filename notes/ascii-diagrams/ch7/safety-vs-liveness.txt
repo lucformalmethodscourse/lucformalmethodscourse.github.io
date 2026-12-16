@@ -1,0 +1,13 @@
+Safety violation
+
+    s₀ ──▶ s₁ ──▶ s₂ ──▶ s₃
+                          ✗
+                   Bad state reached
+
+
+Liveness violation
+
+    s₀ ──▶ s₁ ──▶ s₂ ──▶ s₃
+                   ▲       │
+                   └───────┘
+                 Obligation never fulfilled

@@ -1,0 +1,26 @@
+Observed event                 Outstanding handles
+
+Initial                              {}
+
+Open(A)                              {A}
+
+Open(B)                            {A, B}
+
+Read(A)                            {A, B}
+
+Read(B)                            {A, B}
+
+Close(B)                             {A}
+                                      │
+                   ┌──────────────────┼─────────────────┐
+                   ▼                  ▼                 ▼
+                Close(A)         Observation       SessionEnd
+                   │                stops               │
+                   ▼                  │                 ▼
+                  {}                  ▼             Violation
+                   │              A pending
+                   ▼
+               SessionEnd
+                   │
+                   ▼
+             No violation

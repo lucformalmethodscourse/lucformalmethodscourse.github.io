@@ -1,0 +1,17 @@
+       Initial state
+             │
+             │ Base case
+             ▼
+        Invariant holds
+             │
+             ▼
+     Arbitrary reachable state s
+             │
+             │ Assume I(s)
+             │ Permitted step s → s'
+             │ Prove preservation
+             ▼
+           I(s')
+             │
+             ▼
+    All reachable states satisfy I

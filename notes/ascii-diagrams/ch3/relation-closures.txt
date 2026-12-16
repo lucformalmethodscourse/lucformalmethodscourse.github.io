@@ -1,0 +1,16 @@
+Direct dependencies R
+
+    Compile ───▶ GenerateSources ───▶ ReadSchema
+
+
+Transitive closure R⁺
+
+    Compile ───▶ GenerateSources ───▶ ReadSchema
+       └─────────────────────────────────▶
+
+
+Reflexive-transitive closure R*
+
+       ↺                ↺                  ↺
+    Compile ───▶ GenerateSources ───▶ ReadSchema
+       └─────────────────────────────────▶

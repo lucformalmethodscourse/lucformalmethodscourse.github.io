@@ -1,0 +1,20 @@
+                 Generated history
+                         │
+                         ▼
+                    Next action
+                    /         \
+                   ▼           ▼
+          BoundedQueue     Reference list
+          implementation      model
+                   │           │
+                   ▼           ▼
+            Actual result  Expected result
+                   │           │
+                   └─────┬─────┘
+                         ▼
+                      Compare
+                     /       \
+                  Equal     Different
+                    │           │
+                    ▼           ▼
+              Next action   Failing history

@@ -1,0 +1,6 @@
+      ┌──────────────┐                  ┌──────────────┐
+      │ Closed / On  │ ── Open door ──▶ │  Open / Off  │
+      │      S₁      │                  │      S₂      │
+      └──────────────┘                  └──────────────┘
+
+           Did opening the door stop heating?

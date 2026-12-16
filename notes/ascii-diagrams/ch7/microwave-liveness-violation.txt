@@ -1,0 +1,17 @@
+             Stuttering forever
+                ┌─────────┐
+                ▼         │
+          ┌──────────────┐│
+          │ Door: Closed ││
+          │ Heat: On     │┘
+          │ Time: 1      │
+          └──────────────┘
+                 │
+                 │ Tick is enabled
+                 │ but never taken
+                 ▼
+          ┌──────────────┐
+          │ Door: Closed │
+          │ Heat: Off    │
+          │ Time: 0      │
+          └──────────────┘

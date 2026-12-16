@@ -1,0 +1,16 @@
+Original relation
+
+    A ──▶ B ──▶ C
+
+
+Transitive closure
+
+    A ──▶ B ──▶ C
+    └──────────▶
+
+
+Reflexive-transitive closure
+
+    A ──▶ B ──▶ C
+    └──────────▶
+    ↺     ↺     ↺

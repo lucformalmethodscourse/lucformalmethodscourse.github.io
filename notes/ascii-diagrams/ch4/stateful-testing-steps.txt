@@ -1,0 +1,8 @@
+offer(7)
+offer(9)
+offer(2)
+offer(4)    ← rejected
+poll()
+poll()
+poll()
+poll()

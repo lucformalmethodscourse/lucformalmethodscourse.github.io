@@ -1,0 +1,24 @@
+       []
+        │ offer(7) / Accepted
+        ▼
+       [7]
+        │ offer(9) / Accepted
+        ▼
+      [7, 9]
+        │ offer(2) / Accepted
+        ▼
+    [7, 9, 2] ◀───────┐
+        │             │
+        ├─────────────┘
+        │  offer(4) / Rejected
+        │
+        │ poll() / 7
+        ▼
+      [9, 2]
+        │ poll() / 9
+        ▼
+       [2]
+        │ poll() / 2
+        ▼
+       []
+        ↺ poll() / none

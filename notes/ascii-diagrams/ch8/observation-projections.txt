@@ -1,0 +1,24 @@
+                 Two possible executions
+                    /             \
+                   ▼               ▼
+          Healthy opening     Faulty opening
+
+          Door: open          Door: open
+          Command: off        Command: off
+          Measured: off       Measured: on
+                   │               │
+           ┌───────┴──────┐ ┌──────┴───────┐
+           ▼              ▼ ▼              ▼
+
+       Controller-only observations
+
+          (open, off)       (open, off)
+
+              Indistinguishable
+
+
+       Independent heating observations
+
+          (open, off)       (open, on)
+
+          No violation       Violation

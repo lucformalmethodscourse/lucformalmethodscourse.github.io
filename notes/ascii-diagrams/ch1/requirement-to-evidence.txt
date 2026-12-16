@@ -1,0 +1,22 @@
+                   Stakeholder need
+                           │
+                           ▼
+                      Requirement
+             Do not heat with the door open
+                           │
+                     Make precise
+                           ▼
+                     Specification
+                Door open ⇒ Heating off
+                           │
+              ┌────────────┴────────────┐
+              ▼                         ▼
+            Model                 Implementation
+       States and actions       Controller and device
+              │                         │
+              ▼                         ▼
+       Proof or model check       Tests and monitoring
+              │                         │
+              ▼                         ▼
+        Evidence about              Evidence about
+           the model                actual executions

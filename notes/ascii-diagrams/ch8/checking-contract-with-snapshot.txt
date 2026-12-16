@@ -1,0 +1,16 @@
+                 Before offer(4)
+
+                    [7, 9, 2]
+                         │
+                  Capture snapshot
+                         │
+              ┌──────────┴──────────┐
+              ▼                     ▼
+        Correct rejection      Faulty rejection
+
+        Result: False          Result: False
+        State: [7, 9, 2]       State: [4, 9, 2]
+              │                     │
+              ▼                     ▼
+        Postcondition          Postcondition
+           satisfied              violated

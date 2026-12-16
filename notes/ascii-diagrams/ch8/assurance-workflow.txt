@@ -1,0 +1,21 @@
+                Informal requirements
+                         │
+                         ▼
+               Formal specification
+                         │
+          ┌──────────────┼──────────────┐
+          ▼              ▼              ▼
+       Prove          Analyze          Explore
+       Lean            Alloy           TLA+
+          └──────────────┼──────────────┘
+                         │
+                         ▼
+                   Implementation
+                         │
+                ┌────────┴────────┐
+                ▼                 ▼
+              Testing          Monitoring
+                │                 │
+                └────────┬────────┘
+                         ▼
+              Findings and refinements

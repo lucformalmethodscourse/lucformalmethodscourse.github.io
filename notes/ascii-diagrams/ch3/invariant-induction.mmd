@@ -1,0 +1,10 @@
+---
+config:
+  flowchart:
+    rankSpacing: 28
+---
+%% The two proof obligations combine by induction, not as successive model actions.
+flowchart TB
+    Base["Initialization<br/>Prove I(s) for every initial s"] --> Induction["Induct on the number of steps"]
+    Step["Preservation<br/>Assume I(s) and a permitted step s → s′<br/>Prove I(s′)"] --> Induction
+    Induction --> Conclusion["I holds in every reachable state"]

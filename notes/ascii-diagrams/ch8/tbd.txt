@@ -1,0 +1,7 @@
+                 Open
+        Closed ─────────→ Open
+           ▲               │
+           │               │ Read / Write
+           │               ↺
+           └───────────────┘
+                 Close

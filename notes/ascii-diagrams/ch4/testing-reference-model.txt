@@ -1,0 +1,11 @@
+                  Generated operation
+                          │
+                ┌─────────┴─────────┐
+                ▼                   ▼
+          Implementation       Reference model
+                │                   │
+                ▼                   ▼
+             Result A            Result B
+                └─────────┬─────────┘
+                          ▼
+                       Compare

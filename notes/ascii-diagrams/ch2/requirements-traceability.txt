@@ -1,0 +1,10 @@
+Stakeholder need
+       │
+       ▼
+Requirement ──────▶ Specification
+       │                  │
+       ▼                  ▼
+Implementation       Formal analysis
+       │                  │
+       ▼                  ▼
+Test results ──────▶ Assurance evidence

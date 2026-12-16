@@ -1,0 +1,7 @@
+ Producer A ──┐                   ┌──▶ Printer 1
+              ▼                   │
+           ┌───────────────────────┐
+           │ Job 3 │ Job 4 │ Empty │
+           └───────────────────────┘
+              ▲                   │
+ Producer B ──┘                   └──▶ Printer 2

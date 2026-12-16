@@ -1,0 +1,10 @@
+                     Application
+                      /       \
+                     ▼         ▼
+                Library A    Library B
+                   │          /    \
+                   ▼         ▼      ▼
+                Library C ◀──┘    Library D
+                   │
+                   ▼
+                Library E

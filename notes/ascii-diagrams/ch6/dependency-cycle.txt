@@ -1,0 +1,3 @@
+    Compile ──▶ GenerateSources ──▶ ReadSchema
+       ▲                                │
+       └──────── proposed edge ─────────┘

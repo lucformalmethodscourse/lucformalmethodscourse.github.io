@@ -1,0 +1,17 @@
+Initial goal
+⊢ (P → Q) → P → Q
+          │
+          │ intro hRule
+          ▼
+hRule : P → Q
+⊢ P → Q
+          │
+          │ intro hPremise
+          ▼
+hRule    : P → Q
+hPremise : P
+⊢ Q
+          │
+          │ exact hRule hPremise
+          ▼
+     No goals

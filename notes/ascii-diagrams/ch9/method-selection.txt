@@ -1,0 +1,27 @@
+                    What is the claim?
+                            │
+                            ▼
+                 What can we examine?
+                            │
+           ┌────────────────┴────────────────┐
+           ▼                                 ▼
+     Formal description              Running implementation
+           │                                 │
+     ┌─────┼─────────┐               ┌───────┴────────┐
+     ▼     ▼         ▼               ▼                ▼
+   Lean   Alloy    TLA+/TLC        Testing        Monitoring
+
+   Proof  Instances  Traces       Executions      Observations
+
+     └─────┴─────────┴───────────────┴────────────────┘
+                            │
+                            ▼
+                 What does the result
+                    actually establish?
+                            │
+                            ▼
+                 What remains unchecked?
+                            │
+                            ▼
+                  Gather complementary
+                  evidence if necessary

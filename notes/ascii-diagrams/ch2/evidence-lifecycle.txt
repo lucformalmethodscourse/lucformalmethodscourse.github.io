@@ -1,0 +1,25 @@
+                 Requirements
+              What do people need?
+                       │
+                       ▼
+                    Design
+             What should happen?
+                       │
+                       ▼
+                Implementation
+              What did we build?
+                       │
+                       ▼
+                  Integration
+             Does it work together?
+                       │
+                       ▼
+                   Operation
+             What actually happens?
+                       │
+                       ▼
+                  Maintenance
+               What has changed?
+                       │
+                       └──── Revisit affected assumptions
+                             and earlier evidence

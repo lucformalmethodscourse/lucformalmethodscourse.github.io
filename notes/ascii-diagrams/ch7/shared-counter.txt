@@ -1,0 +1,13 @@
+Thread A             Shared counter             Thread B
+                         0
+   │                     │                         │
+   ├── Read 0 ◀──────────┤                         │
+   │                     ├──────────▶ Read 0 ──────┤
+   │                     │                         │
+   ├── Write 1 ─────────▶│                         │
+   │                     1                         │
+   │                     │◀───────── Write 1 ──────┤
+                         1
+
+                  Expected result: 2
+                  Actual result:   1

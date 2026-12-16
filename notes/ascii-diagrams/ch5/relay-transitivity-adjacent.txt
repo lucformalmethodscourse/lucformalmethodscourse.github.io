@@ -1,0 +1,3 @@
+             Source ───▶ Relay ───▶ Destination
+
+             No direct Source → Destination edge

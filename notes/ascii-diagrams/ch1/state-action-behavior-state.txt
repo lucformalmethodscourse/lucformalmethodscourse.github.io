@@ -1,0 +1,6 @@
+                         ┌──────────────┐
+                         │ Closed / On  │
+                         │      S₁      │
+                         └──────────────┘
+
+              Is this individual state safe?

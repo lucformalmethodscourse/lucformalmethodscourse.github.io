@@ -1,0 +1,10 @@
+           Assumed for the proof
+                 ┌───────┐
+                 │       ▼
+             Source ───▶ Relay ───▶ Destination
+                │                        ▲
+                └────────────────────────┘
+                  Derived by transitivity
+
+                  Contradicts the premise:
+              Source cannot reach Destination

@@ -1,0 +1,13 @@
+Time          0     1     2     3     4     5     6     7
+              │                             │
+              │                         Deadline
+              │                             │
+Timely        Request ─────────────▶ Reply  │
+
+Boundary      Request ────────────────────▶ Reply
+
+Late          Request ──────────────────────┼───▶ Reply
+
+Pending       Request ─────────▶ Clock(3)   │
+
+Overdue       Request ──────────────────────┼───▶ Clock(6)

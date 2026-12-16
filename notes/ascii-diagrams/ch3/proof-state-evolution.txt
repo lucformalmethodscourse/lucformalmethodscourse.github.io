@@ -1,0 +1,35 @@
+            Initial proof state
+          ┌─────────────────────────┐
+          │ Context: P Q : Prop     │
+          │                         │
+          │ ⊢ (P → Q) → P → Q       │
+          └────────────┬────────────┘
+                       │
+              intro hRule hPremise
+                       │
+                       ▼
+          ┌─────────────────────────┐
+          │ hRule    : P → Q        │
+          │ hPremise : P            │
+          │                         │
+          │ ⊢ Q                     │
+          └────────────┬────────────┘
+                       │
+          have hConclusion : Q :=
+                hRule hPremise
+                       │
+                       ▼
+          ┌─────────────────────────┐
+          │ hRule       : P → Q     │
+          │ hPremise    : P         │
+          │ hConclusion : Q         │
+          │                         │
+          │ ⊢ Q                     │
+          └────────────┬────────────┘
+                       │
+               exact hConclusion
+                       │
+                       ▼
+              ┌─────────────────┐
+              │ No goals remain │
+              └─────────────────┘

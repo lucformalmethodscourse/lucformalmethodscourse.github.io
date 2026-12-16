@@ -1,0 +1,6 @@
+┌──────────────┐                 ┌──────────────┐
+│ Door: Open   │                 │ Door: Open   │
+│ Heat: Off    │ ─── Start ────▶ │ Heat: On     │
+│ Time: 1      │                 │ Time: 1      │
+└──────────────┘                 └──────────────┘
+                                    UNSAFE

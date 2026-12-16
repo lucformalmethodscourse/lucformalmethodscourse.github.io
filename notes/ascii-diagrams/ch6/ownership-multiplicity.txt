@@ -1,0 +1,14 @@
+A. Empty relation           B. Independent ownership
+
+P1          R1              P1 ───────▶ R1
+
+P2          R2              P2 ───────▶ R2
+
+
+C. Multiple resources       D. Shared resource
+
+P1 ───────▶ R1              P1 ────┐
+ │                                 ▼
+ └────────▶ R2                     R1
+                                   ▲
+P2                          P2 ────┘     R2

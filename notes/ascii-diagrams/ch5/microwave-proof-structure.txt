@@ -1,0 +1,32 @@
+                 stepPreservesSafety
+                         │
+                      cases step
+                         │
+       ┌─────────┬───────┼─────────┬─────────┐
+       ▼         ▼       ▼         ▼         ▼
+     start   openDoor closeDoor  cancel     stay
+       │         │       │         │         │
+       └─────────┴───────┴─────────┘         │
+                   │                         │
+              simp [Safe]             exact safeBefore
+                   │                         │
+                   └────────────┬────────────┘
+                                ▼
+                     Preservation established
+                                │
+                                │ Reused in
+                                ▼
+                       reachableIsSafe
+                                │
+                       induction history
+                                │
+                    ┌───────────┴───────────┐
+                    ▼                       ▼
+                 initial                   next
+                    │                       │
+              simp [Safe]        stepPreservesSafety
+                                         step ih
+                    │                       │
+                    └───────────┬───────────┘
+                                ▼
+                  Every reachable state is safe

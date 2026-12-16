@@ -1,0 +1,5 @@
+Observed prefix
+Open A → Read A → Read A
+                         ├── Close A        Obligation fulfilled
+                         ├── Open A         Safety violation
+                         └── ...            Obligation still pending
