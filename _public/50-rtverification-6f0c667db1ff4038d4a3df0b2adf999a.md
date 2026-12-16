@@ -153,6 +153,16 @@ if __name__ == "__main__":
 
 Predict which check catches replacement at capacity. Then try two independent mutations: change `pop(0)` to `pop()`; or, in the **offer** contract only, return the list itself from `@snapshot` and explicitly convert `OLD.items` to a tuple in the postcondition. For the second experiment keep the rest of the script, but insert the scratch call `Queue().offer(7)` after the class and before the demonstration. The aliased “old” list has already changed when the postcondition runs, so even this correct offer is diagnosed incorrectly. A tuple of integers preserves the values needed here; a tuple of mutable objects would not preserve their past internal state. Snapshots have a cost, so capture the abstract state the property needs, not necessarily the entire object graph.
 
+Compare [the two rejections](#fig-rejection-contract) with [Chapter 4's response-only test](#fig-stateful-reference-model). Why can the contract report the replacement before a `poll` exposes it? Would that comparison still be reliable if the snapshot were just another reference to the same list?
+
+```{figure} images/queue/rejection-contract.svg
+:label: fig-rejection-contract
+:width: 76%
+:alt: Both offers return False. The correct execution leaves the list at 7, 9, 2; the faulty one changes it to 4, 9, 2. Only the second execution fails the comparison with the saved tuple.
+
+The saved tuple records the contents before `offer(4)`. Both executions return `False` and leave three items, but only one preserves the contents. A failed postcondition reports the change; it does not undo it.
+```
+
 ## 2. Offline: Replay a resource lifecycle
 
 Each operation may succeed locally while the session as a whole is wrong. A file can be opened, used successfully, and never closed. To check this policy we need a history, not just the latest return value.
@@ -322,6 +332,16 @@ Pause after the second open in the log. There are two active `OpenHandle` states
 | Start a scratch log with `{"op":"read","handle":"A"}` | Read without an open |
 | Repeat a `close` or reuse an ID after closing it | The former violates the policy; the latter starts a fresh obligation |
 
+Before looking at [the three endings](#fig-file-lifecycle), predict which handles are still outstanding after `Close(B)`. What further evidence would justify a violation rather than a pending obligation?
+
+```{figure} images/runtime-verification/file-lifecycle.svg
+:label: fig-file-lifecycle
+:width: 67%
+:alt: Open A, open B, read A, read B, and close B leave A outstanding. Closing A and then declaring session end is clean. A log that stops leaves A pending; explicitly declaring an end without a close reports a violation.
+
+Sets show active handle obligations, not the persistent listener. Solid arrows follow the completed recording. Dashed branches compare a truncated log with a scratch log that explicitly declares completion. The verdict describes the recorded session, not whether the underlying reader actually leaked a handle.
+```
+
 The CLI returns a nonzero status for a reported violation. A zero status for an incomplete observation is **not** a clean-session verdict; read the summary. For online monitoring with the same state machine, send the `FileEvent` values directly from the instrumented calls to `eval`. Keep the meaning of `SessionEnd` unchanged. This would move detection earlier but would not add information about operations you didn't instrument.
 
 ### When is an unfinished obligation a violation?
@@ -338,6 +358,16 @@ An end-of-file is not evidence that the program finished. `end()` means we've de
 ## 3. A deadline makes waiting observable
 
 “Every request eventually gets a response” and “every request gets a response **within five seconds**” differ even on a finite observation. With an inclusive deadline, a request at time 0 can still succeed at time 5. If you know the complete record up through time 6, absence of a timely response now constitutes a violation. A later response doesn't erase it.
+
+Before checking [the deadline observations](#fig-response-deadline), predict whether a reply exactly at time 5 is late. If the application goes quiet, what would let the monitor decide that time has passed? Could an eventual reply erase an established violation?
+
+```{figure} images/runtime-verification/response-deadline.svg
+:label: fig-response-deadline
+:width: 83%
+:alt: Five traces start with a request at zero. Replies at 4 and 5 seconds are timely, a reply at 6 is late, and clock observations at 3 and 6 leave the request pending and overdue respectively.
+
+Each row is a separate trace starting with a request at time 0; columns mark observation times, not a scale drawing. The deadline includes time 5. A clock event at time 6 establishes a miss only when the stream is complete and ordered through that observation.
+```
 
 Save as `deadlines.py`; run `uv run deadlines.py`. This small reference monitor uses only the standard library so you can see exactly when it decides. The input is a complete, nondecreasing stream through each reported time, with at most one outstanding request per ID. A clock event makes time visible when the application is otherwise quiet. The script uses synthetic time, not sleeps or production timing assumptions.
 
@@ -507,6 +537,16 @@ if __name__ == "__main__":
 The pair printed is `(door violation observed, shutoff status)`. The unsafe starts and openings violate door safety. The normal countdown fulfills a shutoff obligation. The nonprogress prefix leaves it pending, not violated. In the last two fixtures, the controller-only monitor receives identical observations. Only the independent measurement distinguishes the safe sample from the unsafe one. To turn pending shutoff into a finite violation, specify a **different** property with a deadline and instrument time as in the previous exercise. A numerical deadline in that experiment would be a classroom parameter, not an appliance safety recommendation.
 
 **Are your observations atomic?** If a controller emits `DoorOpened` and `HeatOff` separately for a single modeled transition, checking the invariant after each notification may confuse a reporting order with an actual intermediate state. Agree on what a snapshot means and where to take it. Do not batch events merely to hide an intermediate state that really is observable and matters to the requirement.
+
+Using [the two observation paths](#fig-observation-projections), explain whether a more sophisticated controller-only monitor could distinguish these fixtures. What information would it need that the command log does not supply?
+
+```{figure} images/microwave/observation-projections.svg
+:label: fig-observation-projections
+:width: 88%
+:alt: Healthy opening and command-measurement disagreement both produce an open door and an off command. On the measurement path the healthy fixture reads off, while the disagreement reads on and violates door safety.
+
+The traces differ only in the final independent reading. The command log cannot distinguish them; the measurement can, but tells us nothing about behavior between samples.
+```
 
 :::{proof:proposition} Indistinguishable observations
 :label: prop-monitor-observations
