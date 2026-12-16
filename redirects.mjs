@@ -5,7 +5,7 @@ const root = '_build/html';
 const chapters = [
   '10-overview', '15-softwareengineering', '20-foundations', '30-testing',
   '35-specification', '40-modelchecking', '50-rtverification', '70-summary',
-  '80-software', '85-resources', '90-syllabi',
+  '80-software', '85-resources', '90-syllabus',
 ];
 
 /** Check local page and anchor targets before writing a legacy redirect. */
@@ -43,9 +43,13 @@ for (const chapter of ['95-todo']) {
 
 mkdirSync(`${root}/syllabi`, { recursive: true });
 // Preserve legacy URLs without republishing past syllabi in the book.
+mkdirSync(`${root}/chapters/syllabi`, { recursive: true });
+redirect('90-syllabi', '/chapters/syllabus/');
+redirect('chapters/syllabi/index', '/chapters/syllabus/');
 for (const term of ['2022Fall', '2024Spring', '2025Spring']) {
   const archive = `notes/syllabi/${term}.md`;
   readFileSync(new URL(archive, import.meta.url));
   redirect(`syllabi/${term}`, `https://github.com/lucformalmethodscourse/lucformalmethodscourse.github.io/blob/main/${archive}`);
 }
-redirect('syllabi/2026Spring', '/chapters/syllabi/#sections-335-001-488-335-spring-2026');
+// The current appendix no longer has a term-specific section heading.
+redirect('syllabi/2026Spring', '/chapters/syllabus/');

@@ -70,7 +70,7 @@ Curious how formal methods and AI meet in practice? Our [AI4FM project](https://
 
 Latest version
 
-: Spring 2027
+: {course-version}`Unknown`
 
 Build status
 
