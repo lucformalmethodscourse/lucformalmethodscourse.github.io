@@ -87,7 +87,7 @@ automate the process of:
   compatibility.
 - Building the Project: Integrating the dependencies into the build process.
 
-For example, Maven projects declare dependencies in `pom.xml`; npm projects declare them in `package.json`. An npm lockfile records the resolved dependency tree. Recording versions helps reproduce dependency selection, but it does not keep artifacts available or show that the chosen components are trustworthy.
+For example, Gradle projects declare dependencies in `build.gradle.kts`; npm projects declare them in `package.json`. An npm lockfile records the resolved dependency tree. Recording versions helps reproduce dependency selection, but it does not keep artifacts available or show that the chosen components are trustworthy.
 ### Two failures, two different questions
 
 - **Availability — `left-pad`.** In March 2016, [`left-pad` was unpublished from npm](https://blog.npmjs.org/post/141577284765/kik-left-pad-and-npm.html), disrupting builds that depended on it. A proof that the package pads strings correctly would not make its files available, and pinning a version does not help if that version cannot be retrieved. A separate availability measure is to retain approved build inputs in an artifact store and check that a clean build can use them.
