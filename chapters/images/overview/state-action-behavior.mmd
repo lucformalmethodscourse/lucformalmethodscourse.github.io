@@ -1,0 +1,14 @@
+---
+config:
+  flowchart:
+    rankSpacing: 24
+---
+%% Door and heating projection of an illustrative prefix; the timer is omitted.
+flowchart TB
+    Before["Door closed · Heating off"]
+    Active["Door closed · Heating on<br/>State: Is this state safe?"]
+    After["Door open · Heating off"]
+    More["Behavior: Does every heating<br/>episode eventually end?"]
+    Before -->|Start| Active
+    Active -->|"Open door<br/>Action: Did heating stop?"| After
+    After -.->|Execution continues| More

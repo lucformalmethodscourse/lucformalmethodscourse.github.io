@@ -1,0 +1,10 @@
+%% Evidence applies to the artifact examined; correspondence must be checked separately.
+flowchart TB
+    Need["Requirement<br/>No heating with door open"]
+    Rule["Specification<br/>If door is open, heating is off"]
+    Need -->|Make precise| Rule
+    Rule --> Model["Model<br/>States and actions"]
+    Rule --> Device["Implementation<br/>Controller and device"]
+    Model -.->|Check correspondence| Device
+    Model --> Proof["Model evidence<br/>Proof or model check"]
+    Device --> Runs["Execution evidence<br/>Tests or monitoring"]

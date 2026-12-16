@@ -1,0 +1,16 @@
+---
+config:
+  flowchart:
+    rankSpacing: 35
+---
+%% Select evidence for the question, then revisit the gaps instead of ranking tools.
+flowchart TB
+    Claim["State the claim"]
+    Artifact{"What can we examine?"}
+    Claim --> Artifact
+    Artifact --> Formal["Model or spec<br/>Prove or explore"]
+    Artifact --> Running["Running code<br/>Test or monitor"]
+    Formal --> Audit["Audit the results"]
+    Running --> Audit
+    Audit --> Gap["Name what remains unchecked"]
+    Gap -.->|Ask again| Claim

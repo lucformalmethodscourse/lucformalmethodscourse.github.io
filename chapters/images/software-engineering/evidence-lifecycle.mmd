@@ -1,0 +1,15 @@
+---
+config:
+  flowchart:
+    rankSpacing: 24
+---
+%% One release-evidence feedback loop, not a prescribed order of development.
+flowchart TB
+    Need["Requirements<br/>Review the claim"]
+    Design["Design<br/>Analyze the model"]
+    Build["Implementation and integration<br/>Test code and measure the device"]
+    Run["Operation and maintenance<br/>Observe runs and review changes"]
+    Review{"Which assumptions<br/>did the change affect?"}
+    Need --> Design --> Build --> Run --> Review
+    Review -.->|Clarify the claim| Need
+    Review -.->|Remeasure if needed| Build

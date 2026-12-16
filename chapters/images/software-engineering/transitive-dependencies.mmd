@@ -1,0 +1,8 @@
+%% Illustrative resolved graph; shared nodes are components, not dependency paths.
+flowchart TB
+    App[Application] --> A["Library A · 1.2"]
+    App --> B["Library B · 2.1"]
+    A --> C["Library C · 3.0"]
+    B --> C
+    B --> D[Library D]
+    C --> E[Library E]

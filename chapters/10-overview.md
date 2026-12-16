@@ -10,6 +10,15 @@ The first configuration of our [microwave model](https://github.com/lucformalmet
 
 A **requirement** says what we need: the microwave must not heat with the door open. A **specification** states that requirement precisely enough to check. A **model** represents the parts of the system we need to reason about: the door, the heating state, the time remaining, and the actions that change them. None of these is the **implementation**: the actual controller, sensors, and hardware that heat the food.
 
+Before reading the figure, predict which evidence could reveal that the sensor reports the wrong door position even though the model satisfies door safety.
+
+```{figure} images/overview/requirement-to-evidence.svg
+:label: fig-requirement-to-evidence
+:alt: A requirement is made precise as a specification. One branch gives evidence about a model, the other about executions. A dashed arrow marks the need to check correspondence between the model and the implementation.
+
+One requirement can call for evidence about different artifacts. A result about the model does not establish that the controller and appliance behave as the model assumes.
+```
+
 A model of door position and timer values can help us examine controller behavior; without temperatures or heat transfer, it cannot tell us whether dinner is warm enough. That distinction between [verification and validation](#def-verification-validation) matters when we decide what evidence to gather.
 
 ## States, actions, and behaviors
@@ -19,6 +28,16 @@ A property can describe a state, a relationship between successive states, or a 
 - **State:** If the door is open, heating is off. To establish this as [an invariant](#def-invariant), we must show it holds in every reachable state.
 - **Action:** If the door is opened while heating, heating is off in the resulting state. This relates what was true before the action to what must be true afterward.
 - **Behavior:** Whenever heating is on, it eventually turns off. “Eventually” cannot be decided from the current state alone.
+
+Predict which questions in the figure can be answered from the prefix shown. Would seeing this one heating episode end settle the behavior question?
+
+```{figure} images/overview/state-action-behavior.svg
+:label: fig-state-action-behavior
+:width: 54%
+:alt: Start takes a closed, idle microwave to closed and heating. Opening the door takes it to open and not heating. The figure asks about one state, the opening step, and every heating episode in the continuing execution.
+
+An illustrative prefix showing only the door and heating. It shows that opening the door stopped heating in this step, but it does not settle whether every heating episode ends.
+```
 
 :::{proof:definition} Safety and liveness
 :label: def-safety-liveness
