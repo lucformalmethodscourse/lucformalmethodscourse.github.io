@@ -75,7 +75,7 @@ Here {math}`∀ a b c` says the rule applies to arbitrary nodes, and `have` name
 
 ## Case study: prove the microwave invariant
 
-Return to the deliberately small model in {ref}`chapter-logic`. A state records whether the door is open and whether heating is on. Initially, either door position is allowed and heating is off. Start requires a closed door; Open door switches heating off in the *same modeled step*. We leave the timer and physical hardware out of this abstraction.
+In Foundations we proved by hand that [door safety is an invariant](#prop-microwave-door-safety). Now we'll check that argument in Lean. A state records whether the door is open and whether heating is on. Initially, either door position is allowed and heating is off. Start requires a closed door; Open door switches heating off in the *same modeled step*. We leave the timer and physical hardware out of this abstraction.
 
 There is a deliberate modeling choice here: `State` can represent an unsafe combination. We do **not** take safety as a constraint on the type of states or as an assumption on every transition. Instead, we prove that the initial states and permitted transitions cannot lead to that combination.
 

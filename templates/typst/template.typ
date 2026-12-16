@@ -115,6 +115,9 @@
 
 [-IMPORTS-]
 
+// MyST floats proof-family blocks. Keep them in reading order so a proof
+// follows its claim and its scope stays with the argument.
+#show place.where(float: true): it => it.body
 
 // MyST 1.15 emits chapter references as site URLs with the chapter title as link text.
 // Use that shared title as a PDF destination, without a layout-dependent query.
