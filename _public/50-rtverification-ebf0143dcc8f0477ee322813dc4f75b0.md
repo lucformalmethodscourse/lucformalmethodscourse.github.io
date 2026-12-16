@@ -155,13 +155,29 @@ Predict which check catches replacement at capacity. Then try two independent mu
 
 Compare [the two rejections](#fig-rejection-contract) with [Chapter 4's response-only test](#fig-stateful-reference-model). Why can the contract report the replacement before a `poll` exposes it? Would that comparison still be reliable if the snapshot were just another reference to the same list?
 
-```{figure} images/queue/rejection-contract.svg
+```{code} text
 :label: fig-rejection-contract
-:width: 76%
-:alt: Both offers return False. The correct execution leaves the list at 7, 9, 2; the faulty one changes it to 4, 9, 2. Only the second execution fails the comparison with the saved tuple.
+:caption: Two rejections, one unchanged queue
+
+                 Before offer(4)
+
+                    [7, 9, 2]
+                         │
+                  Capture snapshot
+                         │
+              ┌──────────┴──────────┐
+              ▼                     ▼
+        Correct rejection      Faulty rejection
+
+        Result: False          Result: False
+        State: [7, 9, 2]       State: [4, 9, 2]
+              │                     │
+              ▼                     ▼
+        Postcondition          Postcondition
+           satisfied              violated
+```
 
 The saved tuple records the contents before `offer(4)`. Both executions return `False` and leave three items, but only one preserves the contents. A failed postcondition reports the change; it does not undo it.
-```
 
 ## 2. Offline: Replay a resource lifecycle
 
@@ -334,13 +350,33 @@ Pause after the second open in the log. There are two active `OpenHandle` states
 
 Before looking at [the three endings](#fig-file-lifecycle), predict which handles are still outstanding after `Close(B)`. What further evidence would justify a violation rather than a pending obligation?
 
-```{figure} images/runtime-verification/file-lifecycle.svg
+```{code} text
 :label: fig-file-lifecycle
-:width: 67%
-:alt: Open A, open B, read A, read B, and close B leave A outstanding. Closing A and then declaring session end is clean. A log that stops leaves A pending; explicitly declaring an end without a close reports a violation.
+:caption: Three endings for a handle trace
 
-Sets show active handle obligations, not the persistent listener. Solid arrows follow the completed recording. Dashed branches compare a truncated log with a scratch log that explicitly declares completion. The verdict describes the recorded session, not whether the underlying reader actually leaked a handle.
+Observed event       Outstanding handles
+Initial              {}
+Open(A)              {A}
+Open(B)              {A, B}
+Read(A)              {A, B}
+Read(B)              {A, B}
+Close(B)             {A}
+                       │
+         ┌─────────────┼───────────────┐
+         ▼             ▼               ▼
+      Close(A)    Log truncated    SessionEnd
+         │             │           declared now
+         ▼             ▼               │
+        {}          A pending          ▼
+         │                         Violation:
+         ▼                         A still open
+      SessionEnd
+         │
+         ▼
+      No violation
 ```
+
+Sets show active handle obligations, not the persistent listener. After `Close(B)`, compare the completed recording (left), a truncated log (middle), and a scratch log that explicitly declares completion (right). The verdict is about the recording, not about whether the underlying reader actually leaked a handle.
 
 The CLI returns a nonzero status for a reported violation. A zero status for an incomplete observation is **not** a clean-session verdict; read the summary. For online monitoring with the same state machine, send the `FileEvent` values directly from the instrumented calls to `eval`. Keep the meaning of `SessionEnd` unchanged. This would move detection earlier but would not add information about operations you didn't instrument.
 
@@ -361,13 +397,22 @@ An end-of-file is not evidence that the program finished. `end()` means we've de
 
 Before checking [the deadline observations](#fig-response-deadline), predict whether a reply exactly at time 5 is late. If the application goes quiet, what would let the monitor decide that time has passed? Could an eventual reply erase an established violation?
 
-```{figure} images/runtime-verification/response-deadline.svg
+```{code} text
 :label: fig-response-deadline
-:width: 83%
-:alt: Five traces start with a request at zero. Replies at 4 and 5 seconds are timely, a reply at 6 is late, and clock observations at 3 and 6 leave the request pending and overdue respectively.
+:caption: Five observations around an inclusive deadline
 
-Each row is a separate trace starting with a request at time 0; columns mark observation times, not a scale drawing. The deadline includes time 5. A clock event at time 6 establishes a miss only when the stream is complete and ordered through that observation.
+0   1   2   3   4   5   6 s    Observation and verdict
+                    ║
+●───────────────●   ║          Reply at 4: timely
+●───────────────────●          Reply at 5: timely
+●───────────────────╫───●      Reply at 6: late
+●───────────○       ║          Clock at 3: pending
+●───────────────────╫───○      Clock at 6: missed
+                    ║
+              Inclusive deadline
 ```
+
+Each row is a separate trace starting with a request at time 0. A filled endpoint after the request marks a reply; an open endpoint marks a clock observation without a reply. The deadline includes time 5. A clock event at time 6 establishes a miss only when the stream is complete and ordered through that observation.
 
 Save as `deadlines.py`; run `uv run deadlines.py`. This small reference monitor uses only the standard library so you can see exactly when it decides. The input is a complete, nondecreasing stream through each reported time, with at most one outstanding request per ID. A clock event makes time visible when the application is otherwise quiet. The script uses synthetic time, not sleeps or production timing assumptions.
 
@@ -540,13 +585,25 @@ The pair printed is `(door violation observed, shutoff status)`. The unsafe star
 
 Using [the two observation paths](#fig-observation-projections), explain whether a more sophisticated controller-only monitor could distinguish these fixtures. What information would it need that the command log does not supply?
 
-```{figure} images/microwave/observation-projections.svg
+```{code} text
 :label: fig-observation-projections
-:width: 88%
-:alt: Healthy opening and command-measurement disagreement both produce an open door and an off command. On the measurement path the healthy fixture reads off, while the disagreement reads on and violates door safety.
+:caption: What can the monitor see?
+
+                          Healthy run    Faulty run
+                          ───────────    ──────────
+Door                      Open           Open
+Stop command              Off            Off
+Measured heating          Off            ON
+
+Command-only observer:    (open, off)  = (open, off)
+                          Cannot distinguish the runs.
+
+Measurement observer:     (open, off)  ≠ (open, on)
+                          No violation   Violation
+                          at this sample
+```
 
 The traces differ only in the final independent reading. The command log cannot distinguish them; the measurement can, but tells us nothing about behavior between samples.
-```
 
 :::{proof:proposition} Indistinguishable observations
 :label: prop-monitor-observations

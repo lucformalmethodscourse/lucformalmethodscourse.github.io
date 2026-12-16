@@ -94,13 +94,25 @@ The worked runs in this chapter used TLC 2.19 (`tla2tools.jar` from release v1.7
 | Fill big | 2 | 5 |
 | Pour big into small | 3 | 4 |
 
-```{figure} images/model-checking/jugs-reachability.svg
+```{code} text
 :label: fig-jugs-reachability
-:width: 42%
-:alt: A partial graph starts at (0, 0). The dashed branch fills the small jug to (3, 0). The six solid steps visit (0, 5), (3, 2), (0, 2), (2, 0), (2, 5), and the goal (3, 4).
+:caption: First moves and one successful jug trace
 
-Partial water-jug state graph. Solid arrows follow the six-move witness above; the dashed arrow shows another legal first move, not a step in that witness. Other states and transitions are omitted.
+Legal first moves:
+                     (0, 0)
+                    /      \
+             Fill small   Fill big
+                  /          \
+              (3, 0)        (0, 5)
+
+Six-move witness (starts by filling the big jug):
+    (0,0) ──▶ (0,5) ──▶ (3,2) ──▶ (0,2)
+                                     │
+                                     ▼
+              (3,4) ◀── (2,5) ◀── (2,0)
 ```
+
+A partial state graph and one witness. Filling the small jug is also a legal first move, but it is not part of the witness shown here. Other states and transitions are omitted.
 
 Like a `run` witness in Alloy, this trace establishes **possibility**, not a guarantee that every choice solves the puzzle. There are at most $4 \times 6 = 24$ candidate states. Can both jugs end a move partially full? Make a second configuration with only `TypeOK` to explore the entire graph. Compare **states generated** (which can include repeats) with **distinct states found**, and explain why an early goal violation need not enumerate every reachable state.
 
@@ -121,12 +133,23 @@ In a puzzle we look for one good path. In an appliance we don't get to choose wh
 
 The model records `door` (open or closed), `radiation` (heating on or off), and `timeRemaining` (zero through 60 in the reachable model). It omits temperatures and sensor latency: good choices for this controller experiment, but not if we want to check a temperature limit or how quickly the hardware cuts power. Initially either door position is permitted, heating is off, and the timer is zero.
 
-```{figure} images/microwave/abstraction.svg
+```{code} text
 :label: fig-microwave-abstraction
-:alt: Door position maps to door = CLOSED, heating state to radiation = ON, and the countdown display to timeRemaining = 1.
+:caption: From physical observations to an abstract state
+
+       Physical system                  Abstract state
+
+    ┌─────────────────────┐
+    │ ┌───────────┐ ┌───┐ │
+    │ │           │ │ 1 │─┼────────── timeRemaining = 1
+    │ │  Heating  │ └───┘ │
+    │ │           │───────┼────────── radiation = ON
+    │ └───────────┘       │
+    └──────┬──────────────┘
+           └───────────────────────── door = CLOSED
+```
 
 Three observations represented in one illustrative state during heating. This is not an initial state. Adapted from Figure 1 of the [FIE 2024 paper](https://arxiv.org/abs/2407.21152).
-```
 
 | Event | Source | Intended effect |
 |---|---|---|
@@ -141,12 +164,18 @@ Use the [complete course model and its six configurations](https://github.com/lu
 
 **Predict the next state.** With the door closed, heat on, and one second left, which fields should `Tick` change? Read the action in `Microwave.tla` before comparing with [the countdown step](#fig-microwave-countdown).
 
-```{figure} images/microwave/countdown.svg
+```{code} text
 :label: fig-microwave-countdown
-:alt: Tick takes the state from door closed, heating on, one second left to door closed, heating off, zero seconds left.
+:caption: The final countdown tick
+
+┌──────────────┐                 ┌──────────────┐
+│ Door: Closed │                 │ Door: Closed │
+│ Heat: On     │ ──── Tick ────▶ │ Heat: Off    │
+│ Time: 1      │                 │ Time: 0      │
+└──────────────┘                 └──────────────┘
+```
 
 The final `Tick` reaches zero and turns heat off without changing the door. Adapted from Figure 4 of the [FIE 2024 paper](https://arxiv.org/abs/2407.21152).
-```
 
 In `Tick`, heating must be on and the next timer value must be one less and nonnegative. This one successful scenario helps validate the action, but says nothing about a different sequence of events.
 
@@ -176,19 +205,33 @@ For the first run, `open`, `on`, and `1` are individually legal values. **The co
 | Start | **Open / on / 1** | Closed / on / 1 |
 | Open door | — | **Open / on / 1** |
 
-```{figure} images/microwave/unsafe-start.svg
+```{code} text
 :label: fig-microwave-unsafe-start
-:alt: With the door open, heating off, and one second left, unguarded Start turns heating on without closing the door.
+:caption: First door-safety counterexample
+
+┌──────────────┐                 ┌──────────────┐
+│ Door: Open   │                 │ Door: Open   │
+│ Heat: Off    │ ─── Start ────▶ │ Heat: On     │
+│ Time: 1      │                 │ Time: 1      │
+└──────────────┘                 └──────────────┘
+                                    UNSAFE
+```
 
 Last step of the first safety counterexample. A guard on `Start` can rule out this step. Adapted from Figure 5 of the [FIE 2024 paper](https://arxiv.org/abs/2407.21152).
-```
 
-```{figure} images/microwave/unsafe-opening.svg
+```{code} text
 :label: fig-microwave-unsafe-opening
-:alt: With the door closed, heating on, and one second left, the unrepaired OpenDoor action opens the door without turning heating off.
+:caption: Second door-safety counterexample
+
+┌──────────────┐               ┌──────────────┐
+│ Door: Closed │               │ Door: Open   │
+│ Heat: On     │ ── OpenDoor ─▶ │ Heat: On     │
+│ Time: 1      │               │ Time: 1      │
+└──────────────┘               └──────────────┘
+                                     UNSAFE
+```
 
 Last step of the second safety counterexample. Guarding `Start` does not change the effect of `OpenDoor`. Adapted from Figure 6 of the [FIE 2024 paper](https://arxiv.org/abs/2407.21152).
-```
 
 The first repair excludes one trace, not every violation. The second makes opening the door and stopping heat atomic in the **model**. Compare {ref}`chapter-theoremproving`: Lean checks an induction argument over the timer-free model's permitted actions; TLC explores the reachable graph of this finite timed-countdown abstraction. Neither establishes that real sensors, hardware, and controller code enforce an atomic transition.
 
@@ -198,12 +241,20 @@ For a usefulness check, copy `Microwave_3_Safe.cfg`, keep its checks, and add `N
 
 The fifth run reaches a state with the door closed, heat on, and one second left. TLC reports **Stuttering**: the last state repeats forever. This isn't a deadlock; a `Tick` is available. This behavior just never takes it. Every state in the trace satisfies the door invariant, but the timer never reaches zero.
 
-```{figure} images/microwave/stuttering.svg
+```{code} text
 :label: fig-microwave-stuttering
-:alt: A solid self-loop repeats the closed-door heating state with one second left forever. A dashed Tick leads to heat off at zero seconds but is not taken.
+:caption: The repeating behavior and the untaken tick
 
-The solid loop is the repeating tail of the liveness counterexample; the dashed arrow is an enabled alternative, not part of that behavior. Adapted from Figure 7 of the [FIE 2024 paper](https://arxiv.org/abs/2407.21152).
+         ┌── Stutter forever ───┐
+         ▼                      │
+    [Closed / On / 1 s] ────────┘
+         ·
+         · Tick enabled, never taken
+         ▼
+    [Closed / Off / 0 s]
 ```
+
+The solid loop is the repeating tail of the liveness counterexample; the dotted arrow is an enabled alternative, not part of that behavior. Adapted from Figure 7 of the [FIE 2024 paper](https://arxiv.org/abs/2407.21152).
 
 | TLA+ | Read it as |
 |---|---|
@@ -310,12 +361,23 @@ INVARIANTS TypeOK FinalValue
 
 `[pc EXCEPT ![t] = "store"]` means the function `pc` with only thread `t`'s entry replaced. **Predict:** If both threads execute `Fetch` before either executes `Store`, what does the second store write? Run TLC and compare the action order with [this interleaving](#fig-lost-update).
 
-```{figure} images/model-checking/lost-update.svg
+```{code} text
 :label: fig-lost-update
-:alt: Threads A and B both fetch zero into their local snapshots. A then stores one, and B stores one from its old snapshot. Both finish with the counter at one instead of two.
+:caption: A lost update with two threads
 
-One failing schedule in split mode, read from top to bottom. Each arrow represents a single modeled `Fetch` or `Store` action, not a request–response exchange.
+Thread A          Shared counter          Thread B
+                        0
+Fetch: save 0 ◀─────────┤
+                        ├─────────▶ Fetch: save 0
+Store: 0 + 1 ──────────▶│
+                        1
+                        │◀───────── Store: 0 + 1
+                        1
+
+              Actual: 1      Expected: 2
 ```
+
+One failing schedule in split mode, read from top to bottom. Each row with an arrow is one atomic `Fetch` or `Store`, not a request–response exchange.
 
 Both threads finish and neither does the wrong arithmetic. The second write uses an old snapshot instead of incrementing the current value. Which step would the lock prevent? A stress test might hit this schedule; the modeled invariant asks whether **any** allowed schedule hits it.
 
@@ -398,12 +460,21 @@ INVARIANTS TypeOK NoDuplicates AckIsSound
 
 **Predict:** After the receiver delivers the data, can a lost packet cause the same message to be delivered again? Which packet would have to be lost? Run TLC and compare with [the retry trace](#fig-retry-duplicate).
 
-```{figure} images/model-checking/retry-duplicate.svg
+```{code} text
 :label: fig-retry-duplicate
-:alt: The sender sends data and the receiver delivers it and emits an acknowledgment. The channel loses the acknowledgment. The sender resends the same message, which the receiver delivers a second time.
+:caption: Duplicate delivery after a lost acknowledgment
 
-The trace is `Send → Receive → Lose → Send → Receive`, with deduplication off. Each `Receive` both delivers data and emits an acknowledgment in the same modeled step; the two arrows for each `Receive` do not imply separate actions.
+Step  Action    Effect
+────  ────────  ──────────────────────────────
+ 1    Send      Send data M
+ 2    Receive   Deliver M; emit ACK
+ 3    Lose      Lose the ACK, not the data
+ 4    Send      Retry the same data M
+ 5    Receive   Deliver M again; emit ACK
+                └─ duplicate delivery
 ```
+
+Deduplication is off. Each `Receive` delivers data and emits an acknowledgment in the same modeled step.
 
 Losing **the acknowledgment**, not the data, causes the duplicate. Rerun with `Deduplicate = TRUE`: the invariants hold. The repair depends on remembering that this ID was already delivered and acknowledging a retry even when the application doesn't see it twice. It says nothing about order among different messages or what happens if a receiver forgets its record after a crash. Does ruling out duplicates also rule out never delivering a message at all?
 

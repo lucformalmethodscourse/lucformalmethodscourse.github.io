@@ -58,13 +58,32 @@ Try temporarily replacing the last line with `exact hPremise`. Even though `hCon
 
 Before following [the proof-state changes](#fig-proof-state-evolution), predict what still appears after {math}`⊢` immediately after `have`. Why doesn't the new fact close that goal on its own?
 
-```{figure} images/theorem-proving/proof-state-evolution.svg
+```{code} text
 :label: fig-proof-state-evolution
-:width: 44%
-:alt: Intro adds hRule and hPremise and leaves goal Q. Have adds hConclusion of type Q but leaves goal Q. Exact hConclusion closes it.
+:caption: How the proof state changes
 
-A simplified InfoView sequence. Each arrow is a tactic, not a model transition. After `intro`, the diagram omits the unchanged declarations of `P` and `Q`.
+0  Before intro
+   P Q : Prop
+   ⊢ (P → Q) → P → Q
+
+1  intro hRule hPremise
+   hRule    : P → Q
+   hPremise : P
+   ───────────────────
+   ⊢ Q
+
+2  have hConclusion : Q := hRule hPremise
+   hRule       : P → Q
+   hPremise    : P
+ + hConclusion : Q          NEW FACT
+   ───────────────────
+   ⊢ Q                      SAME GOAL
+
+3  exact hConclusion
+   No goals remain
 ```
+
+A simplified InfoView sequence. After `intro`, the diagram omits the unchanged declarations of `P` and `Q`.
 
 Once you can read the three steps, you can replace the last two with `exact hRule hPremise`. Unlike `intro hRule hPremise`, which takes two names, `exact hRule hPremise` takes **one term**: the result of applying `hRule` to `hPremise`. It's the same proof of `Q`, supplied directly instead of given a name first.
 
@@ -92,13 +111,24 @@ Here {math}`∀ a b c` says the rule applies to arbitrary nodes, and `have` name
 
 In [the two interpretations](#fig-relay-transitivity), which hypothesis cannot be supplied for the direct-edge relation? Compare [the closure construction](#fig-relation-closures) and [the Alloy dependency example](#fig-dependency-cycle): both distinguish the given edges from paths built by joining them.
 
-```{figure} images/theorem-proving/relay-transitivity.svg
+```{code} text
 :label: fig-relay-transitivity
-:width: 80%
-:alt: In A, the assumed source-to-relay path and given relay-to-destination path imply a forbidden source-to-destination path. In B, the two direct edges exist but the shortcut does not.
+:caption: Reachability by paths versus direct edges
+
+A. Reachability by paths
+
+         Assume           Given
+   Source ──────▶ Relay ──────▶ Destination
+      └·····························▲
+      Derived by transitivity; forbidden by noDestination
+
+B. Direct edges only
+
+   Source ──────▶ Relay ──────▶ Destination
+   No direct edge from Source to Destination.
+```
 
 In A, `trans` joins the temporary assumption with the given path; `noDestination` rules out the result. In B, the direct-edge relation fails the transitivity hypothesis. It refutes the claim without that hypothesis, not the Lean theorem as stated.
-```
 
 ## Case study: prove the microwave invariant
 
@@ -107,6 +137,8 @@ In Foundations we proved by hand that [door safety is an invariant](#prop-microw
 There is a deliberate modeling choice here: `State` can represent an unsafe combination. We do **not** take safety as a constraint on the type of states or as an assumption on every transition. Instead, we prove that the initial states and permitted transitions cannot lead to that combination.
 
 `Step before after` is a proposition: its constructors are the allowed ways of deriving a transition. `Reachable state` has two constructors: one for an initial state and one for extending an existing history. A proof of reachability is therefore evidence of a finite history, and induction on that proof is the machine-checked counterpart of induction on the number of steps. See the [Lean guide to inductive types](https://lean-lang.org/theorem_proving_in_lean4/Inductive-Types/) for the general pattern.
+
+Before reading the proof script or consulting [the proof structure](#fig-microwave-proof-structure), predict which transition would make preservation fail without `safeBefore`. Where does the `next` case get that evidence? If you add a `Step` constructor, which proof needs a new case? Compare [the generic induction obligations](#fig-invariant-induction) in Foundations.
 
 ```lean
 /-! A timer-free microwave model: no reachable state has an open door and active heating.
@@ -166,17 +198,35 @@ theorem closedHeatingIsReachable : Reachable ⟨false, true⟩ :=
 end Microwave
 ```
 
-Read the proof in two passes. First, move the cursor into the `stay` branch of `stepPreservesSafety`. There's nothing to simplify about the fields: you need the hypothesis that the previous state was safe. Then inspect the `next` branch of `reachableIsSafe`. The induction hypothesis `ih` supplies precisely that kind of evidence for the state before the final step. Separating preservation from induction lets us read the proof without reasoning about a particular history length.
-
-Before consulting [the proof structure](#fig-microwave-proof-structure), predict which branch needs `safeBefore` and where the `next` case gets the corresponding evidence. If you add a `Step` constructor, which proof needs a new case? Compare [the generic induction obligations](#fig-invariant-induction) in Foundations.
-
-```{figure} images/theorem-proving/microwave-proof-structure.svg
+```{code} text
 :label: fig-microwave-proof-structure
-:width: 59%
-:alt: Cases on Step split preservation into four simplification branches and stay, which uses safeBefore. Induction on Reachable splits into initial and next. Next uses the last step and induction hypothesis ih to apply preservation.
+:caption: From one safe step to every reachable state
 
-The arrows show how Lean splits proof obligations and reuses preservation in `next`, not how the microwave runs. The separate witness `closedHeatingIsReachable` proves heating is possible; it is not used in the invariant proof.
+A. WHY ONE STEP PRESERVES SAFETY
+   Safe(s′): if the door is open, heating is off.
+
+   Transition        Why safe?          Lean
+   ───────────────── ────────────────── ───────────
+   start, closeDoor  Premise is false   simp [Safe]
+                     (door closed)
+   openDoor, cancel  Conclusion holds   simp [Safe]
+                     (heating off)
+   stay              Same state         safeBefore
+
+B. WHY EVERY REACHABLE STATE IS SAFE
+   initial: Heating is off for either door position.
+
+   next:    s₀ ── ··· ──▶ s ─── last step ───▶ s′
+
+            step : Step s s′       ih : Safe s
+            ──────────────────────────────────
+                         Safe s′
+                by stepPreservesSafety
+
+            exact stepPreservesSafety step ih
 ```
+
+Four actions establish safety directly from the successor's fields. Inspect `stay` in Lean: the state has not changed, so `safeBefore` has precisely the type of the goal. In `next`, `ih` supplies that fact for the state before the last step.
 
 ### Break the model, not the proof
 

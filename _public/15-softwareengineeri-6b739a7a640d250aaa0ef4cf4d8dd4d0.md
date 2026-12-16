@@ -27,12 +27,29 @@ Keep the requirement, the relevant model or component version, the assumptions, 
 **Verification** asks whether the artifact under study satisfies a specified property. **Validation** asks whether the specification captures what people need and whether the model is adequate for that question.
 :::
 
-```{figure} images/software-engineering/evidence-lifecycle.svg
+```{code} text
 :label: fig-evidence-lifecycle
-:alt: One path links requirements, design analysis, integration measurements, and observations in operation. Reviewing a change can send the team back to clarify the claim or repeat measurements.
+:caption: Evidence across the development life cycle
+
+Requirements     Review what people need
+     │
+     ▼
+Design           Analyze the model
+     │
+     ▼
+Implementation   Test the code
+     │
+     ▼
+Integration      Measure the device
+     │
+     ▼
+Operation        Observe actual runs
+     │
+     ▼
+Maintenance ───▶ Revisit affected assumptions and evidence
+```
 
 One route through the evidence, not a fixed development order. If a replacement door sensor reports Open later, predict which results still hold for the unchanged model and which measurements the release team should repeat.
-```
 
 ## Software requirements
 
@@ -107,12 +124,24 @@ For example, Gradle projects declare dependencies in `build.gradle.kts`; npm pro
 
 Before reading the next two examples, predict whether losing access to Library E could break a clean build of the application. Which paths would you follow to find out?
 
-```{figure} images/software-engineering/transitive-dependencies.svg
+```{code} text
 :label: fig-transitive-dependencies
-:alt: The application requires A and B. Both require the same resolved version of C. B also requires D, and C requires E.
+:caption: Direct and transitive dependencies
+
+                Application
+                /         \
+               ▼           ▼
+        Library A         Library B ──▶ Library D
+               │           │
+               └─────┬─────┘
+                     ▼
+               Library C 3.0
+                     │
+                     ▼
+                 Library E
+```
 
 An illustrative resolved dependency graph, not the graph of either incident below. Each arrow points to a required component. Two paths reach the same version of C; recording that version does not show whether the artifact is available or whether it behaves correctly.
-```
 
 ### Two failures, two different questions
 

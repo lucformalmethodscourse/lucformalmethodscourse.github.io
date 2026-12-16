@@ -18,13 +18,25 @@ A schema tells us that processes own resources, but the arrow alone might leave 
 
 Before comparing the table with [the schema and instance](#fig-ownership-schema), predict which two arrows together violate exclusive ownership. Would either arrow be problematic on its own?
 
-```{figure} images/relational-modeling/ownership-schema.svg
+```{code} text
 :label: fig-ownership-schema
-:width: 57%
-:alt: The schema has an owns arrow from Process to Resource. The instance has arrows from P1 to R1 and R2, and from P2 to R2.
+:caption: Ownership schema and instance
+
+Schema
+
+    Process ───── owns ─────▶ Resource
+
+
+Instance
+
+    P1 ─────────────────────▶ R1
+     │
+     └──────────────────────▶ R2
+                               ▲
+    P2 ────────────────────────┘
+```
 
 The schema gives the types of the two endpoints. In the instance, each arrow is one pair from the table; neither arrow into R2 violates exclusive ownership on its own, but the two arrows together do. Exclusive doesn't mean mandatory: a resource may have no owner.
-```
 
 ### Run the model before you check it
 
@@ -61,13 +73,21 @@ A **signature** (`sig`) declares a set of atoms, and a **field** declares a rela
 
 Predict which of [the four ownership instances](#fig-ownership-multiplicity) would disappear if you changed `set Resource` to `lone Resource`. Would that change eliminate the shared-resource counterexample?
 
-```{figure} images/relational-modeling/ownership-multiplicity.svg
+```{code} text
 :label: fig-ownership-multiplicity
-:width: 86%
-:alt: A has no ownership arrows. B pairs each process with a different resource. C has two arrows from P1. D has one arrow from each process into R1.
+:caption: Four ownership instances
+
+A. Empty relation     B. Separate owners
+   P1       R1           P1 ─────▶ R1
+   P2       R2           P2 ─────▶ R2
+
+C. One owner, two     D. One shared resource
+   P1 ─────▶ R1          P1 ─────▶ R1
+    └──────▶ R2          P2 ────────┘
+   P2                             R2
+```
 
 All four instances have the same atoms. Exclusive ownership accepts A, B, and C but rejects D. The field declaration `owns: lone Resource` would instead reject C and still allow D: it counts outgoing arrows from each process, not incoming arrows to each resource.
-```
 
 | Experiment | Result | What to look for |
 |---|---|---|
@@ -198,13 +218,16 @@ The Visualizer displays a finite sequence of states with a loop from the last on
 
 Use [the proposed dependency](#fig-dependency-cycle) to predict why testing that the endpoints differ is insufficient. As you try the repairs, explain why the guard uses `*needs` while the assertion uses `^needs`.
 
-```{figure} images/relational-modeling/dependency-cycle.svg
+```{code} text
 :label: fig-dependency-cycle
-:width: 85%
-:alt: Solid arrows go from Compile through GenerateSources to ReadSchema. A dotted arrow summarizes that indirect path. A dashed proposal from ReadSchema back to Compile is rejected.
+:caption: A dependency that would close a cycle
 
-Arrows point from a task to its prerequisite. Compile already reaches ReadSchema, so adding `ReadSchema → Compile` would close a cycle. The dotted path summarizes existing reachability; the dashed proposal is not part of the current relation.
+    Compile ──▶ GenerateSources ──▶ ReadSchema
+       ▲                                │
+       └──────── proposed edge ─────────┘
 ```
+
+Arrows point from a task to its prerequisite. Compile already reaches ReadSchema through GenerateSources. The proposed return edge is not part of the current relation; adding it would close the cycle.
 
 1. **Unrestricted addition.** Run the one-task check. The empty initial graph can acquire `A → A`. This is a real counterexample, but the obvious repair isn't enough.
 2. **Reject direct self-dependencies.** Add `task != prerequisite` as a separate line in `addDependency`. Rerun the one-task check and then the two-task check. The latter can start empty, add `A → B`, then add `B → A`. Each addition is legal under the new rule, but the resulting cycle violates the assertion.
@@ -310,13 +333,24 @@ All four checks find no counterexample in their stated scopes, and all four `run
 
 Before following [the full queue history](#fig-bounded-fifo-history), suppose the fourth offer returns `Rejected` but replaces the oldest item. Which property fails even though the queue still holds exactly three items?
 
-```{figure} images/queue/bounded-fifo-history.svg
+```{code} text
 :label: fig-bounded-fifo-history
-:width: 32%
-:alt: Offers of 7, 9, and 2 fill the queue. Offering 4 is rejected and leaves the contents unchanged. Polls return 7, then 9, then 2, then no item.
+:caption: A bounded FIFO queue history
 
-One finite prefix of `showFullHistory`, with item atoms named `7`, `9`, `2`, and `4`. The rejected offer and the empty poll each leave the contents unchanged. An idle step would also leave the contents unchanged, so the contents alone do not identify the operation.
+Step  Operation   Contents (front at left)  Result
+────  ─────────   ────────────────────────  ─────────────
+  0   initial     [ · ][ · ][ · ]
+  1   offer(7)    [ 7 ][ · ][ · ]             Accepted
+  2   offer(9)    [ 7 ][ 9 ][ · ]             Accepted
+  3   offer(2)    [ 7 ][ 9 ][ 2 ] ┐           Accepted
+  4   offer(4)    [ 7 ][ 9 ][ 2 ] ┘ same      Rejected
+  5   poll()      [ 9 ][ 2 ][ · ]             7
+  6   poll()      [ 2 ][ · ][ · ]             9
+  7   poll()      [ · ][ · ][ · ] ┐           2
+  8   poll()      [ · ][ · ][ · ] ┘ same      none
 ```
+
+One finite prefix of `showFullHistory`, with item atoms named `7`, `9`, `2`, and `4`. The cells show logical sequence positions, not physical storage. A rejected offer, an empty poll, or an idle step can leave the contents unchanged; contents alone do not identify the operation.
 
 Try three independent mutations in scratch copies; restore the original after each experiment:
 
