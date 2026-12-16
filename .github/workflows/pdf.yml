@@ -30,20 +30,26 @@ jobs:
       - name: Install MyST
         run: npm install --global mystmd@1.15.0
 
-      - name: Export LaTeX
+      - name: Install Typst and JuliaMono
         run: |
-          myst build --tex --strict --ci
-          node check-references.mjs --tex
+          set -euo pipefail
+          bin="$RUNNER_TEMP/typst"
+          fonts="$RUNNER_TEMP/juliamono"
+          mkdir -p "$bin" "$fonts"
+          curl --fail --silent --show-error --location --retry 3 https://github.com/typst/typst/releases/download/v0.14.2/typst-x86_64-unknown-linux-musl.tar.xz | tar -xJ -C "$bin" --strip-components=1
+          curl --fail --silent --show-error --location --retry 3 https://github.com/cormullion/juliamono/releases/download/v0.061/JuliaMono-ttf.tar.gz | tar -xz -C "$fonts"
+          echo "$bin" >> "$GITHUB_PATH"
+          echo "TYPST_FONT_PATHS=$fonts" >> "$GITHUB_ENV"
 
       - name: Build the release PDF
-        uses: xu-cheng/texlive-action@v3
-        with:
-          scheme: full
-          run: latexmk -cd -pdf -interaction=nonstopmode -halt-on-error _build/latex/formalmethods.tex
+        run: |
+          typst fonts | grep -Fx JuliaMono
+          myst build --typst --strict --ci
+          node check-references.mjs --typst
 
       - name: Publish PDF to GitHub Releases
         uses: softprops/action-gh-release@v3
         if: startsWith(github.ref, 'refs/tags/v')
         with:
           fail_on_unmatched_files: true
-          files: _build/latex/formalmethods.pdf
+          files: _build/typst/formalmethods.pdf

@@ -1,8 +1,4 @@
-```{raw:latex}
-\setcounter{secnumdepth}{-1}
-\chapter*{Preface}
-\addcontentsline{toc}{chapter}{Preface}
-```
+# Preface
 
 ```{include} chapters/index.md
 :start-after: # Lecture Notes: Formal Methods
@@ -14,7 +10,3 @@
 ```
 
 Course version {course-version}`Unknown`
-
-```{raw:latex}
-\setcounter{secnumdepth}{2}
-```

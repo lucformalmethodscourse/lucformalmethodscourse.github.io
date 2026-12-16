@@ -67,8 +67,8 @@ Read a `fact` as an assumption about the model. A `pred` names a formula; it doe
 | Question | Search for an instance satisfying | Alloy command | If the completed search finds none |
 |---|---|---|---|
 | Is the specification satisfiable? | $M$ | `run {}` | No legal instance in scope |
-| Does it permit this desired scenario? | $M \land D$ | `run` with the scenario | No witness for that scenario in scope |
-| Does it rule out violations of the property? | $M \land \neg P$ | `check` the assertion | No counterexample in scope |
+| Does it permit this desired scenario? | $M ∧ D$ | `run` with the scenario | No witness for that scenario in scope |
+| Does it rule out violations of the property? | $M ∧ \neg P$ | `check` the assertion | No counterexample in scope |
 
 A timeout is not a completed search. A specification is **inconsistent** if nothing satisfies it. It is **overconstrained** if it rules out a scenario we wanted and **underconstrained** if it allows a violation we meant to forbid. The same specification can be too restrictive in one respect and too permissive in another.
 

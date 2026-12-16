@@ -21,15 +21,17 @@ project:
     - version.mjs
   github: https://github.com/lucformalmethodscourse/lucformalmethodscourse.github.io
   exports:
-    - format: tex
+    - format: typst
       # The PDF preface omits the web-only build badge.
       toc:
         - file: chapters/index.md
         - file: preface.md
         - pattern: 'chapters/*.md'
-      top_level: chapters
-      template: plain_latex_book
-      output: _build/latex/formalmethods.tex
+      template: ./templates/typst
+      output: _build/typst/formalmethods.typ
+      show_pagenumber: true
+      margin_left: 14
+      paper: us-letter
 
 site:
   template: book-theme

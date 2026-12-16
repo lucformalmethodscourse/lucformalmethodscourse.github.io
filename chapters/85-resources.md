@@ -17,7 +17,7 @@ Links to GitHub repositories under `lucformalmethodscourse` are the most stable;
 The bibliography collects the works and resources cited in the course, including the selections from all eight **Further reading** sections. See those sections for notes on where to start and how each reading connects to the chapter.
 
 <!-- MyST 1.15.0 collects these keys for both exports before filtering no-pdf
-     blocks. Hide the citation group on the site, not the bibliography. -->
+     blocks. The Typst template prints the collected bibliography in full. -->
 +++ {"no-pdf": true}
 
 ```{div}
@@ -27,7 +27,3 @@ The bibliography collects the works and resources cited in the course, including
 ```
 
 +++
-
-```{raw:latex}
-\nocite{*}
-```

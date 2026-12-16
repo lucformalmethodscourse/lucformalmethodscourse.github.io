@@ -65,12 +65,14 @@ if (format === '--html') {
     sameKeys(citations, name === appendixJson ? keys : [], `${name}: generated references`);
   }
   assert.ok(read('_build/html/chapters/resources/index.html').includes('id="cite-'), 'No rendered HTML bibliography');
-} else if (format === '--tex') {
-  sameKeys(records(read('_build/latex/main.bib')).map(([, key]) => key), keys, 'Exported BibTeX keys');
-  assert.equal([...read('_build/latex/formalmethods.tex').matchAll(/\\bibliography\{main\.bib\}/g)].length, 1);
-  assert.ok(read('_build/latex/formalmethods-chapters.resources.tex').includes('\\nocite{*}'), 'LaTeX must print uncited readings');
+} else if (format === '--typst') {
+  sameKeys(records(read('_build/typst/main.bib')).map(([, key]) => key), keys, 'Exported BibTeX keys');
+  const book = read('_build/typst/formalmethods.typ');
+  assert.equal([...book.matchAll(/\bbibliography\(/g)].length, 1, 'Expected one PDF bibliography');
+  assert.match(book, /\bbibliography\("main\.bib",[^\n]*\bfull:\s*true/, 'Typst must print uncited readings');
+  assert.ok(read('_build/typst/formalmethods.pdf').startsWith('%PDF-'), 'No compiled PDF');
 } else {
-  assert.equal(format, undefined, 'Expected --html, --tex, or no argument');
+  assert.equal(format, undefined, 'Expected --html, --typst, or no argument');
 }
 
 console.log(`References checked: ${readingCount} reading selections, ${keys.length} bibliography entries${format ? ` (${format.slice(2)})` : ''}.`);
