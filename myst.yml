@@ -17,15 +17,16 @@ project:
     code: MIT
   bibliography:
     - references.bib
+  parts:
+    preface: preface.md
   plugins:
     - version.mjs
   github: https://github.com/lucformalmethodscourse/lucformalmethodscourse.github.io
   exports:
     - format: typst
-      # The PDF preface omits the web-only build badge.
+      # The template inserts the Preface part as unnumbered front matter.
       toc:
         - file: chapters/index.md
-        - file: preface.md
         - pattern: 'chapters/*.md'
       template: ./templates/typst
       output: _build/typst/formalmethods.typ

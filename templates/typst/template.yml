@@ -117,4 +117,6 @@ options:
     type: string
     description: a preface which is not included online
 
-parts: []
+parts:
+  - id: preface
+    description: Unnumbered front matter before the first chapter

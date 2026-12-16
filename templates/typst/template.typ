@@ -129,6 +129,19 @@
 #let code-fonts = sys.inputs.at("course-code-fonts", default: "DejaVu Sans Mono").split("|")
 #show raw: set text(font: code-fonts, ligatures: false, alternates: false)
 
+[# if parts.preface #]
+// MyST supplies the part body without its document title. Scope the rule so
+// the preface and its subsections stay in the outline without stepping counters.
+#{
+  set heading(numbering: none)
+  [
+= Preface
+
+[-parts.preface-]
+  ]
+}
+#pagebreak(weak: true)
+[# endif #]
 [-CONTENT-]
 
 [# if doc.bibtex #]
