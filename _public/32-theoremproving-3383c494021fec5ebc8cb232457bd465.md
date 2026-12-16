@@ -56,6 +56,16 @@ hConclusion : Q
 
 Try temporarily replacing the last line with `exact hPremise`. Even though `hConclusion` is available, `exact` checks the term you give it. `hPremise` has type `P`, but the goal requires `Q`. Restore `exact hConclusion` and check that no goals remain. A failed tactic tells you that this proof step doesn't work; it doesn't tell you that the theorem is false.
 
+Before following [the proof-state changes](#fig-proof-state-evolution), predict what still appears after {math}`⊢` immediately after `have`. Why doesn't the new fact close that goal on its own?
+
+```{figure} images/theorem-proving/proof-state-evolution.svg
+:label: fig-proof-state-evolution
+:width: 44%
+:alt: Intro adds hRule and hPremise and leaves goal Q. Have adds hConclusion of type Q but leaves goal Q. Exact hConclusion closes it.
+
+A simplified InfoView sequence. Each arrow is a tactic, not a model transition. After `intro`, the diagram omits the unchanged declarations of `P` and `Q`.
+```
+
 Once you can read the three steps, you can replace the last two with `exact hRule hPremise`. Unlike `intro hRule hPremise`, which takes two names, `exact hRule hPremise` takes **one term**: the result of applying `hRule` to `hPremise`. It's the same proof of `Q`, supplied directly instead of given a name first.
 
 The [official guide to tactics](https://lean-lang.org/theorem_proving_in_lean4/Tactics/) covers more tools for working with goals. For now, it's more useful to predict what a tactic will do than to memorize a long list.
@@ -79,6 +89,16 @@ theorem cannotReachRelay {Node : Type} (Reaches : Node → Node → Prop)
 ```
 
 Here {math}`∀ a b c` says the rule applies to arbitrary nodes, and `have` names an intermediate proof. The theorem **uses** transitivity; it doesn't prove that a particular graph model has it. To see why that matters, draw a graph with direct edges from source to relay and relay to destination, but no direct edge from source to destination. With “reaches” interpreted as “has a direct edge to,” the proposed conclusion is false.
+
+In [the two interpretations](#fig-relay-transitivity), which hypothesis cannot be supplied for the direct-edge relation? Compare [the closure construction](#fig-relation-closures) and [the Alloy dependency example](#fig-dependency-cycle): both distinguish the given edges from paths built by joining them.
+
+```{figure} images/theorem-proving/relay-transitivity.svg
+:label: fig-relay-transitivity
+:width: 80%
+:alt: In A, the assumed source-to-relay path and given relay-to-destination path imply a forbidden source-to-destination path. In B, the two direct edges exist but the shortcut does not.
+
+In A, `trans` joins the temporary assumption with the given path; `noDestination` rules out the result. In B, the direct-edge relation fails the transitivity hypothesis. It refutes the claim without that hypothesis, not the Lean theorem as stated.
+```
 
 ## Case study: prove the microwave invariant
 
@@ -147,6 +167,16 @@ end Microwave
 ```
 
 Read the proof in two passes. First, move the cursor into the `stay` branch of `stepPreservesSafety`. There's nothing to simplify about the fields: you need the hypothesis that the previous state was safe. Then inspect the `next` branch of `reachableIsSafe`. The induction hypothesis `ih` supplies precisely that kind of evidence for the state before the final step. Separating preservation from induction lets us read the proof without reasoning about a particular history length.
+
+Before consulting [the proof structure](#fig-microwave-proof-structure), predict which branch needs `safeBefore` and where the `next` case gets the corresponding evidence. If you add a `Step` constructor, which proof needs a new case? Compare [the generic induction obligations](#fig-invariant-induction) in Foundations.
+
+```{figure} images/theorem-proving/microwave-proof-structure.svg
+:label: fig-microwave-proof-structure
+:width: 59%
+:alt: Cases on Step split preservation into four simplification branches and stay, which uses safeBefore. Induction on Reachable splits into initial and next. Next uses the last step and induction hypothesis ih to apply preservation.
+
+The arrows show how Lean splits proof obligations and reuses preservation in `next`, not how the microwave runs. The separate witness `closedHeatingIsReachable` proves heating is possible; it is not used in the invariant proof.
+```
 
 ### Break the model, not the proof
 
