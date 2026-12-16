@@ -1,0 +1,17 @@
+---
+config:
+  flowchart:
+    rankSpacing: 22
+    padding: 6
+---
+%% Show outstanding handles after each recorded event, then contrast three endings.
+flowchart TB
+    Init["Initially: ∅"] --> A["Open(A): {A}"]
+    A --> AB["Open(B): {A, B}"]
+    AB --> ReadA["Read(A): {A, B}"]
+    ReadA --> ReadB["Read(B): {A, B}"]
+    ReadB --> CloseB["Close(B): {A}"]
+    CloseB --> CloseA["Close(A): ∅"]
+    CloseA --> Clean["SessionEnd<br/>No violation"]
+    CloseB -.-> Prefix["Log stops<br/>A pending"]
+    CloseB -.-> Early["SessionEnd added<br/>Violation: A still open"]

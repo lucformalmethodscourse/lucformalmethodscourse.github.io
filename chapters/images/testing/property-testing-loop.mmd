@@ -1,0 +1,17 @@
+---
+config:
+  flowchart:
+    rankSpacing: 25
+---
+%% Run the same comparison for generated inputs and shrink candidates.
+flowchart TB
+    Generate[Generate a string] --> Input[Input string]
+    Input --> Recognizer[Recognizer]
+    Input --> Oracle[Reversal oracle]
+    Recognizer --> Compare{Answers agree?}
+    Oracle --> Compare
+    Compare -->|Yes| Pass[Trial passes]
+    Pass -. Next trial .-> Generate
+    Compare -->|No| Failure[Keep the failing input]
+    Failure --> Shrink[Try simpler candidates<br/>Compare both answers again]
+    Shrink --> Regression[Save a still-failing input<br/>as a regression case]

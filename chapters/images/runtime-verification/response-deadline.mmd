@@ -1,0 +1,21 @@
+---
+config:
+  sequence:
+    actorMargin: 26
+    width: 68
+    height: 32
+    messageMargin: 30
+---
+%% Columns are observation times, not actors; each arrow is a separate fixture.
+sequenceDiagram
+    participant T0 as 0 s
+    participant T3 as 3 s
+    participant T4 as 4 s
+    participant T5 as 5 s
+    participant T6 as 6 s
+    Note over T5: Deadline
+    T0->>T4: Reply · timely
+    T0->>T5: Reply · timely
+    T0->>T6: Reply · late
+    T0-->>T3: Clock · pending
+    T0-->>T6: Clock · missed deadline

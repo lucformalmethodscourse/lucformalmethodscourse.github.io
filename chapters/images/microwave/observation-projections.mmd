@@ -1,0 +1,15 @@
+---
+config:
+  flowchart:
+    rankSpacing: 28
+---
+%% Both executions have the same prefix; compare the projections of the final sample.
+flowchart TB
+    Healthy["Healthy opening<br/>Door open<br/>Command off · measured off"]
+    Fault["Disagreement<br/>Door open<br/>Command off · measured on"]
+    Healthy -->|Command| Same["Both: (open, off)<br/>No violation observed"]
+    Fault -->|Command| Same
+    Healthy -->|Measurement| MeasuredOff["(open, off)<br/>No violation observed"]
+    Fault -->|Measurement| MeasuredOn["(open, on)<br/>Door-safety violation"]
+    classDef violation fill:#fff2ef,stroke:#a04031
+    class MeasuredOn violation

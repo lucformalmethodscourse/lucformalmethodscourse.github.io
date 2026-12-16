@@ -1,0 +1,14 @@
+---
+config:
+  flowchart:
+    rankSpacing: 30
+---
+%% The saved tuple is identical in both executions; only the faulty queue changes.
+flowchart TB
+    Old["Before offer(4)<br/>Save (7, 9, 2) as a tuple"]
+    Old --> Good["Return False<br/>Current list: [7, 9, 2]"]
+    Old --> Bad["Return False<br/>Current list: [4, 9, 2]"]
+    Good --> Pass[Contents unchanged<br/>Postcondition holds]
+    Bad --> Fail[Contents changed<br/>Postcondition fails]
+    classDef violation fill:#fff2ef,stroke:#a04031
+    class Fail violation

@@ -1,0 +1,15 @@
+---
+config:
+  flowchart:
+    rankSpacing: 27
+---
+%% A fresh pair runs one generated history; outputs never drive the model.
+flowchart TB
+    Trial[Generate a history<br/>Start both queues empty] --> Action[Next action in order]
+    Action --> Queue[BoundedQueue]
+    Action --> Model[Independent list model]
+    Queue -->|Actual response| Compare{Responses agree?}
+    Model -->|Expected response| Compare
+    Compare -->|No| Fail[Report the failing step]
+    Compare -->|Yes| Continue[Continue if actions remain]
+    Continue -.-> Action

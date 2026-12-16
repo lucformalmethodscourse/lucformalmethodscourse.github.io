@@ -144,6 +144,16 @@ The reversal check is our oracle here; it expresses the definition directly, ind
 
 In [jqwik](https://jqwik.net/docs/1.9.2/user-guide.html), `@Property` marks the check and `@ForAll` asks jqwik to **generate** an input for each trial. The annotations below restrict these trials to strings of at most 20 characters over `a`, `b`, and `c`. A small alphabet makes repeated letters easier to encounter, but leaves much of the specified domain untested. If a trial fails, jqwik tries to **shrink** the counterexample to a simpler input that still fails, not necessarily the shortest possible one. A passing sampled run does not establish the universal claim.
 
+Before following [the testing loop](#fig-property-testing-loop), suppose the recognizer checks only the endpoints. If `abca` fails but a shrink candidate is `aba`, should the framework keep `aba` as a counterexample?
+
+```{figure} images/testing/property-testing-loop.svg
+:label: fig-property-testing-loop
+:width: 72%
+:alt: Each generated string goes to the recognizer and reversal oracle. Agreement passes the trial; disagreement starts shrinking, which compares both answers again before a still-failing input is saved as a regression case.
+
+One property-based testing trial and what follows. During shrinking, agreement rules out that candidate as a counterexample; it does not erase the original failure. A shrunk example need not be globally shortest, and saving it as a regression case is a separate step.
+```
+
 Save this complete class as `PalindromeTest.java` in a Java 21 or newer test project with jqwik, alongside the queue example if desired.
 
 ```java
@@ -259,6 +269,16 @@ As with the palindrome, the property compares observable results with an indepen
 $$
 \forall h \in \mathcal{H},\quad Q(h) = M(h).
 $$
+
+Use [the two paths through the test](#fig-stateful-reference-model) to predict when a defect becomes visible. In [the full FIFO history](#fig-bounded-fifo-history), suppose the fourth offer returns `false` as expected but silently replaces the oldest item. Does that step fail the comparison? What action would expose the change?
+
+```{figure} images/testing/stateful-reference-model.svg
+:label: fig-stateful-reference-model
+:width: 72%
+:alt: Every trial starts a fresh implementation and list model. Each action goes to both, and the test compares the actual and expected responses before either running the next action or reporting a mismatch.
+
+The queue and the list model receive the same actions in the same order. The reference model computes its own state and responses, without inspecting the implementation's private state or using its responses as inputs.
+```
 
 Unlike the string generator, this one builds lists of actions using a named `@Provide` method. The test compares responses at each step. The generator samples histories of up to 20 actions, with offered values from 0 through 9, and shrinking can remove actions or simplify their values. The code below is a complete `BoundedQueueTest.java` for a Java 17 or newer test project with jqwik and the JUnit Jupiter API.
 
