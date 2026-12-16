@@ -44,8 +44,34 @@ jobs:
       - name: Build the release PDF
         run: |
           typst fonts | grep -Fx JuliaMono
-          myst build --typst --strict --ci
+          node build-pdf.mjs
           node check-references.mjs --typst
+
+      - name: Verify US Letter pages and the embedded release code font
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils
+          export LC_ALL=C
+          pdf=_build/typst/formalmethods.pdf
+          pages=$(pdfinfo "$pdf" | awk '$1 == "Pages:" { print $2 }')
+          # Check every page, not just the cover (612 × 792 PostScript points).
+          pdfinfo -f 1 -l "$pages" "$pdf" | awk -v pages="$pages" '
+            $1 == "Page" && $3 == "size:" {
+              count++
+              if ($4 != 612 || $5 != "x" || $6 != 792 || $7 != "pts") {
+                print "Expected US Letter: " $0 > "/dev/stderr"
+                invalid = 1
+              }
+            }
+            END {
+              if (!count || count != pages) {
+                print "Could not verify the dimensions of every release PDF page" > "/dev/stderr"
+                invalid = 1
+              }
+              exit invalid
+            }'
+          # Count from the right: the PDF font type can span multiple fields.
+          pdffonts "$pdf" | awk '$1 ~ /(^|\+)JuliaMono-Regular$/ && $(NF - 4) == "yes" { found = 1 } END { if (!found) { print "Release PDF does not embed JuliaMono Regular" > "/dev/stderr"; exit 1 } }'
 
       - name: Publish PDF to GitHub Releases
         uses: softprops/action-gh-release@v3

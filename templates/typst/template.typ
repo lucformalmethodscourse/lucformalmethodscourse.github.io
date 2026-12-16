@@ -125,7 +125,9 @@
     it
   }
 }
-#show raw: set text(font: ("JuliaMono Nerd Font", "DejaVu Sans Mono"), ligatures: false, alternates: false)
+// The PDF build supplies installed families; direct compilation uses the bundled font.
+#let code-fonts = sys.inputs.at("course-code-fonts", default: "DejaVu Sans Mono").split("|")
+#show raw: set text(font: code-fonts, ligatures: false, alternates: false)
 
 [-CONTENT-]
 
