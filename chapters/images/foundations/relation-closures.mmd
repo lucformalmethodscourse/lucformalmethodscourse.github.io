@@ -1,0 +1,25 @@
+---
+config:
+  flowchart:
+    rankSpacing: 32
+---
+%% The same three tasks under direct dependency and its two closures.
+flowchart TB
+    subgraph Direct["R: direct dependencies"]
+        direction LR
+        C1[Compile] --> G1[GenerateSources] --> S1[ReadSchema]
+    end
+    subgraph Transitive["R⁺: one or more steps"]
+        direction LR
+        C2[Compile] --> G2[GenerateSources] --> S2[ReadSchema]
+        C2 -.-> S2
+    end
+    subgraph Reflexive["R*: zero or more steps"]
+        direction LR
+        C3[Compile] --> G3[GenerateSources] --> S3[ReadSchema]
+        C3 -.-> S3
+        C3 -.-> C3
+        G3 -.-> G3
+        S3 -.-> S3
+    end
+    Direct ~~~ Transitive ~~~ Reflexive

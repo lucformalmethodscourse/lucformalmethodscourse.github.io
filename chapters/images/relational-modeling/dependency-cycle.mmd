@@ -1,0 +1,12 @@
+---
+config:
+  flowchart:
+    rankSpacing: 30
+---
+%% The rejected proposal is not a member of the current dependency relation.
+flowchart LR
+    Compile --> GenerateSources --> ReadSchema
+    Compile -. Indirect path .-> ReadSchema
+    ReadSchema -. Rejected proposal .-> Compile
+    linkStyle 2 stroke-dasharray:2 4
+    linkStyle 3 stroke:#a04031,stroke-dasharray:8 4

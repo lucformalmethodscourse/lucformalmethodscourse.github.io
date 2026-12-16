@@ -116,6 +116,16 @@ A **set** collects distinct elements. We write $s \in S$ when $s$ belongs to $S$
 
 A **transition relation** $\operatorname{Step} \subseteq S \times S$ relates a state to its permitted successors. It need not be a function: from the same state, the user could press Cancel or open the door. Think of the states as nodes and the transitions as directed edges. The **transitive closure** $\operatorname{Step}^{+}$ relates states connected by one or more steps, whether or not a single edge connects them. The **reflexive transitive closure** $\operatorname{Step}^{*}$ also allows zero steps. If $I$ is the set of initial states, then $s$ is reachable exactly when $(i,s) \in \operatorname{Step}^{*}$ for some $i \in I$. The zero-step case makes every initial state reachable.
 
+Before looking at [the three relations](#fig-relation-closures), suppose Compile directly needs GenerateSources and GenerateSources directly needs ReadSchema. Does Compile need ReadSchema directly or only indirectly? Which closure relates Compile to itself even though there is no cycle?
+
+```{figure} images/foundations/relation-closures.svg
+:label: fig-relation-closures
+:width: 78%
+:alt: Three panels show the same three tasks. The first has the two direct edges. The second adds Compile to ReadSchema. The third also adds a loop at each task.
+
+The direct dependency relation $R$ has two edges. Dashed arrows show pairs added by closure: the two-step path in $R^+$, and that same path plus the three zero-step paths in $R^*$. The loops do not represent direct self-dependencies.
+```
+
 Relations describe both the ownership examples in {ref}`chapter-specification` and the possible next states studied in {ref}`chapter-modelchecking`. In each case, the relation records what the model allows, not necessarily what a real program does.
 
 ## Proving an invariant by induction
@@ -130,6 +140,16 @@ An **invariant** is a state predicate that holds in every reachable state of a t
 
 One way to establish an invariant is to show that it holds initially and that every permitted transition preserves it. Let's do that for door safety in a deliberately simplified microwave model with just two fields: door position and heating state.
 
+Before looking at [the state graph](#fig-microwave-reachability), predict which combinations can be reached if heating starts off, Start requires a closed door, and opening the door turns heating off in the same step. Why can the model represent an unsafe state without letting an execution reach it?
+
+```{figure} images/foundations/microwave-reachability.svg
+:label: fig-microwave-reachability
+:width: 75%
+:alt: Both heating-off states are initial. Start reaches Closed and On, while Cancel or Open door returns it to a heating-off state. Open and On is marked unsafe and unreachable.
+
+All four combinations of door position and heating are representable, but only three are reachable. The arrows show all state-changing steps from reachable states; unchanged-state steps and steps originating from the unreachable state are omitted.
+```
+
 :::{proof:property} Door safety
 :label: prop-door-safety-condition
 
@@ -141,6 +161,16 @@ The microwave must not heat while its door is open. A state $s$ satisfies door s
 
 Every reachable state of the simplified microwave model satisfies door safety.
 :::
+
+Use [the two proof obligations](#fig-invariant-induction) to predict what would fail if opening the door left the heating unchanged. Would the change invalidate initialization, preservation, or both?
+
+```{figure} images/foundations/invariant-induction.svg
+:label: fig-invariant-induction
+:width: 80%
+:alt: Initialization proves I for every initial state. Preservation assumes I and a permitted step and proves I for the successor. Together they establish I for every reachable state by induction.
+
+Initialization covers executions of length zero. Preservation extends the result by one permitted step. Together they cover executions of any finite length, so every reachable state satisfies $I$.
+```
 
 :::{proof}
 Proceed by induction on the number of transitions.

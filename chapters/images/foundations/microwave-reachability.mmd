@@ -1,0 +1,15 @@
+---
+config:
+  flowchart:
+    rankSpacing: 38
+---
+%% Show all representable states, but only state-changing transitions from reachable states.
+flowchart TB
+    ClosedOff["Closed / Off · initial"] -->|Open door| OpenOff["Open / Off · initial"]
+    OpenOff -->|Close door| ClosedOff
+    ClosedOff -->|Start| ClosedOn["Closed / On"]
+    ClosedOn -->|Cancel| ClosedOff
+    ClosedOn -->|Open door| OpenOff
+    OpenOn["Open / On · unsafe and unreachable"]
+    classDef unsafe fill:#fff2ef,stroke:#a04031,stroke-dasharray:5 3
+    class OpenOn unsafe

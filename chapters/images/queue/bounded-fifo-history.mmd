@@ -1,0 +1,18 @@
+---
+config:
+  flowchart:
+    rankSpacing: 24
+    padding: 6
+---
+%% One finite prefix of showFullHistory. Equal contents can occur at different steps.
+flowchart TB
+    Empty["[]"] -->|"1. offer(7) / Accepted"| One["[7]"]
+    One -->|"2. offer(9) / Accepted"| Two["[7, 9]"]
+    Two -->|"3. offer(2) / Accepted"| Full["[7, 9, 2]"]
+    Full -->|"4. offer(4) / Rejected"| StillFull["[7, 9, 2]"]
+    StillFull -->|"5. poll() / 7"| Second["[9, 2]"]
+    Second -->|"6. poll() / 9"| Last["[2]"]
+    Last -->|"7. poll() / 2"| Drained["[]"]
+    Drained -->|"8. poll() / none"| StillEmpty["[]"]
+    classDef unchanged fill:#fff6e5,stroke:#79571d
+    class Full,StillFull unchanged

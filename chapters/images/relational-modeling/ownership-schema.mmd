@@ -1,0 +1,18 @@
+---
+config:
+  flowchart:
+    rankSpacing: 36
+---
+%% Compare the typed relation with the exact ordered pairs from the chapter's table.
+flowchart TB
+    subgraph Schema["Schema: types"]
+        direction LR
+        Process[Process] -->|owns| Resource[Resource]
+    end
+    subgraph Instance["Instance: atoms"]
+        direction LR
+        P1 --> R1
+        P1 --> R2
+        P2 --> R2
+    end
+    Schema ~~~ Instance

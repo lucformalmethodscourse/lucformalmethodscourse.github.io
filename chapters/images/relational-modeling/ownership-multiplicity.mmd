@@ -1,0 +1,41 @@
+---
+config:
+  flowchart:
+    rankSpacing: 28
+    nodeSpacing: 16
+---
+%% Keep both atom sets fixed; only the ownership pairs vary between panels.
+flowchart LR
+    subgraph Left[" "]
+        direction TB
+        subgraph A["A · Empty relation"]
+            direction LR
+            A1[P1] ~~~ A3[R1]
+            A2[P2] ~~~ A4[R2]
+        end
+        subgraph B["B · Separate owners"]
+            direction LR
+            B1[P1] --> B3[R1]
+            B2[P2] --> B4[R2]
+        end
+        A ~~~ B
+    end
+    subgraph Right[" "]
+        direction TB
+        subgraph C["C · One owner, two resources"]
+            direction LR
+            C1[P1] --> C3[R1]
+            C1 --> C4[R2]
+            C2[P2]
+        end
+        subgraph D["D · One shared resource"]
+            direction LR
+            D1[P1] --> D3[R1]
+            D2[P2] --> D3
+            D4[R2]
+        end
+        C ~~~ D
+    end
+    Left ~~~ Right
+    style Left fill:none,stroke:none
+    style Right fill:none,stroke:none
