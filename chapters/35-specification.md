@@ -143,6 +143,12 @@ check SomeOwnership for 3
 
 Rerun `anyOwnership`, then run both new checks. The `run` finds **no instance**, and both checks find **no counterexample**. A check can only report a violation in a legal instance, and these facts leave it none to examine. This is *vacuous satisfaction*: the implication “if the facts hold, then the assertion holds” has no case in which its premise is true. The ownership requirement can also be vacuous in a **legal** instance: remove only `ResourceExists` and Alloy can find a configuration with no resources. Then “every resource has an owner” is true because there is no resource to check. Keep these failure modes separate: one has no legal instance; the other has an instance but not the one we intended.
 
+```{tip} Audit the proposal: Ask for an intended instance
+Suppose an AI-drafted variant of `ownership.als` finds no counterexample to `Exclusive`. Before accepting that result, ask whether it can describe a resource with an owner. In a scratch copy of the original model, add a fact requiring `no owns`. Predict what `anyOwnership`, `showOwnership`, and `twoProcesses` will report, then run them at their stated scopes. Which result exposes the missing behavior?
+
+Unlike a contradiction, a model that forbids all ownership can still have legal configurations. A passing check of exclusivity cannot tell you whether any of those configurations has an owner.
+```
+
 ### Could the scope itself be too small?
 
 An instance demonstrates satisfiability. No instance found means only that the completed search found none **within its bounds**. In another fresh copy of `ownership.als`, add the following experiment:
@@ -360,7 +366,7 @@ Try three independent mutations in scratch copies; restore the original after ea
 | Drop `and nextContents = current` from the rejected-offer branch only | `RejectedOfferKeepsContents` | A full queue rejects an offer but its contents can change |
 | Replace `current.first` and `current.rest` with `current.last` and `current.butlast` | `TwoItemFIFO` | Two distinct items are returned in reverse order |
 
-The Java tests execute an implementation. These queries explore a specification. Agreement on familiar histories is useful evidence that you modeled the intended contract, but neither the bounded checks nor the Java tests prove conformance between the two artifacts.
+The Java tests execute an implementation. These queries explore a specification. Agreement on familiar histories is useful evidence that you modeled the intended contract, but neither the bounded checks nor the Java tests prove general correspondence between the specification and the implementation. In {ref}`the runtime verification chapter <queue-model-to-test>`, you will turn the `showFullHistory` witness into a concrete test.
 
 ## What did we learn about the design?
 

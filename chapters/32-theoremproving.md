@@ -240,6 +240,12 @@ In a scratch copy, change the successor of `openDoor` from `⟨true, false⟩` t
 
 To inspect logical dependencies, run `#print axioms Microwave.reachableIsSafe` in the same file. This reports axioms used by the proof, not assumptions about the physical oven. Those are found in the model and in the argument connecting it to reality.
 
+```{tip} Audit the proposal: Review the theorem before the proof
+Suppose an AI assistant submits a proof of `Microwave.reachableIsSafe` that Lean accepts. Read `Safe` and `Reachable` before reading the tactics. Could a different transition model meet the same safety claim by never allowing heating to start? What does `closedHeatingIsReachable` rule out, and what does its single witness leave open?
+
+A person, a tactic, or an assistant can construct a proof term. Lean's kernel checks that term against the stated proposition in its logical environment. Inspect the axiom dependencies as above, then ask separately whether the theorem and model describe the intended system. A checked proof does not answer that second question.
+```
+
 ## Practice
 
 1. **Read a goal.** Prove {math}`P ∧ Q → Q ∧ P`. After introducing the premise, name the two facts it contains and explain which one belongs in each position of the conclusion.

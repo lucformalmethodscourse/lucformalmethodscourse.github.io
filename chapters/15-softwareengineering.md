@@ -88,6 +88,38 @@ Examples:
 
 For example, the interval between the physical door opening and heating stopping must not exceed an agreed deadline under specified operating conditions. This is not the same as requiring heating to stop *eventually*, or measuring only how long it takes the controller to issue a command. To make the requirement checkable, agree on the deadline, the measurement points, and which failure conditions it covers. A model that represents time only as a sequence of actions cannot establish a bound in milliseconds without a justified connection to physical time.
 
+(req-prose-to-rule)=
+### From an informal requirement to a checkable rule
+
+Suppose a stakeholder says, “The queue should reject new items when it is full.” How many items make it full? Does rejection mean returning a value, throwing an exception, or waiting for space? Could the operation discard an old item as long as it reports that the queue was full?
+
+| Revision | What the requirement now says | Decision made explicit |
+|---|---|---|
+| 1 | Reject an offer when the queue is full. | General intent |
+| 2 | A queue with three items is full. An offer to a full queue returns `false`. | Capacity and observable result |
+| 3 | An offer to a full queue returns `false` and leaves the ordered contents unchanged. | Failure behavior and preservation |
+| 4 | For every valid queue state and every offered item, append the item at the tail and return `true` if there is room; otherwise return `false` and preserve the ordered contents. | Both branches and the cases they cover |
+
+Assume calls are sequential, items may repeat, and the queue starts the operation in a valid state (at most three items). Let $q$ be the sequence before the call, $q'$ its sequence afterward, and $x$ the offered item. Then the two rows below cover every valid input to the operation.
+
+| Before the call | Required result | Required contents $q'$ |
+|---|---|---|
+| $q$ has fewer than three items | `true` | $q$ with $x$ appended at the tail |
+| $q$ has exactly three items | `false` | The same sequence $q$ |
+
+Returning `false` is only half of the rejection rule. For example, if the queue holds `[7, 9, 2]` and the caller offers `4`, returning `false` after replacing `7` with `4` still violates the rule. A full queue is a valid starting state, not a caller error. Confirm these choices with the stakeholder: a blocking or overwriting queue may be useful, but it would be a different requirement. The rule says nothing about overlapping calls.
+
+```{tip} Before you formalize a requirement
+1. **Scope:** Which states, inputs, and operations does it cover?
+2. **Quantification:** Must every case satisfy it, or is one possible case enough?
+3. **Preconditions:** What can the operation assume before it runs?
+4. **Boundaries:** What happens exactly at a limit?
+5. **Failure:** How is failure reported, and what must remain unchanged?
+6. **Observation:** What would you need to see to tell whether the rule was met?
+```
+
+**Try it:** “Removing an item from an empty queue should fail.” Write two reasonable interpretations. What would the caller observe under each one, and what would happen to the queue?
+
 ## The software supply chain
 
 The software supply chain encompasses all the steps and components involved in

@@ -177,7 +177,41 @@ Compare [the two rejections](#fig-rejection-contract) with [Chapter 4's response
            satisfied              violated
 ```
 
-The saved tuple records the contents before `offer(4)`. Both executions return `False` and leave three items, but only one preserves the contents. A failed postcondition reports the change; it does not undo it.
+The saved tuple records the contents before `offer(4)`. Both method bodies produce `False` and leave three items, but only one preserves the contents. In the faulty case, the postcondition raises before that result reaches the caller. The check reports the change; it does not undo it.
+
+```{tip} Audit the proposal: Don't exclude a valid call
+An AI assistant suggests adding a precondition that `offer` may be called only when there is room. Has it fixed rejection or changed what the caller is allowed to do? Use the {ref}`reviewed requirement <req-prose-to-rule>` to decide.
+
+Offering to a full queue is allowed. A postcondition that checks only the proposed return value would miss replacement of an existing item. To test both obligations, exercise a full queue and compare the saved logical sequence with the sequence after the call.
+```
+
+(queue-model-to-test)=
+### From a model history to an implementation test
+
+The {ref}`Alloy witness <fig-bounded-fifo-history>` for `showFullHistory` describes a capacity-three queue that fills, rejects an offer, and drains in order. We can turn that witness into a test by hand. Name its four item atoms `7`, `9`, `2`, and `4` in offer order. `Accepted` and `Rejected` become `true` and `false` in Java (`True` and `False` in Python). A poll with no item becomes `null` or `None`, respectively.
+
+If we also compare states, we need a way to read the implementation state as a model state. That mapping is an **abstraction function**. For the Python queue, read `items` from front to back as a sequence. For a circular buffer, the physical array order would not necessarily be the queue order. Spare cells are not queued items.
+
+Start with a fresh, empty queue. Each row describes one completed sequential call; do not turn an Alloy idle step or loop marker into an extra call.
+
+| Step | Call | Expected Python result | Expected contents after the call |
+|---:|---|---|---|
+| 1 | `offer(7)` | `True` | `[7]` |
+| 2 | `offer(9)` | `True` | `[7, 9]` |
+| 3 | `offer(2)` | `True` | `[7, 9, 2]` |
+| 4 | `offer(4)` | `False` | `[7, 9, 2]` |
+| 5 | `poll()` | `7` | `[9, 2]` |
+| 6 | `poll()` | `9` | `[2]` |
+| 7 | `poll()` | `2` | `[]` |
+| 8 | `poll()` | `None` | `[]` |
+
+**Predict, then compare.** If a rejected offer replaces the oldest item, when do the contents first disagree with the model? If the caller could observe only return values and execution continued, when could it first tell? Run `uv run checked_queue.py` and compare its two executions with your prediction.
+
+The correct Python run agrees with the witness. In the faulty run, the contents become `[4, 9, 2]` at step 4; `icontract` reports the violation and the demonstration does not poll that queue. In a response-only test without that contract, the fourth call would still return `False`. The next poll would reveal the mismatch by returning `4` instead of `7`. The Java regression in {ref}`chapter-testing` checks for this later evidence by draining the queue after rejection.
+
+Starting with a model and selecting calls to exercise is **model-based testing**. **Trace validation** starts with a recorded execution instead. Given a complete sequential log of calls and responses from a known empty queue, take each recorded call in order, apply the abstract rule, and compare the expected and recorded responses. Stop at the first disagreement; if the log starts midway or has missing calls, you may not have enough evidence to give a verdict. For a nondeterministic model, the log need only match the observations of *some* permitted execution, not a particular witness chosen in advance.
+
+A matching replay is evidence about that run at the points you observed. It does not cover duplicates, storage wraparound, or overlapping calls unless you exercise those cases and the model describes them. A refinement proof would establish a correspondence for all executions covered by its assumptions, rather than comparing a selected set of runs.
 
 ## 2. Offline: Replay a resource lifecycle
 
@@ -619,7 +653,9 @@ This is a limit of the observation interface, not a shortcoming of PyContract.
 
 ## Engineering the observation path
 
-Choose what counts as an observed operation: an attempted call, a successful return, a controller command, or a measured effect. Record correlation IDs, relevant timestamps, and an explicit session boundary when the property needs them. Consider where logs might lose or reorder records and whether a replay should report incomplete evidence rather than a false clean result. Boundaries matter on the monitor side too: the file monitor needs memory for outstanding handles, and queue snapshots copy state on each call.
+Choose what counts as an observed operation: an attempted call, a successful return, a controller command, or a measured effect. The {ref}`microwave abstraction <microwave-modeling-boundaries>` uses one heating variable; the observer must decide whether it stands for a command, a report, or a measured effect. If an untrusted component, AI-generated or otherwise, writes its own monitor events, which failure might it omit? What independent observation could expose it?
+
+Record correlation IDs, relevant timestamps, and an explicit session boundary when the property needs them. Consider where logs might lose or reorder records and whether a replay should report incomplete evidence rather than a false clean result. Boundaries matter on the monitor side too: the file monitor needs memory for outstanding handles, and queue snapshots copy state on each call.
 
 An inline check adds latency and can change the schedule of a concurrent program. An asynchronous monitor reduces coupling but may see late or missing observations. Measure the impact rather than assuming monitoring is transparent. Finally, a **report** does not prevent the behavior or restore a safe state. If a design uses a watchdog or a fallback controller, evaluate that response, its latency, and what happens when the monitor itself is wrong or unavailable.
 
@@ -631,6 +667,7 @@ An inline check adds latency and can change the schedule of a concurrent program
 4. **Transfer:** Monitor the print-buffer lab from {ref}`chapter-modelchecking`. Require each completed job to have been submitted and each accepted job to be accounted for at a trustworthy session end. Which identifiers and event boundaries do you need?
 5. **From observation back to specification:** Suppose a monitor reports that the microwave heated while the door was open, even though TLC found no door-safety violation in the configured model. Give three possible explanations. For each, say what evidence you would seek and which method you would use next. Start by checking whether the model and monitor mean the same thing by “heating.”
 6. **COMP 435 extension:** In the retry example, design a monitor for duplicate delivery after observer restart or reuse of a message ID. Exhibit two executions it cannot distinguish and propose a minimal additional observation. Alternatively, measure contract and event-monitor overhead on the same workload and explain how instrumentation could change the schedules observed.
+7. **Model-derived replay:** Use Alloy's `showDuplicate` witness instead of `showFullHistory`. Name the single item atom, predict the responses, and replay the calls on a fresh Java or Python queue. Why would a set be an inadequate reference model? Name one behavior the replay leaves untested. **COMP 435 extension:** For a circular buffer with a head index and item count, describe how to recover FIFO order and what initialization and each operation must preserve.
 
 ## One requirement, four kinds of evidence
 
