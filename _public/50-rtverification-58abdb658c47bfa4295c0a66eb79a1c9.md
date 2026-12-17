@@ -13,7 +13,7 @@ In {ref}`chapter-modelchecking`, TLC explored the behaviors a model permits. **R
 
 These are deployment choices, not limits of the libraries. PyContract evaluates one event at a time; feed it live events and it can also run online. Conversely, recording events online doesn't mean you're checking them online. The path is **execution** $\rightarrow$ **instrumentation** $\rightarrow$ **observations** $\rightarrow$ **monitor** $\rightarrow$ **verdict**. A response to the verdict is a separate design decision. Testing chooses or generates runs; a monitor can check observations from a test run or from ordinary use.
 
-## 1. Online: Check a withdrawal as it happens
+## Online: Check a withdrawal as it happens
 
 An account starts at 100 dollars of monies. Withdrawing 30 should leave 70 monies. Leaving 69 is wrong even though the balance is nonnegative. We need three different claims:
 
@@ -213,7 +213,7 @@ Starting with a model and selecting calls to exercise is **model-based testing**
 
 A matching replay is evidence about that run at the points you observed. It does not cover duplicates, storage wraparound, or overlapping calls unless you exercise those cases and the model describes them. A refinement proof would establish a correspondence for all executions covered by its assumptions, rather than comparing a selected set of runs.
 
-## 2. Offline: Replay a resource lifecycle
+## Offline: Replay a resource lifecycle
 
 Each operation may succeed locally while the session as a whole is wrong. A file can be opened, used successfully, and never closed. To check this policy we need a history, not just the latest return value.
 
@@ -425,7 +425,7 @@ The CLI returns a nonzero status for a reported violation. A zero status for an 
 
 An end-of-file is not evidence that the program finished. `end()` means we've declared the observation complete for this property; that's why the code doesn't call it on an ordinary prefix. An unbounded eventuality such as `Open(A) ~> Close(A)` can fail along an infinite behavior. In the previous chapter TLC could describe an infinite counterexample with a loop. A runtime monitor cannot conclude that a finite wait will continue forever. These descriptions of evidence aren't a claim that PyContract implements a particular three-valued temporal logic.
 
-## 3. A deadline makes waiting observable
+## A deadline makes waiting observable
 
 “Every request eventually gets a response” and “every request gets a response **within five seconds**” differ even on a finite observation. With an inclusive deadline, a request at time 0 can still succeed at time 5. If you know the complete record up through time 6, absence of a timely response now constitutes a violation. A later response doesn't erase it.
 
@@ -530,7 +530,7 @@ if __name__ == "__main__":
 
 The first two responses meet the deadline; the third is late. With only `Clock(3)`, A is pending; with `Clock(6)`, the deadline has been missed. In the interleaved trace, B meets its own deadline and A's late reply doesn't clear the recorded violation. With no later event at all the monitor can't tell whether time has advanced. A production online monitor may need a timer callback; a post-hoc one may need a trusted end-of-window record. If a timely response can arrive *at the observer* after a clock event, this example's completeness assumption fails. Define whether your deadline refers to occurrence or reception and how you know all earlier events have arrived before deciding.
 
-## 4. Return to the microwave: What did we actually measure?
+## Return to the microwave: What did we actually measure?
 
 Checking that `Cancel` sets the controller's heating flag to off is an online **operation contract**. An offline **trace monitor** can instead check every observed door/heating pair, and remember whether observed heating has yet to stop. Neither can infer physical behavior from commands alone.
 
