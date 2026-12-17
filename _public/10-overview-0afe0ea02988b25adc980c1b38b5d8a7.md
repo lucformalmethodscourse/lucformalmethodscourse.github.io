@@ -147,6 +147,8 @@ By the end of the course, you should be able to:
 
 ## How the course fits together
 
+The **microwave controller** is our main running example: what can evidence about the controller tell us about safety, and what still needs to be checked on the appliance? A **build system** gives us a complementary question: even if its dependency graph has no cycles, can the scheduler start a task too early? The **bounded FIFO queue** is a smaller example that links tests, a relational specification, and operation contracts: when a full queue rejects an offer, how do we know it kept the original items in order?
+
 The {ref}`chapter-softwareengineering` chapter situates verification in the development process, {ref}`chapter-logic` supplies the language of predicates and logical reasoning, and {ref}`chapter-testing` connects precise properties to executable tests. You'll use Lean to build on the logic foundations in the chapter on {ref}`chapter-theoremproving`. The {ref}`chapter-specification` chapter introduces Alloy through resource sharing and exclusive ownership, continues with dependency-graph histories, and develops a bounded FIFO queue as an extended case study. The chapter on {ref}`chapter-modelchecking` develops the microwave example and moves on to transactional and concurrent systems. The {ref}`chapter-rtverification` chapter covers executable contracts with `icontract` and offline event-stream monitoring with PyContract, with TeSSLa available as optional timed-stream exploration. See {ref}`appendix-software` for setup resources.
 
 The {ref}`chapter-summary` revisits the learning outcomes and shows how to choose and combine methods based on the evidence you need.

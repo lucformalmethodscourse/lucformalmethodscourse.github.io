@@ -120,6 +120,22 @@ Returning `false` is only half of the rejection rule. For example, if the queue 
 
 **Try it:** “Removing an item from an empty queue should fail.” Write two reasonable interpretations. What would the caller observe under each one, and what would happen to the queue?
 
+### Separate controller requirements from appliance requirements
+
+“The microwave must not heat with its door open” is a requirement on the appliance. The controller can satisfy a related rule about its *command* without establishing that the heater obeys it. Keep the two claims separate when deciding what evidence to gather.
+
+| Kind of claim | Example |
+|---|---|
+| State invariant | If the controller's door state is open, its heating command must be off. |
+| Operation behavior | Start with the door open is a valid request that the controller must reject without changing state. |
+| Required functionality | A Start request that meets the enabling conditions must turn the heating command on. Always rejecting Start preserves door safety but fails this requirement. |
+| Progress | Once the heating command turns on, it must eventually turn off under the stated assumptions about timer events. |
+| Physical safety | The appliance must not heat while the physical door is open. A command log alone cannot establish this. |
+
+A contract can check whether the implementation met an obligation on a particular call. The controller still has to enforce its Start guard when those checks are disabled. A test can exercise the guard; a monitor can inspect recorded observations of it. Neither is a substitute for implementing it.
+
+One way to make these checks easier is to put the transition rules in a *functional core*: given a state and a requested action, compute the next state and the outcome without reading the terminal or writing a log. A thin *imperative shell* reads requests, applies the result, and sends information to the display and the trace recorder. Tests can exercise the transition rules without either adapter. The display and the trace are observations of the controller, not the controller itself.
+
 ## The software supply chain
 
 The software supply chain encompasses all the steps and components involved in

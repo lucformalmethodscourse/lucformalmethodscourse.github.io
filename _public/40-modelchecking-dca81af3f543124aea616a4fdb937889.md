@@ -250,12 +250,12 @@ Last step of the first safety counterexample. A guard on `Start` can rule out th
 :label: fig-microwave-unsafe-opening
 :caption: Second door-safety counterexample
 
-┌──────────────┐               ┌──────────────┐
-│ Door: Closed │               │ Door: Open   │
+┌──────────────┐                ┌──────────────┐
+│ Door: Closed │                │ Door: Open   │
 │ Heat: On     │ ── OpenDoor ─▶ │ Heat: On     │
-│ Time: 1      │               │ Time: 1      │
-└──────────────┘               └──────────────┘
-                                     UNSAFE
+│ Time: 1      │                │ Time: 1      │
+└──────────────┘                └──────────────┘
+                                    UNSAFE
 ```
 
 Last step of the second safety counterexample. Guarding `Start` does not change the effect of `OpenDoor`. Adapted from Figure 6 of the [FIE 2024 paper](https://arxiv.org/abs/2407.21152).

@@ -330,7 +330,7 @@ Use [the two paths through the test](#fig-stateful-reference-model) to predict w
 
 The queue and the list model receive the same actions in the same order. The reference model computes its own state and responses, without inspecting the implementation's private state or using its responses as inputs.
 
-Unlike the string generator, this one builds lists of actions using a named `@Provide` method. The test compares responses at each step. The generator samples histories of up to 20 actions, with offered values from 0 through 9, and shrinking can remove actions or simplify their values. The code below is a complete `BoundedQueueTest.java` for a Java 17 or newer test project with jqwik and the JUnit Jupiter API.
+Unlike the string generator, this one builds lists of actions using a named `@Provide` method. The test compares responses at each step. The generator samples histories of up to 20 actions, with offered values from 0 through 9, and shrinking can remove actions or simplify their values. The code below is a complete `BoundedQueueTest.java` for a Java 21 or newer test project with jqwik and the JUnit Jupiter API.
 
 ```java
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -446,7 +446,7 @@ Notice that the property compares *responses*, not private fields. A bug that si
 
 An operation that cannot complete can still behave correctly. The full-queue test passes when `offer` returns `false` **and** preserves the existing items. An unexpected exception, a successful fourth offer, or a changed poll result would instead fail the test.
 
-When the interface promises an exception, check the specified type and keep the check focused on the one call expected to throw. For example, Java's [`Queue.remove()`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Queue.html#remove()) throws `NoSuchElementException` on an empty queue, whereas `poll()` returns `null`. This standalone `QueueExceptionTest.java` uses jqwik and the JUnit Jupiter API without changing the teaching queue's `poll()` contract.
+When the interface promises an exception, check the specified type and keep the check focused on the one call expected to throw. For example, Java's [`Queue.remove()`](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Queue.html#remove()) throws `NoSuchElementException` on an empty queue, whereas `poll()` returns `null`. This standalone `QueueExceptionTest.java` uses jqwik and the JUnit Jupiter API without changing the teaching queue's `poll()` contract.
 
 ```java
 import static org.junit.jupiter.api.Assertions.assertThrows;
