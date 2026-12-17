@@ -2,9 +2,31 @@
 
 *From Requirements to Evidence*
 
+[![Figshare DOI: 10.6084/m9.figshare.35353159](https://img.shields.io/badge/DOI-10.6084%2Fm9.figshare.35353159-blue)](https://doi.org/10.6084/m9.figshare.35353159)
+[![GitHub Pages](https://github.com/lucformalmethodscourse/lucformalmethodscourse.github.io/actions/workflows/main.yml/badge.svg)](https://github.com/lucformalmethodscourse/lucformalmethodscourse.github.io/actions/workflows/main.yml)
+[![Release PDF](https://github.com/lucformalmethodscourse/lucformalmethodscourse.github.io/actions/workflows/pdf.yml/badge.svg)](https://github.com/lucformalmethodscourse/lucformalmethodscourse.github.io/actions/workflows/pdf.yml)
+
 [Read the open textbook](https://lucformalmethodscourse.github.io/) by [Konstantin Läufer](https://laufer.cs.luc.edu/). It grew out of COMP 335/435: Formal Methods in Software Engineering at [Loyola University Chicago](https://www.luc.edu/).
 
-The Spring 2027 edition is continuously updated.
+[Archived PDF on Figshare](https://doi.org/10.6084/m9.figshare.35353159) · [Latest GitHub release](https://github.com/lucformalmethodscourse/lucformalmethodscourse.github.io/releases/latest)
+
+## How to cite this book
+
+Läufer, Konstantin. *Formal Methods for Software Engineers: From Requirements to Evidence*. Spring 2027 edition. Figshare, December 2026. DOI: [10.6084/m9.figshare.35353159](https://doi.org/10.6084/m9.figshare.35353159).
+
+```bibtex
+@book{laufer2026formal,
+  author    = {Läufer, Konstantin},
+  title     = {Formal Methods for Software Engineers:
+               From Requirements to Evidence},
+  edition   = {Spring 2027},
+  publisher = {Figshare},
+  year      = {2026},
+  month     = dec,
+  doi       = {10.6084/m9.figshare.35353159},
+  url       = {https://doi.org/10.6084/m9.figshare.35353159}
+}
+```
 
 ## Licensing
 
@@ -15,9 +37,6 @@ The Spring 2027 edition is continuously updated.
 When sharing or adapting these materials, credit Konstantin Läufer, link to the [book](https://lucformalmethodscourse.github.io/) and the [CC BY 4.0 license](https://creativecommons.org/licenses/by/4.0/), and indicate any changes. Previously distributed MIT-licensed versions retain their original terms.
 
 ## Build the book
-
-[![GitHub Pages](https://github.com/lucformalmethodscourse/lucformalmethodscourse.github.io/actions/workflows/main.yml/badge.svg)](https://github.com/lucformalmethodscourse/lucformalmethodscourse.github.io/actions/workflows/main.yml)
-[![Release PDF](https://github.com/lucformalmethodscourse/lucformalmethodscourse.github.io/actions/workflows/pdf.yml/badge.svg)](https://github.com/lucformalmethodscourse/lucformalmethodscourse.github.io/actions/workflows/pdf.yml)
 
 GitHub Actions builds the HTML site and the PDF independently. A PDF build failure remains visible in the Release PDF workflow but does not block deployment to GitHub Pages. Only version tags publish a PDF to GitHub Releases.
 

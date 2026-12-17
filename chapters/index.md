@@ -104,12 +104,31 @@ This book combines original writing and programming with assistance from OpenAI 
 
 We may also share selected prompts and analyses. See [related work on ChatGPT and systems programming](https://figshare.com/articles/preprint/Conversations_with_ChatGPT_about_C_Programming_An_Ongoing_Study/22257274). If you spot an error in the book or an example, please [open an issue](https://github.com/lucformalmethodscourse/lucformalmethodscourse.github.io/issues).
 
-## How to cite this book
-
-Läufer, Konstantin. *Formal Methods for Software Engineers: From Requirements to Evidence*. Spring 2027 edition. Loyola University Chicago. [Online edition](https://lucformalmethodscourse.github.io/).
-
 ## Reusing these materials
 
 You may share and adapt the original textbook content, exercises, and diagrams under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit Konstantin Läufer, link to [this book](https://lucformalmethodscourse.github.io/) and the license, and indicate any changes.
 
 The [MIT License](https://opensource.org/license/mit) covers original code examples and formal specifications, including those embedded in the book, as well as build scripts and infrastructure. Third-party materials retain their respective licenses.
+
+### How to cite this book
+
+Läufer, Konstantin. *Formal Methods for Software Engineers: From Requirements to Evidence*. Spring 2027 edition. Figshare, December 2026.
+
+<!-- Keep the reserved DOI as text so MyST does not fetch citation metadata before publication. -->
+DOI: `10.6084/m9.figshare.35353159`
+
+For updates, see the [online edition](https://lucformalmethodscourse.github.io/).
+
+```bibtex
+@book{laufer2026formal,
+  author    = {Läufer, Konstantin},
+  title     = {Formal Methods for Software Engineers:
+               From Requirements to Evidence},
+  edition   = {Spring 2027},
+  publisher = {Figshare},
+  year      = {2026},
+  month     = dec,
+  doi       = {10.6084/m9.figshare.35353159},
+  url       = {https://doi.org/10.6084/m9.figshare.35353159}
+}
+```

@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this textbook, please cite the archived edition below."
+title: "Formal Methods for Software Engineers: From Requirements to Evidence"
+authors:
+  - family-names: Läufer
+    given-names: Konstantin
+    affiliation: Loyola University Chicago
+    orcid: https://orcid.org/0000-0002-7548-0876
+doi: 10.6084/m9.figshare.35353159
+url: https://lucformalmethodscourse.github.io/
+repository-code: https://github.com/lucformalmethodscourse/lucformalmethodscourse.github.io
+preferred-citation:
+  type: book
+  title: "Formal Methods for Software Engineers: From Requirements to Evidence"
+  authors:
+    - family-names: Läufer
+      given-names: Konstantin
+      affiliation: Loyola University Chicago
+      orcid: https://orcid.org/0000-0002-7548-0876
+  edition: Spring 2027
+  publisher:
+    name: Figshare
+  year: 2026
+  month: 12
+  doi: 10.6084/m9.figshare.35353159
+  url: https://doi.org/10.6084/m9.figshare.35353159
