@@ -203,14 +203,25 @@ Run the configurations in order. Before reading the results below, write down wh
 2. **Repair the model.** After guarding `Start`, can an action other than `Start` still lead to the same unsafe state? Predict the first bad transition and compare it with TLC's trace.
 3. **Check progress.** With both door-safety repairs enabled, what prevents the system from staying in a safe heating state forever? Predict whether that answer changes when the configuration assumes weak fairness of `Tick`.
 
+Use these configuration files in the same order as the rows below:
+
+```text
+Microwave.cfg
+Microwave_1_Checked.cfg
+Microwave_2_PartiallySafe.cfg
+Microwave_3_Safe.cfg
+Microwave_4_Stuttering.cfg
+Microwave_5_Live.cfg
+```
+
 | Run | What changed? | Observed TLC result |
 |---|---|---|
-| `Microwave.cfg` | Select `TypeOK`, neither repair enabled | No error; door safety wasn't checked |
-| `Microwave_1_Checked.cfg` | Also check `DoorSafety` | `Start` with door open violates it |
-| `Microwave_2_PartiallySafe.cfg` | Guard `Start` with a closed door | Opening the door while heating still violates it |
-| `Microwave_3_Safe.cfg` | Also turn heat off in `OpenDoor` | Door safety holds in this finite model |
-| `Microwave_4_Stuttering.cfg` | Also check `HeatLiveness` | Heating can continue forever |
-| `Microwave_5_Live.cfg` | Check the same properties under `FairSpec` | Both properties hold in this finite model under weak fairness of `Tick` |
+| Baseline | Select `TypeOK`, neither repair enabled | No error; door safety wasn't checked |
+| 1. Checked | Also check `DoorSafety` | `Start` with door open violates it |
+| 2. PartiallySafe | Guard `Start` with a closed door | Opening the door while heating still violates it |
+| 3. Safe | Also turn heat off in `OpenDoor` | Door safety holds in this finite model |
+| 4. Stuttering | Also check `HeatLiveness` | Heating can continue forever |
+| 5. Live | Check the same properties under `FairSpec` | Both properties hold in this finite model under weak fairness of `Tick` |
 
 For the first run, `open`, `on`, and `1` are individually legal values. **The combination is the problem.** The TLA+ version of the [door-safety property](#prop-door-safety-condition) is `DoorSafety == door = OPEN => radiation = OFF`. Checking it as an [invariant](#def-invariant) exposes the missing start guard. Before you run the next configuration, predict the alternative way to reach the same unsafe combination.
 

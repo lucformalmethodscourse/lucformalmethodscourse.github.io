@@ -2,7 +2,7 @@
 
 # Appendix: Course Syllabus
 
-This appendix is based on the most recent syllabus for this course; for the most current version, please refer to the official [LUC Syllabus Library](https://luc.simplesyllabus.com/).
+This appendix is based on the most recent syllabus for this course and subject to change for upcoming sections; for the most current version, please refer to the official [LUC Syllabus Library](https://luc.simplesyllabus.com/).
 
 **Course: COMP 335/435 Formal Methods in Software Engineering**
 
