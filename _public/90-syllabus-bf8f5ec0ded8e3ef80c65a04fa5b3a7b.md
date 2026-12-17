@@ -1,8 +1,10 @@
 (appendix-syllabi)=
 
-# Appendix: Course Syllabus
+# Appendix: Sample Syllabus
 
-This appendix is based on the most recent syllabus for this course and subject to change for upcoming sections; for the most current version, please refer to the official [LUC Syllabus Library](https://luc.simplesyllabus.com/).
+This sample syllabus illustrates how *Formal Methods for Software Engineers* can be used in a combined undergraduate and graduate course. It is based on COMP 335/435: Formal Methods in Software Engineering at Loyola University Chicago. Instructors are welcome to adapt it to their own courses.
+
+Students enrolled at Loyola should consult the official [LUC Syllabus Library](https://luc.simplesyllabus.com/) for the syllabus applicable to their section.
 
 **Course: COMP 335/435 Formal Methods in Software Engineering**
 

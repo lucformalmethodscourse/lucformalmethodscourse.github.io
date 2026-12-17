@@ -1,27 +1,34 @@
 ---
+subtitle: From Requirements to Evidence
 numbering:
   title: false
 ---
 
-# Lecture Notes: Formal Methods
+# Formal Methods for Software Engineers
 
-COMP 335/435
-| [Department of Computer Science](http://luc.edu/cs)
-| [Loyola University Chicago](http://luc.edu)
+**[Konstantin Läufer](https://laufer.cs.luc.edu/)**
 
-You have reached the home of the Formal Methods course (COMP 335/435) in the Computer Science Department of Loyola University Chicago.
-This version of the course is normally taught by [Konstantin Läufer](https://laufer.cs.luc.edu).
+[Department of Computer Science](https://www.luc.edu/cs/) · [Loyola University Chicago](https://www.luc.edu/)
+
+<!-- Start of PDF preface excerpt -->
+
+[ORCID](https://orcid.org/0000-0002-7548-0876) · [GitHub](https://github.com/klaeufer) · [Google Scholar](https://scholar.google.com/citations?user=Rs0f%5FnMAAAAJ)
 
 *Welcome! Willkumme! ¡Bienvenidos/as! Benvenuti/e!*
 
+**How do we know our software works?**
+
+This open textbook introduces formal methods as practical tools for software engineers. You'll learn to turn requirements into precise properties, gather evidence about whether software satisfies them, and explain what that evidence leaves open.
+
+The book grew out of COMP 335/435: Formal Methods in Software Engineering at Loyola University Chicago. It is written for advanced undergraduate and graduate students, practicing software engineers, and independent learners with a background in programming and discrete mathematics.
+
 ```{tip}
-Current edition for Spring 2027 (continuously updated; see repository for latest version).
-Your contributions are *highly welcome!*
+**Spring 2027 Edition.** This open textbook is continuously updated. Contributions, corrections, and suggestions are welcome.
 Please submit [issues](https://github.com/lucformalmethodscourse/lucformalmethodscourse.github.io/issues)
 and [pull requests](https://github.com/lucformalmethodscourse/lucformalmethodscourse.github.io/pulls).
 ```
 
-## Why take this course?
+## Why study formal methods?
 
 **Your program passes every test you've written. What might you still have missed?**
 
@@ -53,7 +60,7 @@ Along the way, you'll build on discrete mathematics and use these techniques alo
 
 Whether you build web services, embedded systems, or software with an AI assistant, you'll learn to ask: **What exactly must be true, and how do I know it is?** You'll practice choosing evidence that fits the question and explaining what that evidence leaves open.
 
-If you've ever shipped code and wondered “but what did I miss?”, **this course gives you better tools than hope.** As Ignatian engineers, we have a responsibility to consider who depends on our software, what could go wrong, and what evidence of correctness those people deserve.
+If you've ever shipped code and wondered “but what did I miss?”, **this book gives you better tools than hope.** As Ignatian engineers, we have a responsibility to consider who depends on our software, what could go wrong, and what evidence of correctness those people deserve.
 
 ### Go further with undergraduate research
 
@@ -61,10 +68,10 @@ Curious how formal methods and AI meet in practice? Our [AI4FM project](https://
 
 ### Where to begin
 
-- Start with the {ref}`chapter-overview` for the concepts, learning outcomes, and course roadmap.
+- Start with the {ref}`chapter-overview` for the concepts, learning outcomes, and a roadmap through the book.
 - Revisit the {ref}`chapter-summary` to compare methods and see how they work together.
 - See {ref}`appendix-software` for setup options.
-- Consult {ref}`appendix-syllabi` for the most recent syllabus in this repository.
+- Consult {ref}`appendix-syllabi` for an example of how to use the book in a combined undergraduate and graduate course.
 
 ## Build status and repository
 
@@ -93,12 +100,35 @@ Releases
 
 ## AI Disclosure
 
-These notes combine original writing and programming with assistance from OpenAI and Gemini models. AI assistance is not a verification step. Where examples include build configurations or tests, those artifacts let readers reproduce the corresponding checks.
+This book combines original writing and programming with assistance from OpenAI and Gemini models. AI assistance is not a verification step. Where examples include build configurations or tests, those artifacts let readers reproduce the corresponding checks.
 
-We may also share selected prompts and analyses. See [related work on ChatGPT and systems programming](https://figshare.com/articles/preprint/Conversations_with_ChatGPT_about_C_Programming_An_Ongoing_Study/22257274). If you spot an error in the notes or an example, please [open an issue](https://github.com/lucformalmethodscourse/lucformalmethodscourse.github.io/issues).
+We may also share selected prompts and analyses. See [related work on ChatGPT and systems programming](https://figshare.com/articles/preprint/Conversations_with_ChatGPT_about_C_Programming_An_Ongoing_Study/22257274). If you spot an error in the book or an example, please [open an issue](https://github.com/lucformalmethodscourse/lucformalmethodscourse.github.io/issues).
 
 ## Reusing these materials
 
-You may share and adapt the original lecture notes, exercises, and diagrams under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit Konstantin Läufer, link to [these course notes](https://lucformalmethodscourse.github.io/) and the license, and indicate any changes.
+You may share and adapt the original textbook content, exercises, and diagrams under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit Konstantin Läufer, link to [this book](https://lucformalmethodscourse.github.io/) and the license, and indicate any changes.
 
-The [MIT License](https://opensource.org/license/mit) covers original code examples and formal specifications, including those embedded in the notes, as well as build scripts and infrastructure. Third-party materials retain their respective licenses.
+The [MIT License](https://opensource.org/license/mit) covers original code examples and formal specifications, including those embedded in the book, as well as build scripts and infrastructure. Third-party materials retain their respective licenses.
+
+### How to cite this book
+
+Läufer, Konstantin. *Formal Methods for Software Engineers: From Requirements to Evidence*. Spring 2027 edition. Figshare, December 2026.
+
+<!-- Keep the reserved DOI as text so MyST does not fetch citation metadata before publication. -->
+DOI: `10.6084/m9.figshare.35353159`
+
+For updates, see the [online edition](https://lucformalmethodscourse.github.io/).
+
+```bibtex
+@book{laufer2026formal,
+  author    = {Läufer, Konstantin},
+  title     = {Formal Methods for Software Engineers:
+               From Requirements to Evidence},
+  edition   = {Spring 2027},
+  publisher = {Figshare},
+  year      = {2026},
+  month     = dec,
+  doi       = {10.6084/m9.figshare.35353159},
+  url       = {https://doi.org/10.6084/m9.figshare.35353159}
+}
+```
