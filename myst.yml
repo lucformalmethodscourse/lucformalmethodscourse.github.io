@@ -5,10 +5,17 @@ project:
   subtitle: "From Requirements to Evidence"
   authors:
     - name: Konstantin Läufer
-      affiliation: Loyola University Chicago
       orcid: 0000-0002-7548-0876
       url: https://laufer.cs.luc.edu/
       github: klaeufer
+      note: "Google Scholar: https://scholar.google.com/citations?user=Rs0f_nMAAAAJ"
+      affiliations:
+        - institution: Loyola University Chicago
+          department: Department of Computer Science
+          city: Chicago
+          state: IL
+          country: USA
+          ror: https://ror.org/04b6x2g63
   toc:
     - file: chapters/index.md
     - pattern: 'chapters/*.md'
