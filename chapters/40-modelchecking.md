@@ -8,7 +8,7 @@ All three questions are about **choices over time**. The player chooses a move, 
 
 The progression from puzzles through appliances to concurrency adapts our [FIE 2024 paper](https://arxiv.org/abs/2407.21152) and [presentation](https://figshare.com/articles/presentation/WIP_An_Engaging_Undergraduate_Intro_to_Model_Checking_in_Software_Engineering_Using_TLA_sup_sup_/27226500). In each investigation, predict a result, run the checker, read the trace, and then decide what needs to change: the model, the property, or an assumption. By the end, you'll be able to build a small state machine, distinguish reachability from safety and progress, and explain what a completed check establishes.
 
-## 1. Puzzles: find a path to a goal
+## Puzzles: find a path to a goal
 
 ### The water jugs
 
@@ -125,7 +125,7 @@ Use the course's [farmer, fox, goose, and beans model](https://github.com/lucfor
 
 Submit both configurations and explain how changing `Next` changed the question. For a puzzle that introduces a finite resource, try the [bridge and flashlight](https://github.com/lucformalmethodscourse/rivercrossing-tla); for a different state representation, try [Towers of Hanoi](https://github.com/lucformalmethodscourse/hanoisimple-tla).
 
-## 2. Event-based systems: one second in the life of a microwave
+## Event-based systems: one second in the life of a microwave
 
 In a puzzle we look for one good path. In an appliance we don't get to choose which button the user presses or when they open the door. **A single bad path is now the bug.** This is the microwave from the {ref}`chapter-overview` and the central case study of the FIE presentation.
 
@@ -318,7 +318,7 @@ If unsold tickets are worth 20 dollars of monies, the bank has \$5, and a passen
 
 For a medical-device-inspired exercise, distinguish an active fault from acknowledgment of its alarm. Model `RaiseFault`, `Acknowledge`, and `ClearFault`. Can a button press silence an unresolved fault? Can an alarm remain unacknowledged forever? Explain which assumptions concern the operator. This is an abstract exercise in event logic, not evidence about a real device.
 
-## 3. Concurrent systems: can two increments add up to one?
+## Concurrent systems: can two increments add up to one?
 
 A shared counter starts at zero. Two threads each increment it once. If each increment is atomic, the answer after both finish is two. But what if the scheduler can switch threads between reading and writing? Draw each thread's control flow as `fetch → store → done`. Each thread has a private snapshot; `shared` belongs to both. The global next step can come from **any** enabled thread.
 
@@ -434,7 +434,7 @@ Build on the queue from {ref}`chapter-testing` and {ref}`chapter-specification`.
 - Find a useful trace with overlapping work on both printers. Include a trace that fills the buffer and later drains it. What assumption makes a blocked producer try again?
 - Don't use “the queue eventually becomes empty” as termination: it's empty initially. Require all expected jobs to have been submitted and completed, the queue empty, and neither printer busy. Check this separately from conservation, and justify the fairness assumptions you use.
 
-## 4. Distributed systems: what if the acknowledgment is lost?
+## Distributed systems: what if the acknowledgment is lost?
 
 A sender transmits message `M`. The receiver delivers it and sends an acknowledgment. If the acknowledgment is lost, the sender retries. The receiver sees `M` again: is it new work or another copy of work already done? Unlike a thread reading shared memory, the sender can't inspect the receiver's private delivery record.
 
