@@ -56,6 +56,12 @@ Whether you build web services, embedded systems, or software with an AI assista
 
 If you've ever shipped code and wondered “but what did I miss?”, **this book gives you better tools than hope.** As Ignatian engineers, we have a responsibility to consider who depends on our software, what could go wrong, and what evidence of correctness those people deserve.
 
+### How we use languages and tools
+
+Java is our primary implementation language: the goal is to test, specify, and observe the same statically typed program rather than rewrite it for each method. Python is a good fit for analysis tools such as monitors that read recorded executions. Lean, Alloy, and TLA+ let us reason about mathematical models of those systems.
+
+Focus on the requirement, the behavior under investigation, and what the evidence lets you conclude. You don't need to learn how to build a terminal interface, configure a logger, or set up build automation to complete the core exercises.
+
 ### Go further with undergraduate research
 
 Curious how formal methods and AI meet in practice? Our [AI4FM project](https://ai4fm.cs.luc.edu/) studies how language models can help people write and check formal specifications. Undergraduate and graduate students contribute to the research, and you don't need prior formal methods experience to get involved.
@@ -109,7 +115,7 @@ The [MIT License](https://opensource.org/license/mit) covers original code examp
 Läufer, Konstantin. *Formal Methods for Software Engineers: From Requirements to Evidence*. Spring 2027 edition. Figshare, December 2026.
 
 <!-- Keep the reserved DOI as text so MyST does not fetch citation metadata before publication. -->
-DOI: [`10.6084/m9.figshare.35353159`](https://doi.org/10.6084/m9.figshare.35353159)
+DOI: `10.6084/m9.figshare.35353159`
 
 For updates, see the [online edition](https://lucformalmethodscourse.github.io/).
 

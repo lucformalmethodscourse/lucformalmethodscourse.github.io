@@ -116,6 +116,8 @@ A **set** collects distinct elements. We write $s \in S$ when $s$ belongs to $S$
 
 A **transition relation** $\operatorname{Step} \subseteq S \times S$ relates a state to its permitted successors. It need not be a function: from the same state, the user could press Cancel or open the door. Think of the states as nodes and the transitions as directed edges. The **transitive closure** $\operatorname{Step}^{+}$ relates states connected by one or more steps, whether or not a single edge connects them. The **reflexive transitive closure** $\operatorname{Step}^{*}$ also allows zero steps. If $I$ is the set of initial states, then $s$ is reachable exactly when $(i,s) \in \operatorname{Step}^{*}$ for some $i \in I$. The zero-step case makes every initial state reachable.
 
+A deterministic controller can still be described by a function if we include the requested action in the input: $\operatorname{step}: S \times A \to S \times R$, where $A$ is the set of requests and $R$ is the set of outcomes. A rejected Start can return the same state and a rejection outcome. A relation that records only permitted state pairs leaves out both which request occurred and what the caller was told.
+
 Before looking at [the three relations](#fig-relation-closures), suppose Compile directly needs GenerateSources and GenerateSources directly needs ReadSchema. Does Compile need ReadSchema directly or only indirectly? Which closure relates Compile to itself even though there is no cycle?
 
 ```{code} text
@@ -137,11 +139,15 @@ R*: also include all three zero-step pairs
 
 The direct dependency relation $R$ has two edges. The dotted connector adds the pair from Compile to ReadSchema to both closures. Only $R^*$ also includes a zero-step pair from each task to itself; these are not direct self-dependencies.
 
+The arrows mean *depends on*, not *executes before*. ReadSchema must finish before GenerateSources, which must finish before Compile. The graph states the ordering constraint; it does not establish that a scheduler obeys it.
+
 Relations describe both the ownership examples in {ref}`chapter-specification` and the possible next states studied in {ref}`chapter-modelchecking`. In each case, the relation records what the model allows, not necessarily what a real program does.
 
 ## Proving an invariant by induction
 
 The truth table tells us which microwave states are unsafe. How can we show that none of them is reachable?
+
+For this proof, we can *project* a richer controller state onto just its door state and heating command: different countdown values then map to the same abstract state. Those two fields suffice to state the controller's door-safety rule, but the proof still needs a model of how they change. This projection cannot tell us how much time remains, what a display shows, or whether the appliance is physically heating.
 
 :::{proof:definition} Invariant
 :label: def-invariant
