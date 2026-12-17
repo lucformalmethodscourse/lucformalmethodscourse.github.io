@@ -1,18 +1,20 @@
-# COMP 335/435: Formal Methods in Software Engineering
+# Formal Methods for Software Engineers
 
-[Lecture notes](https://lucformalmethodscourse.github.io/) for COMP 335/435 at [Loyola University Chicago](https://luc.edu), taught by [Konstantin Läufer](https://github.com/klaeufer). The course focuses on formal methods for contemporary software engineering practice.
+*From Requirements to Evidence*
 
-The notes are under construction for spring 2027.
+[Read the open textbook](https://lucformalmethodscourse.github.io/) by [Konstantin Läufer](https://laufer.cs.luc.edu/). It grew out of COMP 335/435: Formal Methods in Software Engineering at [Loyola University Chicago](https://www.luc.edu/).
+
+The Spring 2027 edition is continuously updated.
 
 ## Licensing
 
-- [CC BY 4.0](LICENSES/CC-BY-4.0.txt) covers the original lecture notes, exercises, diagrams, and other course materials.
-- [MIT](LICENSES/MIT.txt) covers original code examples and formal specifications, including those embedded in the notes, along with build scripts and infrastructure.
+- [CC BY 4.0](LICENSES/CC-BY-4.0.txt) covers the original textbook content, exercises, diagrams, and other course materials.
+- [MIT](LICENSES/MIT.txt) covers original code examples and formal specifications, including those embedded in the book, along with build scripts and infrastructure.
 - Third-party materials retain their respective licenses.
 
-When sharing or adapting the course materials, credit Konstantin Läufer, link to the [course](https://lucformalmethodscourse.github.io/) and the [CC BY 4.0 license](https://creativecommons.org/licenses/by/4.0/), and indicate any changes. Previously distributed MIT-licensed versions retain their original terms.
+When sharing or adapting these materials, credit Konstantin Läufer, link to the [book](https://lucformalmethodscourse.github.io/) and the [CC BY 4.0 license](https://creativecommons.org/licenses/by/4.0/), and indicate any changes. Previously distributed MIT-licensed versions retain their original terms.
 
-## Build the course
+## Build the book
 
 [![GitHub Pages](https://github.com/lucformalmethodscourse/lucformalmethodscourse.github.io/actions/workflows/main.yml/badge.svg)](https://github.com/lucformalmethodscourse/lucformalmethodscourse.github.io/actions/workflows/main.yml)
 [![Release PDF](https://github.com/lucformalmethodscourse/lucformalmethodscourse.github.io/actions/workflows/pdf.yml/badge.svg)](https://github.com/lucformalmethodscourse/lucformalmethodscourse.github.io/actions/workflows/pdf.yml)

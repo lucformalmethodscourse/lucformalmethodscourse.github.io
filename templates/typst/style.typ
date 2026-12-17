@@ -29,6 +29,8 @@
   title: "Book Title",
   subtitle: none,
   authors: "Your name",
+  author-url: none,
+  affiliation: none,
   cover: none,            // <— path to cover "images/cover.png"
   cover_width: 12cm,    
   coverposition: 1cm,
@@ -62,6 +64,12 @@
   // The book's content.
   body
 ) = {
+
+  // Keep the PDF metadata textual even when the printed byline is a link.
+  set document(
+    title: if subtitle == none { title } else { title + ": " + subtitle },
+    author: authors,
+  )
 
   set page(
     numbering: none,
@@ -105,8 +113,7 @@
   // Title, subtitle, 
   align(center, text(17pt, weight: "bold", fill: theme, title))
   if subtitle != none {
-    parbreak()
-    box(text(14pt, fill: gray.darken(30%), subtitle))
+    align(center, text(14pt, fill: gray.darken(30%), subtitle))
   }
 
     if cover != none {
@@ -114,15 +121,14 @@
       align(center, image((cover), width: cover_width))
     }
 
-  //author
+  // Keep the title-page byline separate from the preface's scholarly links.
   v(1em)
-
-  // authors in gray
   if authors != none {
-  place(bottom + right, 
-    text(12pt, fill: gray.darken(50%), authors)
-  )
-
+    let byline = if author-url != none { link(author-url, authors) } else { authors }
+    align(center, text(12pt, byline))
+  }
+  if affiliation != none {
+    align(center, text(11pt, fill: gray.darken(30%), affiliation))
   }
 
 

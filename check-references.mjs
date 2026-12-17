@@ -77,7 +77,7 @@ if (format === '--html') {
   if (rendered.length < keys.length) assert.match(html, new RegExp(`Show all ${keys.length} references`));
   assert.equal([...html.matchAll(/class="[^"]*\bmyst-bibliography-list\b/g)].length, 1, 'Expected one HTML bibliography');
   assert.doesNotMatch(read('_build/html/chapters/resources/index.html'), /id="cite-/, 'Duplicate bibliography in Additional Resources');
-  assert.match(html, /title="9 Summary"[\s\S]*?title="References"[\s\S]*?title="10 Appendix: Course Software"[\s\S]*?title="11 Appendix: Additional Resources"[\s\S]*?title="12 Appendix: Course Syllabus"/, 'References order or appendix numbering changed');
+  assert.match(html, /title="9 Summary"[\s\S]*?title="References"[\s\S]*?title="10 Appendix: Course Software"[\s\S]*?title="11 Appendix: Additional Resources"[\s\S]*?title="12 Appendix: Sample Syllabus"/, 'References order or appendix numbering changed');
 } else if (format === '--typst') {
   sameKeys(records(read('_build/typst/main.bib')).map(([, key]) => key), keys, 'Exported BibTeX keys');
   const book = read('_build/typst/formalmethods.typ');

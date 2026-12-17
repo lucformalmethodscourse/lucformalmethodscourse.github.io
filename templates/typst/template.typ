@@ -15,6 +15,12 @@
 // authors
 [# if doc.authors #]
   authors: "[# for author in doc.authors #][- author.name -][# if not loop.last #], [# endif #][# endfor #]",
+[# if doc.authors | length == 1 and doc.authors[0].url #]
+  author-url: "[-doc.authors[0].url-]",
+[# endif #]
+[# endif #]
+[# if doc.affiliations | length == 1 #]
+  affiliation: "[-doc.affiliations[0].name-]",
 [# endif #]
 
 

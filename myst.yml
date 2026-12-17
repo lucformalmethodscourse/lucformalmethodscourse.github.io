@@ -1,12 +1,14 @@
 version: 1
 
 project:
-  title: "COMP 335/435: Formal Methods"
-  subtitle: "Loyola University Chicago, Department of Computer Science"
+  title: "Formal Methods for Software Engineers"
+  subtitle: "From Requirements to Evidence"
   authors:
     - name: Konstantin Läufer
       affiliation: Loyola University Chicago
       orcid: 0000-0002-7548-0876
+      url: https://laufer.cs.luc.edu/
+      github: klaeufer
   toc:
     - file: chapters/index.md
     - pattern: 'chapters/*.md'

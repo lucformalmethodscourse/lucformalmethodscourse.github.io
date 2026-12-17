@@ -1,7 +1,7 @@
 # Preface
 
 ```{include} chapters/index.md
-:start-after: # Lecture Notes: Formal Methods
+:start-after: <!-- Start of PDF preface excerpt -->
 :end-before: ## Build status and repository
 ```
 
