@@ -11,11 +11,11 @@ In {ref}`chapter-modelchecking`, TLC explored the behaviors a model permits. **R
 | **Online:** executable contracts with `icontract` | At a call boundary, as part of the running program | Whether that checked invocation met its contract |
 | **Offline (post-hoc):** event replay with PyContract | After the program has recorded a trace | Whether that trace contains a violation or leaves obligations outstanding |
 
-These are deployment choices, not limits of the libraries. PyContract evaluates one event at a time; feed it live events and it can also run online. Conversely, recording events online doesn't mean you're checking them online. The path is **execution → instrumentation → observations → monitor → verdict**. A response to the verdict is a separate design decision. Testing chooses or generates runs; a monitor can check observations from a test run or from ordinary use.
+These are deployment choices, not limits of the libraries. PyContract evaluates one event at a time; feed it live events and it can also run online. Conversely, recording events online doesn't mean you're checking them online. The path is **execution** $\rightarrow$ **instrumentation** $\rightarrow$ **observations** $\rightarrow$ **monitor** $\rightarrow$ **verdict**. A response to the verdict is a separate design decision. Testing chooses or generates runs; a monitor can check observations from a test run or from ordinary use.
 
 ## 1. Online: Check a withdrawal as it happens
 
-An account starts at 100 monies. Withdrawing 30 should leave 70. Leaving 69 is wrong even though the balance is nonnegative. We need three different claims:
+An account starts at 100 dollars of monies. Withdrawing 30 should leave 70 monies. Leaving 69 is wrong even though the balance is nonnegative. We need three different claims:
 
 | Contract | When it applies | Requirement |
 |---|---|---|
