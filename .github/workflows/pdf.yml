@@ -41,6 +41,11 @@ jobs:
           echo "$bin" >> "$GITHUB_PATH"
           echo "TYPST_FONT_PATHS=$fonts" >> "$GITHUB_ENV"
 
+      - name: Install PDF validation tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils
+
       - name: Build the release PDF
         run: |
           typst fonts | grep -Fx JuliaMono
@@ -49,8 +54,6 @@ jobs:
 
       - name: Verify US Letter pages and the embedded release code font
         run: |
-          sudo apt-get update
-          sudo apt-get install -y poppler-utils
           export LC_ALL=C
           pdf=_build/typst/formalmethods.pdf
           pages=$(pdfinfo "$pdf" | awk '$1 == "Pages:" { print $2 }')

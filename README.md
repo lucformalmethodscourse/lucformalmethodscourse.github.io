@@ -29,7 +29,7 @@ node redirects.mjs
 
 The website is in `_build/html/`. MyST uses `chapters/index.md` as the home page and orders the other Markdown files in `chapters/` by filename. The syllabus appendix contains a copy of the most recent archived syllabus; the originals in `notes/syllabi/` are not part of the book. When adding a new syllabus to the archive, replace the copy in `chapters/90-syllabi.md` and update the syllabus redirects in `redirects.mjs`. The redirect script preserves links to the previous site. Fetch the full Git history and tags to display the latest reachable release in both formats.
 
-To build the PDF on macOS or Linux, put `typst` on `PATH` (CI uses Typst 0.14.2). No TeX installation is required. The PDF build uses whichever of these code fonts Typst can see, in this order: **JuliaMono → JuliaMono Nerd Font → DejaVu Sans Mono**. The first two are optional for local builds; Typst bundles DejaVu Sans Mono. CI installs JuliaMono 0.061 and checks that the release PDF embeds it.
+To build the PDF on macOS or Linux, put `typst` and Poppler's `pdftotext` on `PATH` (CI uses Typst 0.14.2). No TeX installation is required. The PDF build uses whichever of these code fonts Typst can see, in this order: **JuliaMono → JuliaMono Nerd Font → DejaVu Sans Mono**. JuliaMono is recommended; CI installs JuliaMono 0.061 and checks that the release PDF embeds it.
 
 To use either JuliaMono family, install it as a system font or set `TYPST_FONT_PATHS` to the directory containing its `.ttf` files. Run `typst fonts` to check discovery; the build also prints the ordered list it will use.
 
@@ -38,7 +38,7 @@ node build-pdf.mjs
 node check-references.mjs --typst
 ```
 
-The release file is `_build/typst/formalmethods.pdf`.
+The release file is `_build/typst/formalmethods.pdf`. Use `node build-pdf.mjs` rather than bare `myst build --typst`: the wrapper supplies the preferred fonts to MyST's Typst export, rejects Typst nonconvergence even if it emits a PDF, and checks the printed page numbers. DejaVu Sans Mono remains a fallback, but it can trigger nonconvergence; if it does, install JuliaMono and rebuild.
 To check the embedded fonts, run `pdffonts _build/typst/formalmethods.pdf` (from Poppler).
 Remove `_build/typst/` before rebuilding after a template change: MyST 1.15.0 can reuse previously copied template support files.
 
