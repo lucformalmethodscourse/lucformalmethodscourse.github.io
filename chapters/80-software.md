@@ -9,7 +9,7 @@
 | When | Install or obtain | What the build or script supplies |
 | --- | --- | --- |
 | Getting started | Git and an editor; VS Code is recommended | — |
-| Part I: {ref}`chapter-testing` | JDK 21 or newer (25 recommended); Gradle for the standalone setup | jqwik and the JUnit Jupiter assertion API |
+| Module 0: {ref}`chapter-testing` | JDK 21 or newer (25 recommended); Gradle for the standalone setup | jqwik and the JUnit Jupiter assertion API |
 | Module 1: {ref}`chapter-theoremproving` | Lean 4 through Elan; the Lean 4 extension for interactive work | — |
 | Module 2: {ref}`chapter-specification` | Alloy 6 Analyzer | — |
 | Module 3: {ref}`chapter-modelchecking` | Reuse Java; obtain the TLC JAR | — |
@@ -23,14 +23,14 @@ Install [Git](https://git-scm.com/install/) if `git --version` doesn't work in y
 
 The [course repositories](https://github.com/lucformalmethodscourse) are public; you don't need a GitHub account to read or clone them. When working from a repository, follow its README. If it includes the Gradle Wrapper (`gradlew`), as [hello-jqwik-gradle](https://github.com/lucformalmethodscourse/hello-jqwik-gradle) does, prefer `./gradlew test`. The wrapper uses the Gradle version specified by the repository and downloads it if needed, so you don't need a separate Gradle installation. For the standalone setup below, use the installed `gradle` command.
 
-## Part I: Software testing
+## Module 0: Software testing
 
 Install a JDK, not just a Java runtime: compiling the tests requires `javac`. The course setup requires **Java 21 or newer** and recommends **Java 25**. [Eclipse Temurin JDK 21](https://adoptium.net/temurin/releases/?version=21) meets the minimum. Install [Gradle](https://gradle.org/install/) **9.9.4** for the standalone setup; this release supports both Java 21 and Java 25. Check `java -version`, `javac -version`, and `gradle --version`. The last command tells you which Java installation Gradle uses; your editor can select a different one.
 
 To run the three standalone classes from {ref}`chapter-testing`, create a folder for the project. In it, create `src/test/java/` and save the full class blocks as `PalindromeTest.java`, `BoundedQueueTest.java`, and `QueueExceptionTest.java` in that directory. Save this `build.gradle.kts` at the project root:
 
 ```kotlin
-// Standalone build for the Part I jqwik examples, targeting Java 21.
+// Standalone build for the Module 0 jqwik examples, targeting Java 21.
 plugins {
     java
 }
@@ -81,7 +81,7 @@ Download the standalone [Alloy Analyzer](https://alloytools.org/download.html). 
 
 ## Module 3: State-machine modeling and model checking
 
-Reuse the JDK from Part I. Get `tla2tools.jar` from [TLA+ release v1.7.4](https://github.com/tlaplus/tlaplus/releases/tag/v1.7.4) to match the chapter's TLC 2.19 runs. The [TLA+ extension for VS Code](https://github.com/tlaplus/vscode-tlaplus) is useful for editing and running models. Use the downloaded JAR when you want to reproduce a run with the exact TLC version from the chapter.
+Reuse the JDK from Module 0. Get `tla2tools.jar` from [TLA+ release v1.7.4](https://github.com/tlaplus/tlaplus/releases/tag/v1.7.4) to match the chapter's TLC 2.19 runs. The [TLA+ extension for VS Code](https://github.com/tlaplus/vscode-tlaplus) is useful for editing and running models. Use the downloaded JAR when you want to reproduce a run with the exact TLC version from the chapter.
 
 **Check your setup:** Save `Jugs.tla` and `Jugs.cfg` from {ref}`chapter-modelchecking` next to the JAR. Run the chapter's command from that directory:
 
