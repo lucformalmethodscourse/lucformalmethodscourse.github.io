@@ -14,8 +14,8 @@ This version of the course is normally taught by [Konstantin Läufer](https://la
 
 *Welcome! Willkumme! ¡Bienvenidos/as! Benvenuti/e!*
 
-```{warning}
-These notes are currently under construction for spring 2027, so expect a few rough edges. But we're getting closer!
+```{tip}
+Current edition for Spring 2027 (continuously updated; see repository for latest version).
 Your contributions are *highly welcome!*
 Please submit [issues](https://github.com/lucformalmethodscourse/lucformalmethodscourse.github.io/issues)
 and [pull requests](https://github.com/lucformalmethodscourse/lucformalmethodscourse.github.io/pulls).
