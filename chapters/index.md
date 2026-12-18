@@ -106,9 +106,11 @@ Releases
 
 ## AI Disclosure
 
-This book combines original writing and programming with assistance from OpenAI and Gemini models. AI assistance is not a verification step. Where examples include build configurations or tests, those artifacts let readers reproduce the corresponding checks.
+This book combines original writing and programming with strategic use of AI assistants via
+intentional prompting. AI assistance is not a verification step; examples are checked against
+compilers, build configurations, and tests so readers can reproduce the corresponding results.
 
-We may also share selected prompts and analyses. See [related work on ChatGPT and systems programming](https://figshare.com/articles/preprint/Conversations_with_ChatGPT_about_C_Programming_An_Ongoing_Study/22257274). If you spot an error in the book or an example, please [open an issue](https://github.com/lucformalmethodscourse/lucformalmethodscourse.github.io/issues).
+We may also share selected prompts and analyses; ee [related work on ChatGPT and systems programming](https://figshare.com/articles/preprint/Conversations_with_ChatGPT_about_C_Programming_An_Ongoing_Study/22257274). If you spot an error in the book or an example, please [open an issue](https://github.com/lucformalmethodscourse/lucformalmethodscourse.github.io/issues).
 
 ## Reusing these materials
 
