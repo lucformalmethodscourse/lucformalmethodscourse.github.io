@@ -117,6 +117,17 @@ options:
     type: string
     description: a preface which is not included online
 
+# title-page draft notice and DOI
+  - id: draft_status
+    type: string
+    description: draft status and date line shown on the title page
+  - id: draft_note
+    type: string
+    description: brief revision note shown on the title page
+  - id: book_doi
+    type: string
+    description: DOI identifier shown on the title page
+
 parts:
   - id: preface
     description: Unnumbered front matter before the first chapter

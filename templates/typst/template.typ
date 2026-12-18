@@ -115,6 +115,21 @@
   preface: "[-options.preface-]",
 [# endif #]
 
+// Title-page draft notice and DOI (kept as export options to avoid MyST DOI lookup).
+[# if options.draft_status #]
+  draft-status: "[-options.draft_status-]",
+[# endif #]
+
+[# if options.draft_note #]
+  draft-note: "[-options.draft_note-]",
+[# endif #]
+
+[# if options.book_doi #]
+  doi: "[-options.book_doi-]",
+[# elif doc.doi #]
+  doi: "[-doc.doi-]",
+[# endif #]
+
 )
 
 

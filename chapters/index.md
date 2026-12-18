@@ -6,6 +6,12 @@ numbering:
 
 # Formal Methods for Software Engineers
 
+```{note}
+**Working Draft — December 2026.**
+This text is being actively revised to bring it fully into line with the updated set of running examples.
+DOI: `10.6084/m9.figshare.35353159`
+```
+
 <!-- Start of PDF preface excerpt -->
 
 *Welcome! Willkumme! ¡Bienvenidos/as! Benvenuti/e!*

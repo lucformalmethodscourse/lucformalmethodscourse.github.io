@@ -31,6 +31,9 @@
   authors: "Your name",
   author-url: none,
   affiliation: none,
+  draft-status: none,
+  draft-note: none,
+  doi: none,
   cover: none,            // <— path to cover "images/cover.png"
   cover_width: 12cm,    
   coverposition: 1cm,
@@ -129,6 +132,21 @@
   }
   if affiliation != none {
     align(center, text(11pt, fill: gray.darken(30%), affiliation))
+  }
+
+  // Keep the draft notice and DOI centered well above the footer pagination-check zone.
+  if draft-status != none or draft-note != none or doi != none {
+    v(3em)
+    if draft-status != none {
+      align(center, text(11pt, weight: "semibold", fill: gray.darken(40%), draft-status))
+    }
+    if draft-note != none {
+      align(center, box(width: 75%, text(10pt, style: "italic", fill: gray.darken(30%), draft-note)))
+    }
+    if doi != none {
+      v(0.5em)
+      align(center, text(10pt, fill: gray.darken(30%))[DOI: #link("https://doi.org/" + doi, doi)])
+    }
   }
 
 
