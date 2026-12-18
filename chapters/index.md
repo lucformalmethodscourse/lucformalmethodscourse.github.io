@@ -117,7 +117,7 @@ The [MIT License](https://opensource.org/license/mit) covers original code examp
 Läufer, Konstantin. *Formal Methods for Software Engineers: From Requirements to Evidence*. Spring 2027 edition. Figshare, December 2026.
 
 <!-- Keep the reserved DOI as text so MyST does not fetch citation metadata before publication. -->
-DOI: `10.6084/m9.figshare.35353159`
+DOI: `10.6084/m9.figshare.35353159` · [Figshare record](https://figshare.com/articles/book/Formal_Methods_for_Software_Engineers_From_Requirements_to_Evidence/35353159)
 
 ```bibtex
 @book{laufer2026formal,
