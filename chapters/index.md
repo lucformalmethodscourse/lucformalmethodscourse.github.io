@@ -131,6 +131,6 @@ For updates, see the [online edition](https://lucformalmethodscourse.github.io/)
   year      = {2026},
   month     = dec,
   doi       = {10.6084/m9.figshare.35353159},
-  url       = {"https://figshare.com/articles/book/Formal_Methods_for_Software_Engineers_From_Requirements_to_Evidence/35353159"}
+  url       = {https://figshare.com/articles/book/Formal_Methods_for_Software_Engineers_From_Requirements_to_Evidence/35353159}
 }
 ```
