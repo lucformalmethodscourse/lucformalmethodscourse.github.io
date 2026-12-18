@@ -119,8 +119,6 @@ Läufer, Konstantin. *Formal Methods for Software Engineers: From Requirements t
 <!-- Keep the reserved DOI as text so MyST does not fetch citation metadata before publication. -->
 DOI: `10.6084/m9.figshare.35353159`
 
-For updates, see the [online edition](https://lucformalmethodscourse.github.io/).
-
 ```bibtex
 @book{laufer2026formal,
   author    = {Läufer, Konstantin},
@@ -134,3 +132,5 @@ For updates, see the [online edition](https://lucformalmethodscourse.github.io/)
   url       = {https://figshare.com/articles/book/Formal_Methods_for_Software_Engineers_From_Requirements_to_Evidence/35353159}
 }
 ```
+
+For updates, see the [online edition](https://lucformalmethodscourse.github.io/).
