@@ -163,6 +163,7 @@
 // MyST exports the References title as a regular heading even when its web
 // title numbering is disabled. Keep it in the outline without a number.
 #show heading.where(level: 1, body: [References]): set heading(numbering: none)
+#show heading.where(level: 1, body: [Index]): set heading(numbering: none)
 
 [# if parts.preface #]
 // MyST supplies the part body without its document title. Scope the rule so
