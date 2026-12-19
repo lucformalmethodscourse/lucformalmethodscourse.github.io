@@ -50,8 +50,8 @@ project:
       # In em; verified with the wider margins and all three code fonts.
       linespacing: 0.62
       # Title-page status notice and reserved DOI (export options avoid MyST DOI lookup).
-      draft_status: "Working Draft — December 2026"
-      draft_note: "This text is being actively revised to bring it fully into line with the updated set of running examples."
+      draft_status: "Spring 2027 Edition"
+      draft_note: "This open textbook is continuously updated. Contributions, corrections, and suggestions are welcome."
       book_doi: "10.6084/m9.figshare.35353159"
 
 site:
