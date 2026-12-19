@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
 import { stripVTControlCharacters } from 'node:util';
 import { fileURLToPath } from 'node:url';
+import { patchTypstIndex } from "./patch-typst-index.mjs";
 
 const cwd = fileURLToPath(new URL('.', import.meta.url));
 const pdf = join(cwd, '_build/typst/formalmethods.pdf');
@@ -67,6 +68,7 @@ if [ "$1" = compile ]; then
   for f in "$dir"/*.typ; do
     sed 's/supplement: .Program.,/supplement: [Figure],/' "$f" > "$f.tmp" && mv "$f.tmp" "$f"
   done
+  node "${join(cwd, 'patch-typst-index.mjs')}" "$dir" # Patch the index to use the new
   typst compile --input "course-code-fonts=$COURSE_CODE_FONTS" "$@" 2>"$COURSE_TYPST_DIAGNOSTICS"
   status=$?
   cat "$COURSE_TYPST_DIAGNOSTICS" >&2

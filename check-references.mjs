@@ -40,7 +40,7 @@ const dois = bib.flatMap(([, , body]) => [...body.matchAll(/^\s*doi\s*=\s*\{([^}
   .map(([, doi]) => doi.toLowerCase()));
 assert.equal(new Set(dois).size, dois.length, 'Duplicate DOIs');
 
-const references = read('chapters/75-references.md');
+const references = read('chapters/94-references.md');
 sameKeys([...references.matchAll(/@([\w-]+)/g)].map(([, key]) => key), keys, 'References chapter citation keys');
 
 let readingCount = 0;
