@@ -85,7 +85,7 @@ if (format === '--html') {
   const referenceChapter = 'formalmethods-chapters.references.typ';
   const referenceIndex = chapters.indexOf(referenceChapter);
   assert.deepEqual(chapters.slice(referenceIndex - 1, referenceIndex + 2), [
-    'formalmethods-chapters.summary.typ', referenceChapter, 'formalmethods-chapters.software.typ',
+    'formalmethods-chapters.syllabus.typ', referenceChapter, 'formalmethods-chapters.bookindex.typ',
   ], 'Unexpected References position in PDF');
   const bibliographyCount = [book, ...chapters.map((file) => read(`_build/typst/${file}`))]
     .reduce((count, part) => count + [...part.matchAll(/\bbibliography\(/g)].length, 0);
