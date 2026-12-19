@@ -9,11 +9,11 @@
 | When | Install or obtain | What the build or script supplies |
 | --- | --- | --- |
 | Getting started | Git and an editor; VS Code is recommended | — |
-| Module 0: {ref}`chapter-testing` | JDK 21 or newer (25 recommended); Gradle for the standalone setup | jqwik and the JUnit Jupiter assertion API |
+| Module 0: {ref}`chapter-testing` | JDK 25; Gradle only for the standalone setup | jqwik and the JUnit Jupiter assertion API |
 | Module 1: {ref}`chapter-theoremproving` | Lean 4 through Elan; the Lean 4 extension for interactive work | — |
 | Module 2: {ref}`chapter-specification` | Alloy 6 Analyzer | — |
 | Module 3: {ref}`chapter-modelchecking` | Reuse Java; obtain the TLC JAR | — |
-| Module 4: {ref}`chapter-rtverification` | `uv`; keep Git available | Python 3.12 (if needed), `icontract`, and PyContract |
+| Module 4: {ref}`chapter-rtverification` | JDK 25, `uv`, and Git | valid8j via Gradle; Python and PyContract via `uv` |
 
 Use the versions listed in the chapters when reproducing their results. The first setup or run may need internet access to fetch tools and dependencies. You don't need MyST or the book's publishing tools to run the examples.
 
@@ -25,12 +25,12 @@ The [course repositories](https://github.com/lucformalmethodscourse) are public;
 
 ## Module 0: Software testing
 
-Install a JDK, not just a Java runtime: compiling the tests requires `javac`. The course setup requires **Java 21 or newer** and recommends **Java 25**. [Eclipse Temurin JDK 21](https://adoptium.net/temurin/releases/?version=21) meets the minimum. Install [Gradle](https://gradle.org/install/) **9.9.4** for the standalone setup; this release supports both Java 21 and Java 25. Check `java -version`, `javac -version`, and `gradle --version`. The last command tells you which Java installation Gradle uses; your editor can select a different one.
+Install [JDK 25](https://adoptium.net/temurin/releases/?version=25), not just a Java runtime: compiling the tests requires `javac`. Use the included Gradle wrapper for the companion projects. Install [Gradle](https://gradle.org/install/) **9.9.4** only if you want the standalone setup below. Check `java -version` and `javac -version`; if you use the wrapper, `./gradlew --version` shows which Java installation Gradle uses.
 
 To run the three standalone classes from {ref}`chapter-testing`, create a folder for the project. In it, create `src/test/java/` and save the full class blocks as `PalindromeTest.java`, `BoundedQueueTest.java`, and `QueueExceptionTest.java` in that directory. Save this `build.gradle.kts` at the project root:
 
 ```kotlin
-// Standalone build for the Module 0 jqwik examples, targeting Java 21.
+// Standalone build for the Module 0 jqwik examples, targeting Java 25.
 plugins {
     java
 }
@@ -39,8 +39,7 @@ group = "edu.luc.comp335"
 version = "1.0.0"
 
 tasks.withType<JavaCompile>().configureEach {
-    // Keep the examples compatible with Java 21 APIs even on a newer JDK.
-    options.release.set(21)
+    options.release.set(25)
 }
 
 repositories {
@@ -93,17 +92,16 @@ java -XX:+UseParallelGC -cp tla2tools.jar tlc2.TLC -workers 1 -config Jugs.cfg J
 
 ## Module 4: Runtime verification
 
-Install [`uv`](https://docs.astral.sh/uv/getting-started/installation/) and check `uv --version`. Save each script from {ref}`chapter-rtverification` with its complete `# /// script` metadata block. `uv run` uses Python 3.12 for these scripts and resolves their declared dependencies in isolation. Keep Git available for the pinned PyContract source dependency. Don't install the libraries globally or substitute a similarly named package for the pinned one.
+Install [`uv`](https://docs.astral.sh/uv/getting-started/installation/) and check `uv --version`. Keep Git available for the pinned PyContract source dependency. `uv` resolves Python 3.12 for the standalone scripts, using their complete `# /// script` blocks, and Python 3.13 for the microwave's locked `rv` project. Don't install the libraries globally or substitute a similarly named package for the pinned one.
 
-**Check your setup:** Save `withdrawal.py` and `file_lifecycle.py` from the chapter, then run:
+**Check your setup:** With JDK 25, run `./gradlew test` and `./gradlew run` in `examples/contracts-java` in the textbook source checkout. The account and queue demo reports expected failures. Then save `file_lifecycle.py` and prepare the fixtures from {ref}`chapter-rtverification`:
 
 ```sh
-uv run withdrawal.py
-uv run file_lifecycle.py record session.jsonl
-uv run file_lifecycle.py replay session.jsonl
+uv run file_lifecycle.py session.jsonl
+uv run file_lifecycle.py prefix.jsonl
 ```
 
-The withdrawal script accepts the valid withdrawal and detects the deliberate faults at operation boundaries. The recording command writes an event log; replay checks that saved log in a separate process and reports no violation in the completed session. The chapter also shows how to replay a prefix, where a still-open handle is **pending**, not evidence of a clean or failed completed session.
+The complete fixture reports no violation; the prefix leaves a handle **pending**. For the microwave, follow the [companion's setup](https://github.com/lucformalmethodscourse/microwave-java) to build its launcher. Both Java projects resolve valid8j through Gradle. On Windows, use `gradlew.bat`; the microwave README gives the Windows launcher path.
 
 ## Getting help
 

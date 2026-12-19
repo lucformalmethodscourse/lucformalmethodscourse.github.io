@@ -28,7 +28,7 @@ The important differences are what each method examines and what a result lets y
 | Interactive theorem proving | Definitions, assumptions, and a stated proposition | A machine-checked proof that the claim follows from the assumptions. The claim is about the artifact formalized. | Lean |
 | Relational modeling and analysis | Structures or histories described by relations and constraints | A permitted instance, a counterexample, or no counterexample within the chosen scope. | Alloy Analyzer |
 | State-machine model checking | Initial states, transitions, and selected properties | A counterexample trace or a successful exhaustive check of the configured finite model. The result depends on which properties and assumptions were included. | TLA+ and TLC |
-| Runtime verification | Executing calls or event traces, live or recorded | Contract violations and monitor results for observed behavior. Some obligations can still be pending. | `icontract` and PyContract |
+| Runtime verification | Executing calls or event traces, live or recorded | Contract violations and monitor results for observed behavior. Some obligations can still be pending. | Java/valid8j and PyContract |
 
 An exhaustive check covers more than a sample **of the same search space**. It does not necessarily say more about the implementation: an exhaustive check of a design model may find an ordering bug that tests miss, while a single test of the deployed code may catch a mismatch that the model cannot express.
 
@@ -67,13 +67,15 @@ Before reading the microwave example, predict what you would measure next if a m
 
 ### Microwave controller: from reachable states to measured behavior
 
+Follow the same partial repair across methods: add time, start with the door closed, then open it. A Java regression can exercise that sequence; Lean drops the timer and shows the unsafe state is reachable in the partial model; TLC finds the modeled counterexample. The online contract and offline replay find the unsafe command in the same recorded Java run. None of these checks observes the physical appliance.
+
 For **door safety**, use TLC to find whether a permitted execution can reach a state with the door open and heating on. In the smaller, timer-free Lean model, prove that every permitted step preserves door safety, which gives a result for reachable states after any finite number of steps in that model. In particular, that proof treats opening the door and stopping heat as one modeled step. To check that assumption on the appliance, you need observations of the physical door and heating, not just the controller's record that it commanded heating to stop.
 
 For **eventual shutoff**, check a separate temporal property. A behavior can keep repeating a safe state without advancing the timer. The TLA+ model lets you examine the progress assumption about timer ticks; a runtime monitor observing only a finite prefix may have to report that shutoff is still pending. If the real requirement is shutoff *by a deadline*, specify the deadline and how the monitor will observe time. That is a different property, not a stronger verdict about the same log.
 
 ### Bounded FIFO queue: from the operation rule to the code
 
-Offering an item to a full queue is a valid operation. It must report rejection and leave the sequence unchanged. In Alloy, explore whether the relational specification permits a different outcome within scope. In the Java tests, compare the implementation with a reference model over generated operation histories and keep a specific failing case as a regression test. In the Python example, check that the postcondition holds for each observed full-queue call. These checks reinforce one another, but a contract that simply forbids calling `offer` on a full queue would remove the very case they are meant to investigate.
+Offering an item to a full queue is a valid operation. It must report rejection and leave the sequence unchanged. In Alloy, explore whether the relational specification permits a different outcome within scope. In the Java tests, compare the implementation with a reference model over generated operation histories and keep a specific failing case as a regression test. The checked wrapper uses the same Java queue and compares snapshots before and after each observed full-queue call. A contract that simply forbids calling `offer` on a full queue would remove the very case these checks investigate.
 
 The {ref}`model-derived replay <queue-model-to-test>` connects those checks: use the Alloy witness to select calls and predict both their results and their effects. The contract detects corruption on the rejected offer; a caller who sees only results needs a later poll to expose it. Agreement on this history is not a proof of general conformance.
 

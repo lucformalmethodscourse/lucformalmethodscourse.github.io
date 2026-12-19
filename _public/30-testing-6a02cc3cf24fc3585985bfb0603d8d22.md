@@ -179,7 +179,7 @@ Before following [the testing loop](#fig-property-testing-loop), suppose the rec
 
 One property-based testing trial and what follows. During shrinking, agreement rules out that candidate as a counterexample; it does not erase the original failure. A shrunk example need not be globally shortest, and saving it as a regression case is a separate step.
 
-Save this complete class as `PalindromeTest.java` in a Java 21 or newer test project with jqwik, alongside the queue example if desired.
+Save this complete class as `PalindromeTest.java` in a JDK 25 test project with jqwik. See {ref}`appendix-software` for a standalone build.
 
 ```java
 import net.jqwik.api.Data;
@@ -330,90 +330,9 @@ Use [the two paths through the test](#fig-stateful-reference-model) to predict w
 
 The queue and the list model receive the same actions in the same order. The reference model computes its own state and responses, without inspecting the implementation's private state or using its responses as inputs.
 
-Unlike the string generator, this one builds lists of actions using a named `@Provide` method. The test compares responses at each step. The generator samples histories of up to 20 actions, with offered values from 0 through 9, and shrinking can remove actions or simplify their values. The code below is a complete `BoundedQueueTest.java` for a Java 21 or newer test project with jqwik and the JUnit Jupiter API.
+Unlike the string generator, this one builds lists of actions using a named `@Provide` method. The test compares responses at each step. The generator samples histories of up to 20 actions, with offered values from 0 through 9, and shrinking can remove actions or simplify their values. Run `./gradlew test` from [`examples/contracts-java`](https://github.com/lucformalmethodscourse/lucformalmethodscourse.github.io/tree/main/examples/contracts-java) in the textbook source checkout. The companion contains the generator and regression tests, and reuses the same `BoundedQueue` in {ref}`chapter-rtverification`. Here is the property; the `Action` values are offers and polls, and the reference model starts empty independently of the queue.
 
 ```java
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.List;
-import net.jqwik.api.Arbitraries;
-import net.jqwik.api.Arbitrary;
-import net.jqwik.api.Example;
-import net.jqwik.api.ForAll;
-import net.jqwik.api.Property;
-import net.jqwik.api.Provide;
-
-/** Compares a bounded FIFO queue with a list model over sequential histories. */
-class BoundedQueueTest {
-  private static final int CAPACITY = 3;
-
-  /** An integer queue that never holds more than CAPACITY items. */
-  private static final class BoundedQueue {
-    private final ArrayDeque<Integer> items = new ArrayDeque<>();
-
-    /** Appends an item, or rejects it without changing a full queue. */
-    boolean offer(int value) {
-      if (items.size() >= CAPACITY) {
-        return false;
-      }
-      return items.offerLast(value);
-    }
-
-    /** Removes the oldest item, or returns null when empty. */
-    Integer poll() {
-      return items.pollFirst();
-    }
-  }
-
-  /** A request in a sequential test history; polls and offers are always legal. */
-  private sealed interface Action permits Offer, Poll {}
-  private record Offer(int value) implements Action {}
-  private record Poll() implements Action {}
-
-  /** Checks the empty-queue boundary independently of the generator. */
-  @Example
-  void emptyQueueReturnsNull() {
-    assertNull(new BoundedQueue().poll(), "poll on an empty queue");
-  }
-
-  /** Uses distinct values so returning the newest item would fail. */
-  @Example
-  void twoItemsComeOutInInsertionOrder() {
-    var queue = new BoundedQueue();
-    assertTrue(queue.offer(7), "first offer");
-    assertTrue(queue.offer(9), "second offer");
-    assertEquals(7, queue.poll(), "first poll");
-    assertEquals(9, queue.poll(), "second poll");
-  }
-
-  /** Rejects an offer at capacity without changing which items can be polled. */
-  @Example
-  void fullQueueRejectsOfferAndPreservesContents() {
-    var queue = new BoundedQueue();
-    assertTrue(queue.offer(7), "first offer");
-    assertTrue(queue.offer(9), "second offer");
-    assertTrue(queue.offer(2), "offer at the last available slot");
-    assertFalse(queue.offer(4), "offer to a full queue");
-    // Drain the queue: returning false alone doesn't show that its contents survived.
-    assertEquals(7, queue.poll(), "first original item");
-    assertEquals(9, queue.poll(), "second original item");
-    assertEquals(2, queue.poll(), "third original item");
-    assertNull(queue.poll(), "no extra item");
-  }
-
-  /** Generates bounded histories including empty histories and repeated actions. */
-  @Provide
-  Arbitrary<List<Action>> histories() {
-    Arbitrary<Action> offers = Arbitraries.integers().between(0, 9).map(Offer::new);
-    Arbitrary<Action> polls = Arbitraries.just(new Poll());
-    return Arbitraries.oneOf(offers, polls).list().ofMaxSize(20);
-  }
-
   /** Checks the response at each step, including rejection at capacity. */
   @Property(tries = 200)
   void agreesWithListModel(@ForAll("histories") List<Action> history) {
@@ -435,10 +354,9 @@ class BoundedQueueTest {
       }
     }
   }
-}
 ```
 
-**Try a one-line fault.** In a local copy, change `items.size() >= CAPACITY` to `items.size() > CAPACITY`. The empty-queue and two-item examples still pass, but `fullQueueRejectsOfferAndPreservesContents` fails on the fourth offer. The generated property can expose the same fault and shrink a failing history. Compare its report with the named example, then restore the guard. Keep both tests: the example targets a known boundary, while the property explores other histories too.
+**Try a one-line fault.** In a local copy of `BoundedQueue.java`, change `items.size() >= CAPACITY` to `items.size() > CAPACITY`. The empty-queue and two-item examples still pass, but `fullQueueRejectsOfferAndPreservesContents` fails on the fourth offer. The generated property can expose the same fault and shrink a failing history. Compare its report with the named example, then restore the guard. Keep both tests: the example targets a known boundary, while the property explores other histories too.
 
 Notice that the property compares *responses*, not private fields. A bug that silently changes the queue while returning the expected result may only become observable through a subsequent poll. A generator that never polls after a rejection would give weaker evidence about that part of the contract.
 
@@ -468,6 +386,12 @@ class QueueExceptionTest {
 ```
 
 `assertThrows` passes for the specified exception type or a subtype, and fails if the call returns normally or throws an unrelated exception. Merely checking that *something* threw could hide a defect.
+
+## Case study: Test the microwave's door interlocks
+
+In the [Java microwave companion](https://github.com/lucformalmethodscourse/microwave-java), build the launcher with `./gradlew installDist`. Try `unsafe-start.txt` and `unsafe-opening.txt` from `scenarios/` with the default settings, `--partially-safe`, and `--safe`. Predict which runs command heat with the door open. Guarding Start repairs only the first scenario. Run `./gradlew test` for the regression and property tests; `./gradlew demoFailingProperties` deliberately fails so you can inspect shrunk counterexamples.
+
+The core transition function takes immutable state and an event, independent of the console and scheduler. The exhaustive one-step test checks all **1,794 pairs** of 299 safe states and six events. Combine preservation with a safe initial state and you have the ingredients for an induction over sequences of those transitions. The test result still depends on the enumeration and oracle; it does not establish that the console or scheduler calls the core correctly, that ticks eventually arrive, or that a physical appliance obeys the heat command. Compare the timer-free proof in {ref}`chapter-theoremproving` and the observed trace in {ref}`chapter-rtverification`.
 
 ## Frameworks and tools
 

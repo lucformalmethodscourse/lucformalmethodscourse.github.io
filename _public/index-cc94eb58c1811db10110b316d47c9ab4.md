@@ -14,6 +14,8 @@ numbering:
 
 This open textbook introduces formal methods as practical tools for software engineers. You'll learn to turn requirements into precise properties, gather evidence about whether software satisfies them, and explain what that evidence leaves open.
 
+We implement the programs under investigation in Java and use Python to analyze recorded executions. Lean, Alloy, and TLA+ let us reason about abstractions of the same systems. The microwave controller runs through the book: a passing test, a checked proof, and an observed trace each answer a different question about it.
+
 The book grew out of [COMP 335/435: Formal Methods in Software Engineering](https://catalog.luc.edu/search/?search=comp+335) in the [Department of Computer Science](https://www.luc.edu/cs/) at [Loyola University Chicago](https://www.luc.edu/) It is written for advanced undergraduate and graduate students, practicing software engineers, and independent learners with a background in programming and discrete mathematics.
 
 ```{tip}

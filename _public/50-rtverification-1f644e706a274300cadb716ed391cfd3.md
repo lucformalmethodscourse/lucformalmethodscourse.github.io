@@ -8,7 +8,7 @@ In {ref}`chapter-modelchecking`, TLC explored the behaviors a model permits. **R
 
 | Technique in this chapter | When the check runs | What it can tell you |
 |---|---|---|
-| **Online:** executable contracts with `icontract` | At a call boundary, as part of the running program | Whether that checked invocation met its contract |
+| **Online:** executable contracts with Java and valid8j | At a call boundary, as part of the running program | Whether that checked invocation met its contract |
 | **Offline (post-hoc):** event replay with PyContract | After the program has recorded a trace | Whether that trace contains a violation or leaves obligations outstanding |
 
 These are deployment choices, not limits of the libraries. PyContract evaluates one event at a time; feed it live events and it can also run online. Conversely, recording events online doesn't mean you're checking them online. The path is **execution** $\rightarrow$ **instrumentation** $\rightarrow$ **observations** $\rightarrow$ **monitor** $\rightarrow$ **verdict**. A response to the verdict is a separate design decision. Testing chooses or generates runs; a monitor can check observations from a test run or from ordinary use.
@@ -23,191 +23,63 @@ An account starts at 100 dollars of monies. Withdrawing 30 should leave 70 monie
 | Postcondition | When `withdraw` returns normally | The new balance is the old balance minus the amount |
 | Class invariant | At designated object boundaries | The balance is nonnegative |
 
-In Hoare notation, this is $\{balance=b ∧ 0<a\le b\}\; withdraw(a)\; \{balance=b-a\}$. Read it as a *partial correctness* claim: if the precondition holds and the command terminates normally, the postcondition holds. It doesn't promise termination. A proof would establish this for all relevant executions; the decorators below evaluate the conditions on calls that actually happen. As with Alloy and TLA+, we need to distinguish the pre-state from the post-state.
+In Hoare notation, this is $\{balance=b ∧ 0<a\le b\}\; withdraw(a)\; \{balance=b-a\}$. Read it as a *partial correctness* claim: if the precondition holds and the command terminates normally, the postcondition holds. It doesn't promise termination. A proof would establish this for all relevant executions; the Java code below evaluates the conditions on calls that actually happen. As with Alloy and TLA+, we need to distinguish the pre-state from the post-state.
 
 ### Run the contract, then break the implementation
 
-Save the block as `withdrawal.py` and run `uv run withdrawal.py`. Each Python block in this chapter is a separate script with inline dependency metadata. Use Python 3.12 with `uv`; the PyContract scripts also need Git for the pinned source install. The examples were checked with Python 3.12, `icontract` 2.7.3, and the PyContract revision named in the scripts.
+From [`examples/contracts-java`](https://github.com/lucformalmethodscourse/lucformalmethodscourse.github.io/tree/main/examples/contracts-java) in the textbook source checkout, run `./gradlew test` and `./gradlew run` with JDK 25. The demo checks a correct withdrawal, a caller error, and a deliberately faulty implementation. Here's the checked operation in `Account.java`:
 
-```python
-# /// script
-# requires-python = ">=3.12,<3.13"
-# dependencies = ["icontract==2.7.3"]
-# ///
-"""Check account operations synchronously, including a deliberate fault."""
-
-from icontract import ensure, invariant, require, snapshot
-from icontract.errors import ViolationError
-
-
-@invariant(lambda self: self.balance >= 0, "nonnegative balance")
-class Account:
-    """An integer balance with a controlled faulty implementation for comparison."""
-
-    def __init__(self, balance: int, *, faulty: bool = False) -> None:
-        """Initialize the balance before the first invariant check."""
-        self.balance = balance
-        self._faulty = faulty
-
-    @require(lambda self, amount: 0 < amount <= self.balance, "admissible amount")
-    @snapshot(lambda self: self.balance, name="balance")
-    @ensure(lambda self, amount, OLD: self.balance == OLD.balance - amount,
-            "subtract exactly the requested amount")
-    def withdraw(self, amount: int) -> None:
-        """Debit an admissible amount; a failed postcondition does not undo it."""
-        self.balance -= amount + (1 if self._faulty else 0)
-
-
-def try_withdraw(account: Account, amount: int) -> None:
-    """Show the check's outcome and the balance left in this scratch account."""
-    try:
-        account.withdraw(amount)
-        print(f"Accepted {amount}: balance={account.balance}")
-    except ViolationError as exc:
-        print(exc)
-        print(f"After failure: balance={account.balance}")
-
-
-if __name__ == "__main__":
-    try_withdraw(Account(100), 30)
-    try_withdraw(Account(100), 101)
-    try_withdraw(Account(100), -10)
-    try_withdraw(Account(100, faulty=True), 30)
-    try:
-        Account(-1)
-    except ViolationError as exc:
-        print(exc)
+```java
+void withdraw(final int amount) {
+  require(amount, predicate("positive amount within balance", a -> a > 0 && a <= balance));
+  checkInvariant();
+  final int oldBalance = balance;
+  balance -= amount;
+  if (faulty) {
+    balance--;
+  }
+  ensure(balance, predicate("balance equals old balance minus amount", b -> b == oldBalance - amount));
+  checkInvariant();
+}
 ```
 
-| Experiment | What to look for |
-|---|---|
-| Withdraw 30 from 100 | Balance 70; no violation |
-| Withdraw 101 or −10 | The precondition stops the call before the body; balance still 100 |
-| Faulty withdrawal of 30 | The postcondition reports the wrong result; balance stays **69** |
-| Construct an account with −1 | The invariant reports an invalid initial object state |
-
-`@snapshot` captures the integer balance before the call and makes it available as `OLD.balance`. `@ensure` checks it after a normal return. The default class invariant is checked after initialization and at public method boundaries, not after every internal mutation. Use the [icontract usage guide](https://icontract.readthedocs.io/en/latest/usage.html) for exact check boundaries and optimization settings. Keep contract predicates free of side effects: diagnostics may evaluate their expressions again. These examples assume checks are enabled; don't use optional checks as your only production input validation. A postcondition doesn't check a path that raises from the body, and **detecting a bad update is not rolling it back**. Catching the exception here is for diagnosis, not advice to keep using a damaged object.
+In the correct run, withdrawing 30 leaves 70. Requesting 101 fails the precondition before the balance changes. The faulty run fails the postcondition with a balance of 69, which is still nonnegative. The invariant is also checked at construction. These are explicit calls to valid8j, not Java `assert` statements. Keep the predicates free of side effects. A postcondition on normal return does not check a path that throws before reaching it, and **detecting a bad update is not rolling it back**. The demo reports the failure and discards that account.
 
 ### A full queue is not a caller error
 
-Return to the capacity-three queue in {ref}`chapter-testing` and {ref}`chapter-specification`. `offer` on a full queue is a **valid call**. It must return `False` and preserve the queue. A precondition demanding available space would remove exactly the case that needs checking. `poll` on an empty queue likewise returns `None` without changing it.
+Unlike an out-of-domain withdrawal, offering to a full queue is a **valid request**. The result must be `false` and the FIFO sequence must be unchanged. A capacity check alone cannot tell whether a rejected offer replaced one element with another.
 
-Save as `checked_queue.py`; run `uv run checked_queue.py`. The snapshot stores a tuple of integers, not a reference to the live list.
+`CheckedQueue` wraps the same Java queue tested in {ref}`chapter-testing`. It saves the logical FIFO contents with `List.copyOf`, calls `offer`, then takes another snapshot. Keeping a reference to the mutable deque would not preserve its old contents. When the offer is rejected, the wrapper checks the two snapshots:
 
-```python
-# /// script
-# requires-python = ">=3.12,<3.13"
-# dependencies = ["icontract==2.7.3"]
-# ///
-"""Check the course queue's result and abstract contents at each call."""
-
-from icontract import ensure, invariant, snapshot
-from icontract.errors import ViolationError
-
-CAPACITY = 3
-
-
-@invariant(lambda self: len(self.items) <= CAPACITY, "capacity")
-class Queue:
-    """A FIFO of integer items; full offers are rejected without mutation."""
-
-    def __init__(self, *, corrupt_rejection: bool = False) -> None:
-        """Start empty, optionally enabling a faulty full-offer branch."""
-        self.items: list[int] = []
-        self._corrupt_rejection = corrupt_rejection
-
-    @snapshot(lambda self: tuple(self.items), name="items")
-    @ensure(lambda self, item, result, OLD:
-            (result, tuple(self.items)) ==
-            ((True, OLD.items + (item,)) if len(OLD.items) < CAPACITY
-             else (False, OLD.items)), "append or preserve")
-    def offer(self, item: int) -> bool:
-        """Append if space exists; otherwise report a normal rejection."""
-        if len(self.items) == CAPACITY:
-            if self._corrupt_rejection:
-                self.items[0] = item
-            return False
-        self.items.append(item)
-        return True
-
-    @snapshot(lambda self: tuple(self.items), name="items")
-    @ensure(lambda self, result, OLD:
-            (result, tuple(self.items)) ==
-            ((OLD.items[0], OLD.items[1:]) if OLD.items else (None, ())),
-            "return and remove the oldest item")
-    def poll(self) -> int | None:
-        """Remove the oldest item, or report an empty queue."""
-        return self.items.pop(0) if self.items else None
-
-
-if __name__ == "__main__":
-    for faulty in (False, True):
-        queue = Queue(corrupt_rejection=faulty)
-        try:
-            print([queue.offer(item) for item in (7, 9, 2, 4)])
-            print([queue.poll() for _ in range(4)])
-        except ViolationError as exc:
-            print(exc)
-            print(f"Contents after failed check: {queue.items}")
+```java
+ensure(after, predicate("rejection preserves FIFO contents", before::equals));
 ```
 
-Predict which check catches replacement at capacity. Then try two independent mutations: change `pop(0)` to `pop()`; or, in the **offer** contract only, return the list itself from `@snapshot` and explicitly convert `OLD.items` to a tuple in the postcondition. For the second experiment keep the rest of the script, but insert the scratch call `Queue().offer(7)` after the class and before the demonstration. The aliased “old” list has already changed when the postcondition runs, so even this correct offer is diagnosed incorrectly. A tuple of integers preserves the values needed here; a tuple of mutable objects would not preserve their past internal state. Snapshots have a cost, so capture the abstract state the property needs, not necessarily the entire object graph.
-
-Compare [the two rejections](#fig-rejection-contract) with [Chapter 4's response-only test](#fig-stateful-reference-model). Why can the contract report the replacement before a `poll` exposes it? Would that comparison still be reliable if the snapshot were just another reference to the same list?
-
-```{code} text
-:label: fig-rejection-contract
-:caption: Two rejections, one unchanged queue
-
-                 Before offer(4)
-
-                    [7, 9, 2]
-                         │
-                  Capture snapshot
-                         │
-              ┌──────────┴──────────┐
-              ▼                     ▼
-        Correct rejection      Faulty rejection
-
-        Result: False          Result: False
-        State: [7, 9, 2]       State: [4, 9, 2]
-              │                     │
-              ▼                     ▼
-        Postcondition          Postcondition
-           satisfied              violated
-```
-
-The saved tuple records the contents before `offer(4)`. Both method bodies produce `False` and leave three items, but only one preserves the contents. In the faulty case, the postcondition raises before that result reaches the caller. The check reports the change; it does not undo it.
-
-```{tip} Audit the proposal: Don't exclude a valid call
-An AI assistant suggests adding a precondition that `offer` may be called only when there is room. Has it fixed rejection or changed what the caller is allowed to do? Use the {ref}`reviewed requirement <req-prose-to-rule>` to decide.
-
-Offering to a full queue is allowed. A postcondition that checks only the proposed return value would miss replacement of an existing item. To test both obligations, exercise a full queue and compare the saved logical sequence with the sequence after the call.
-```
+The wrapper also checks the capacity, result, accepted append, and poll behavior. It adds evidence, not a second queue implementation.
 
 (queue-model-to-test)=
 ### From a model history to an implementation test
 
-The {ref}`Alloy witness <fig-bounded-fifo-history>` for `showFullHistory` describes a capacity-three queue that fills, rejects an offer, and drains in order. We can turn that witness into a test by hand. Name its four item atoms `7`, `9`, `2`, and `4` in offer order. `Accepted` and `Rejected` become `true` and `false` in Java (`True` and `False` in Python). A poll with no item becomes `null` or `None`, respectively.
+The {ref}`Alloy witness <fig-bounded-fifo-history>` for `showFullHistory` describes a capacity-three queue that fills, rejects an offer, and drains in order. We can turn that witness into a test by hand. Name its four item atoms `7`, `9`, `2`, and `4` in offer order. `Accepted` and `Rejected` become `true` and `false` in Java. A poll with no item becomes `null`.
 
-If we also compare states, we need a way to read the implementation state as a model state. That mapping is an **abstraction function**. For the Python queue, read `items` from front to back as a sequence. For a circular buffer, the physical array order would not necessarily be the queue order. Spare cells are not queued items.
+If we also compare states, we need a way to read the implementation state as a model state. That mapping is an **abstraction function**. For this Java queue, the snapshot copies `items` in front-to-back order. For a circular buffer, the physical array order would not necessarily be the queue order. Spare cells are not queued items.
 
 Start with a fresh, empty queue. Each row describes one completed sequential call; do not turn an Alloy idle step or loop marker into an extra call.
 
-| Step | Call | Expected Python result | Expected contents after the call |
+| Step | Call | Expected Java result | Expected contents after the call |
 |---:|---|---|---|
-| 1 | `offer(7)` | `True` | `[7]` |
-| 2 | `offer(9)` | `True` | `[7, 9]` |
-| 3 | `offer(2)` | `True` | `[7, 9, 2]` |
-| 4 | `offer(4)` | `False` | `[7, 9, 2]` |
+| 1 | `offer(7)` | `true` | `[7]` |
+| 2 | `offer(9)` | `true` | `[7, 9]` |
+| 3 | `offer(2)` | `true` | `[7, 9, 2]` |
+| 4 | `offer(4)` | `false` | `[7, 9, 2]` |
 | 5 | `poll()` | `7` | `[9, 2]` |
 | 6 | `poll()` | `9` | `[2]` |
 | 7 | `poll()` | `2` | `[]` |
-| 8 | `poll()` | `None` | `[]` |
+| 8 | `poll()` | `null` | `[]` |
 
-**Predict, then compare.** If a rejected offer replaces the oldest item, when do the contents first disagree with the model? If the caller could observe only return values and execution continued, when could it first tell? Run `uv run checked_queue.py` and compare its two executions with your prediction.
+**Predict, then compare.** When do the contents first disagree with the model? When could a caller that only sees return values first tell? Compare the three queue runs printed by `./gradlew run`.
 
-The correct Python run agrees with the witness. In the faulty run, the contents become `[4, 9, 2]` at step 4; `icontract` reports the violation and the demonstration does not poll that queue. In a response-only test without that contract, the fourth call would still return `False`. The next poll would reveal the mismatch by returning `4` instead of `7`. The Java regression in {ref}`chapter-testing` checks for this later evidence by draining the queue after rejection.
+The correct checked queue agrees with the witness. The checked faulty queue reports `[4, 9, 2]` at step 4 and stops. In a fresh run without the wrapper, step 4 still returns `false` and the first poll exposes the difference at step 5: `4` instead of `7`. The Java regression in {ref}`chapter-testing` checks for this later evidence by draining the queue after rejection.
 
 Starting with a model and selecting calls to exercise is **model-based testing**. **Trace validation** starts with a recorded execution instead. Given a complete sequential log of calls and responses from a known empty queue, take each recorded call in order, apply the abstract rule, and compare the expected and recorded responses. Stop at the first disagreement; if the log starts midway or has missing calls, you may not have enough evidence to give a verdict. For a nondeterministic model, the log need only match the observations of *some* permitted execution, not a particular witness chosen in advance.
 
@@ -219,9 +91,9 @@ Each operation may succeed locally while the session as a whole is wrong. A file
 
 We'll use **logical handle IDs**, not paths: opening the same path through two distinct handles is not a repeated open. An observed open starts an obligation for that ID. A read is legal only while the handle is open. A matching close discharges the obligation; another open before the close is an immediate violation. Here the policy requires closure **before the declared end of the session**, not simply at some unspecified point in the future.
 
-### Capture first, check later
+### Replay a saved fixture
 
-Save the block as `file_lifecycle.py`. Its `record` command runs a small file reader and writes JSON Lines records after successful operations. Its `replay` command has no access to the input files or reader state: it consumes only the saved log. The dependency points to the [runtime verification PyContract project](https://github.com/pyrv/pycontract) at a specific Git revision, not a package selected by name alone.
+Save the block as `file_lifecycle.py`. It consumes only the JSON Lines fixture, not the files or operations it describes. The dependency points to the [runtime verification PyContract project](https://github.com/pyrv/pycontract) at a specific Git revision, not a package selected by name alone.
 
 ```python
 # /// script
@@ -230,14 +102,12 @@ Save the block as `file_lifecycle.py`. Its `record` command runs a small file re
 #   "pycontract @ git+https://github.com/pyrv/pycontract.git@e378eed38699bcff33e2ae71426e6b161690cdfa",
 # ]
 # ///
-"""Record a file session, or audit a saved JSON Lines trace without rerunning it."""
+"""Audit a saved JSON Lines trace for the file lifecycle policy."""
 
 import argparse
 from dataclasses import dataclass
 import json
 from pathlib import Path
-from tempfile import TemporaryDirectory
-from typing import TextIO
 
 from pycontract import AlwaysState, HotState, Monitor, data, error, initial, ok
 from pycontract import ErrorState, OkState
@@ -298,30 +168,6 @@ class FileLifecycle(Monitor):
             return None
 
 
-def emit(log: TextIO, operation: str, handle: str) -> None:
-    """Record an operation after the program has successfully performed it."""
-    log.write(json.dumps({"op": operation, "handle": handle}) + "\n")
-
-
-def record(path: Path, *, prefix: bool) -> None:
-    """Run a reader; optionally stop recording before the last close."""
-    with TemporaryDirectory() as directory, path.open("w", encoding="utf-8") as log:
-        sample = Path(directory) / "sample.txt"
-        sample.write_text("example\n", encoding="utf-8")
-        with sample.open(encoding="utf-8") as first:
-            emit(log, "open", "A")
-            with sample.open(encoding="utf-8") as second:
-                emit(log, "open", "B")
-                first.readline()
-                emit(log, "read", "A")
-                second.readline()
-                emit(log, "read", "B")
-            emit(log, "close", "B")
-        if not prefix:
-            emit(log, "close", "A")
-            log.write('{"op":"end"}\n')
-
-
 def replay(path: Path) -> int:
     """Audit records in order; only a declared session end triggers end checks."""
     monitor = FileLifecycle()
@@ -351,24 +197,24 @@ def replay(path: Path) -> int:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    subcommands = parser.add_subparsers(dest="command", required=True)
-    capture = subcommands.add_parser("record")
-    capture.add_argument("log", type=Path)
-    capture.add_argument("--prefix", action="store_true")
-    audit = subcommands.add_parser("replay")
-    audit.add_argument("log", type=Path)
-    args = parser.parse_args()
-    if args.command == "record":
-        record(args.log, prefix=args.prefix)
-    else:
-        raise SystemExit(replay(args.log))
+    parser.add_argument("log", type=Path)
+    raise SystemExit(replay(parser.parse_args().log))
 ```
 
+Save these four records as `prefix.jsonl`:
+
+```jsonl
+{"op":"open","handle":"A"}
+{"op":"open","handle":"B"}
+{"op":"read","handle":"A"}
+{"op":"close","handle":"B"}
+```
+
+Make `session.jsonl` by copying the prefix and appending two records: `{"op":"close","handle":"A"}` and `{"op":"end"}`. Run both fixtures:
+
 ```sh
-uv run file_lifecycle.py record session.jsonl
-uv run file_lifecycle.py replay session.jsonl
-uv run file_lifecycle.py record prefix.jsonl --prefix
-uv run file_lifecycle.py replay prefix.jsonl
+uv run file_lifecycle.py session.jsonl
+uv run file_lifecycle.py prefix.jsonl
 ```
 
 Pause after the second open in the log. There are two active `OpenHandle` states in addition to the persistent listener. Closing B removes only B's state. The listener checks whether an ID is already active before creating a new obligation; `ok` removes the matching obligation without removing the listener. An unmatched event leaves a hot state active. The transport record is read once in file order; the monitor doesn't explore alternative histories.
@@ -376,7 +222,7 @@ Pause after the second open in the log. There are two active `OpenHandle` states
 | Experiment | Expected result |
 |---|---|
 | Replay `session.jsonl` | Both obligations discharged; no violation in the completed session |
-| Replay `prefix.jsonl` | A still pending, even though the actual reader cleaned up outside the observation |
+| Replay `prefix.jsonl` | A still pending; the fixture says nothing about a later close |
 | Add `{"op":"end"}` on a new line in a copy of `prefix.jsonl` | Reports A still open at the declared end; this deliberately changes what the trace claims |
 | Duplicate the first `open` record in a scratch log | Repeated open at the second record |
 | Start a scratch log with `{"op":"read","handle":"A"}` | Read without an open |
@@ -410,7 +256,7 @@ Close(B)             {A}
       No violation
 ```
 
-Sets show active handle obligations, not the persistent listener. After `Close(B)`, compare the completed recording (left), a truncated log (middle), and a scratch log that explicitly declares completion (right). The verdict is about the recording, not about whether the underlying reader actually leaked a handle.
+Sets show active handle obligations, not the persistent listener. After `Close(B)`, compare the completed recording (left), a truncated log (middle), and a scratch log that explicitly declares completion (right). The verdict is about the recording, not proof that any particular program leaked a handle.
 
 The CLI returns a nonzero status for a reported violation. A zero status for an incomplete observation is **not** a clean-session verdict; read the summary. For online monitoring with the same state machine, send the `FileEvent` values directly from the instrumented calls to `eval`. Keep the meaning of `SessionEnd` unchanged. This would move detection earlier but would not add information about operations you didn't instrument.
 
@@ -532,88 +378,36 @@ The first two responses meet the deadline; the third is late. With only `Clock(3
 
 ## Return to the microwave: What did we actually measure?
 
-Checking that `Cancel` sets the controller's heating flag to off is an online **operation contract**. An offline **trace monitor** can instead check every observed door/heating pair, and remember whether observed heating has yet to stop. Neither can infer physical behavior from commands alone.
+The [Java companion](https://github.com/lucformalmethodscourse/microwave-java) can check operation contracts as it runs and emit JSON Lines for offline replay. Run the following from that checkout using JDK 25 and `uv`. The locked `rv` project uses Python 3.13; the standalone scripts earlier in the chapter declare their own Python 3.12 environment.
 
-Save as `microwave_replay.py` and run `uv run microwave_replay.py`. These deterministic fixtures stand in for saved, coherent snapshots. The two faulty event orders come from {ref}`chapter-modelchecking`; the normal countdown and finite nonprogress prefix exercise the other interpretations. No trace here claims to be real telemetry. The rule below is evaluated at samples, not between them.
-
-```python
-# /// script
-# requires-python = ">=3.12,<3.13"
-# dependencies = [
-#   "pycontract @ git+https://github.com/pyrv/pycontract.git@e378eed38699bcff33e2ae71426e6b161690cdfa",
-# ]
-# ///
-"""Replay controller or independent heating observations from the same fixtures."""
-
-from dataclasses import dataclass
-
-from pycontract import AlwaysState, ErrorState, Monitor, error, initial
-
-
-@dataclass(frozen=True)
-class Sample:
-    """One coherent observation, keeping command and independent reading separate."""
-
-    door_open: bool
-    command_on: bool
-    measured_on: bool
-
-
-@dataclass(frozen=True)
-class Observation:
-    """What the monitor actually receives after choosing its signal."""
-
-    door_open: bool
-    heating: bool
-
-
-class DoorSafety(Monitor):
-    """Check the door invariant for each observed snapshot."""
-
-    @initial
-    class Inspect(AlwaysState):
-        """Keep checking after valid and invalid samples alike."""
-
-        def transition(self, event: Observation) -> ErrorState | None:
-            """Report the unsafe combination if it is visible in this sample."""
-            if event.door_open and event.heating:
-                return error("open door with heating on")
-            return None
-
-
-def replay(samples: list[Sample], *, independent: bool) -> tuple[bool, str]:
-    """Replay one prefix; report safety and the status of its shutoff obligation."""
-    monitor = DoorSafety()
-    saw_heat = False
-    pending = False
-    for sample in samples:
-        heating = sample.measured_on if independent else sample.command_on
-        monitor.eval(Observation(sample.door_open, heating))
-        saw_heat |= heating
-        pending = heating  # A later off discharges all preceding on observations.
-    shutoff = "pending" if pending else ("fulfilled" if saw_heat else "not triggered")
-    return monitor.errors_found(), shutoff
-
-
-if __name__ == "__main__":
-    off = Sample(False, False, False)
-    on = Sample(False, True, True)
-    open_off = Sample(True, False, False)
-    open_on = Sample(True, True, True)
-    fixtures = {
-        "normal countdown": [off, on, off],
-        "unsafe start": [open_off, open_on],
-        "unsafe opening": [off, on, open_on],
-        "nonprogress prefix": [off, on, on],
-        "healthy opening": [off, on, open_off],
-        "command/measurement disagreement": [off, on, Sample(True, False, True)],
-    }
-    for name, trace in fixtures.items():
-        print(f"{name} / controller: {replay(trace, independent=False)}")
-        print(f"{name} / measurement: {replay(trace, independent=True)}")
+```sh
+./gradlew installDist
+app=./build/install/microwave-java/bin/microwave-java
+"$app" --safe --contracts --trace safe.jsonl < scenarios/normal-countdown.txt
+uv run --project rv --locked --python 3.13 python rv/replay.py safe.jsonl
 ```
 
-The pair printed is `(door violation observed, shutoff status)`. The unsafe starts and openings violate door safety. The normal countdown fulfills a shutoff obligation. The nonprogress prefix leaves it pending, not violated. In the last two fixtures, the controller-only monitor receives identical observations. Only the independent measurement distinguishes the safe sample from the unsafe one. To turn pending shutoff into a finite violation, specify a **different** property with a deadline and instrument time as in the previous exercise. A numerical deadline in that experiment would be a classroom parameter, not an appliance safety recommendation.
+The replay reports five observed transitions, no detected door or transition violation, and a fulfilled shutoff obligation. Now try the partial repair from {ref}`chapter-modelchecking`: adding time and pressing Start works, but opening the door does not turn off the heat command.
+
+```sh
+"$app" --partially-safe --contracts --trace opening.jsonl < scenarios/unsafe-opening.txt
+# The launcher deliberately exits with code 3. Run the replay separately.
+uv run --project rv --locked --python 3.13 python rv/replay.py opening.jsonl
+```
+
+The controller records the committed `OPEN_DOOR` transition before reporting the MW1 contract violation. The replay finds the violation at transition 3 **in the same execution**. `ABNORMAL` records how the session ended; it does not mean the file is truncated. The recorded prefix is enough to show a safety violation even though it leaves the shutoff obligation pending. Compare this with running `--safe --trace pending.jsonl < scenarios/nonprogress.txt`: its trace ends normally with no observed door violation, yet shutoff is still pending. A finite trace ending with heat on does not prove that it stays on forever. The manual timer only advances when it receives ticks.
+
+For a rejected request, trace `--safe --contracts` with `scenarios/rejected-start.txt`. Check MW9: the rejected Start is a valid request and preserves the state, just like a rejected offer to a full queue. This differs from the withdrawal caller error. The [trace schema](https://github.com/lucformalmethodscourse/microwave-java/blob/main/doc/traces.md) explains the initial, transition, and end records. If a record goes missing, distinguish malformed or incomplete evidence from an observed failure; a plausible-looking trace is not itself proof that instrumentation saw everything.
+
+### Command versus measurement
+
+The console and its traces report **commanded** heat. They neither control nor measure an appliance. Replay the synthetic comparison fixture to see what an independent observation could add:
+
+```sh
+uv run --project rv --locked --python 3.13 python rv/replay.py --samples rv/fixtures/command-measurement-disagreement.jsonl
+```
+
+Each result is `(door violation observed, shutoff status)`. The command channel reports `(False, 'fulfilled')`; the independent measurement reports `(True, 'pending')`. Those are different verdicts because the monitor received different observations. Even independent samples alone don't tell us what happened between samples.
 
 **Are your observations atomic?** If a controller emits `DoorOpened` and `HeatOff` separately for a single modeled transition, checking the invariant after each notification may confuse a reporting order with an actual intermediate state. Agree on what a snapshot means and where to take it. Do not batch events merely to hide an intermediate state that really is observable and matters to the requirement.
 
@@ -667,7 +461,7 @@ An inline check adds latency and can change the schedule of a concurrent program
 4. **Transfer:** Monitor the print-buffer lab from {ref}`chapter-modelchecking`. Require each completed job to have been submitted and each accepted job to be accounted for at a trustworthy session end. Which identifiers and event boundaries do you need?
 5. **From observation back to specification:** Suppose a monitor reports that the microwave heated while the door was open, even though TLC found no door-safety violation in the configured model. Give three possible explanations. For each, say what evidence you would seek and which method you would use next. Start by checking whether the model and monitor mean the same thing by “heating.”
 6. **COMP 435 extension:** In the retry example, design a monitor for duplicate delivery after observer restart or reuse of a message ID. Exhibit two executions it cannot distinguish and propose a minimal additional observation. Alternatively, measure contract and event-monitor overhead on the same workload and explain how instrumentation could change the schedules observed.
-7. **Model-derived replay:** Use Alloy's `showDuplicate` witness instead of `showFullHistory`. Name the single item atom, predict the responses, and replay the calls on a fresh Java or Python queue. Why would a set be an inadequate reference model? Name one behavior the replay leaves untested. **COMP 435 extension:** For a circular buffer with a head index and item count, describe how to recover FIFO order and what initialization and each operation must preserve.
+7. **Model-derived replay:** Use Alloy's `showDuplicate` witness instead of `showFullHistory`. Name the single item atom, predict the responses, and replay the calls on a fresh Java queue. Why would a set be an inadequate reference model? Name one behavior the replay leaves untested. **COMP 435 extension:** For a circular buffer with a head index and item count, describe how to recover FIFO order and what initialization and each operation must preserve.
 
 ## One requirement, four kinds of evidence
 
