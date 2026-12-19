@@ -98,7 +98,7 @@ Students enrolled at Loyola should consult the official [LUC Syllabus Library](h
   - B+ 87
   - B 84
   - B- 80
-  - C+ 87
+  - C+ 77
   - C 74
   - C- 70
   - D+ 67
