@@ -17,7 +17,6 @@ Students enrolled at Loyola should consult the official [LUC Syllabus Library](h
   - This is a *on-campus*, face-to-face class involving lectures, group activities, etc.
   - To earn points for group activities or other in-class activities, you are required to participate during class time (in person or remotely) or make up for the work outside of class.
   - If you have a scheduled absence, I will make an effort to record all lectures for later viewing through Sakai/Panopto. In addition, some prerecorded videos are available through Panopto.
-  - I will make an effort to record all lectures for later viewing through Sakai/Panopto. In addition, some prerecorded videos are available through Panopto.
   - The university's statement about the observation of religious holidays is available at [luc.edu/academicaffairs/homenews/honoringstudentreligiousobservances.shtml](https://www.luc.edu/academicaffairs/homenews/honoringstudentreligiousobservances.shtml).
 
 - *Estimated workload: 9 to 12 hours per week including class time.*

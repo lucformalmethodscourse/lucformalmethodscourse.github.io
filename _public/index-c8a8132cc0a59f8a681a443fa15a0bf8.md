@@ -16,7 +16,7 @@ This open textbook introduces formal methods as practical tools for software eng
 
 We implement the programs under investigation in Java and use Python to analyze recorded executions. Lean, Alloy, and TLA+ let us reason about abstractions of the same systems. The microwave controller runs through the book: a passing test, a checked proof, and an observed trace each answer a different question about it.
 
-The book grew out of [COMP 335/435: Formal Methods in Software Engineering](https://catalog.luc.edu/search/?search=comp+335) in the [Department of Computer Science](https://www.luc.edu/cs/) at [Loyola University Chicago](https://www.luc.edu/) It is written for advanced undergraduate and graduate students, practicing software engineers, and independent learners with a background in programming and discrete mathematics.
+The book grew out of [COMP 335/435: Formal Methods in Software Engineering](https://catalog.luc.edu/search/?search=comp+335) in the [Department of Computer Science](https://www.luc.edu/cs/) at [Loyola University Chicago](https://www.luc.edu/). It is written for advanced undergraduate and graduate students, practicing software engineers, and independent learners with a background in programming and discrete mathematics.
 
 ```{tip}
 **Spring 2027 Edition.** This open textbook is continuously updated. Contributions, corrections, and suggestions are welcome.
@@ -106,7 +106,7 @@ This book combines original writing and programming with strategic use of AI ass
 intentional prompting. AI assistance is not a verification step; examples are checked against
 compilers, build configurations, and tests so readers can reproduce the corresponding results.
 
-We may also share selected prompts and analyses;ee [related work on ChatGPT and systems programming](https://figshare.com/articles/preprint/Conversations_with_ChatGPT_about_C_Programming_An_Ongoing_Study/22257274). If you spot an error in the book or an example, please [open an issue](https://github.com/lucformalmethodscourse/lucformalmethodscourse.github.io/issues).
+We may also share selected prompts and analyses; see [related work on ChatGPT and systems programming](https://figshare.com/articles/preprint/Conversations_with_ChatGPT_about_C_Programming_An_Ongoing_Study/22257274). If you spot an error in the book or an example, please [open an issue](https://github.com/lucformalmethodscourse/lucformalmethodscourse.github.io/issues).
 
 ## Reusing these materials
 
@@ -123,14 +123,14 @@ DOI: `10.6084/m9.figshare.35353159` · [Figshare record](https://figshare.com/ar
 
 ```bibtex
 @book{laufer2026formal,
-  author    = {Läufer, Konstantin},
+  author    = {L{\"a}ufer, Konstantin},
   title     = {Formal Methods for Software Engineers: From Requirements to Evidence},
   edition   = {Spring 2027},
   publisher = {Figshare},
   year      = {2026},
   month     = dec,
   doi       = {10.6084/m9.figshare.35353159},
-  url       = {https://figshare.com/articles/book/Formal_Methods_for_Software_Engineers_From_Requirements_to_Evidence/35353159}
+  url       = {https://doi.org/10.6084/m9.figshare.35353159}
 }
 ```
 
