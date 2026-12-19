@@ -294,7 +294,9 @@ Before checking [the deadline observations](#fig-response-deadline), predict whe
 
 Each row is a separate trace starting with a request at time 0. A filled endpoint after the request marks a reply; an open endpoint marks a clock observation without a reply. The deadline includes time 5. A clock event at time 6 establishes a miss only when the stream is complete and ordered through that observation.
 
-Save as `deadlines.py`; run `uv run deadlines.py`. This small reference monitor uses only the standard library so you can see exactly when it decides. The input is a complete, nondecreasing stream through each reported time, with at most one outstanding request per ID. A clock event makes time visible when the application is otherwise quiet. The script uses synthetic time, not sleeps or production timing assumptions.
+The file lifecycle example used PyContract to express constraints on the order of events. Here the property also involves elapsed time, so we write a small reference monitor directly in Python to make the deadline calculation and the role of clock observations explicit.
+
+Save as `deadlines.py`; run `uv run deadlines.py`. The monitor uses only the Python standard library. The input is a complete, nondecreasing stream through each reported time, with at most one outstanding request per ID. A clock event makes time visible when the application is otherwise quiet. The script uses synthetic time, not sleeps or production timing assumptions.
 
 ```python
 # /// script

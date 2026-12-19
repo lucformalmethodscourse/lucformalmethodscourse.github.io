@@ -15,7 +15,9 @@
 
   // Within the context of the element, you may use the counter
   context(it, {
-    text(weight: "bold")[#it.supplement #it.counter.display(it.numbering).]
+    // MyST gives every text diagram the supplement "Program"; these are figures, not listings.
+    let name = if repr(it.supplement) == repr([Program]) { [Figure] } else { it.supplement }
+    text(weight: "bold")[#name #it.counter.display(it.numbering).]
   })
 
   h(4pt)
