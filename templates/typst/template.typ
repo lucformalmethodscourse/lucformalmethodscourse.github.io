@@ -140,6 +140,10 @@
 // follows its claim and its scope stays with the argument.
 #show place.where(float: true): it => it.body
 
+// MyST uses top captions for formal blocks. Match the admonition title's left
+// inset without restyling the bottom captions of figures, tables, and listings.
+#show figure.caption.where(position: top): set align(left)
+
 // MyST 1.15 emits chapter references as site URLs with the chapter title as link text.
 // Use that shared title as a PDF destination, without a layout-dependent query.
 #show link: it => {

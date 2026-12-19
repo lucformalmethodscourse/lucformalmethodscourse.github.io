@@ -196,6 +196,13 @@
   //Heading colors
   show heading: set text(colorheadings)
   
+  // Increase the built-in heading block's bottom spacing without adding a
+  // separate spacer that could break the heading's keep-with-next behavior.
+  show heading: it => {
+    let below = (1.1em, 1em, 0.95em, 0.9em).at(it.level - 1, default: 0.85em)
+    set block(below: below)
+    it
+  }
 
 // PAGE LAYOUT OF CONTENT
   set page(
