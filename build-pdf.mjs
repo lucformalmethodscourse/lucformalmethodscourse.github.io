@@ -39,6 +39,16 @@ function verifyPagination() {
   console.log(`PDF pagination verified: printed pages 1–${expected - 1}.`);
 }
 
+/** Reject any surviving "Program X.Y:" diagram caption; program listings are not used in these diagrams. */
+function verifyFigureLabels() {
+  const text = execFileSync('pdftotext', ['-layout', pdf, '-'], { encoding: 'utf8' });
+  const stray = text.match(/Program \d+\.\d+:/g) ?? [];
+  if (stray.length) throw new Error(`${stray.length} diagram caption(s) still use "Program": ${stray[0]} …`);
+  const figures = text.match(/Figure \d+\.\d+:/g)?.length ?? 0;
+  if (!figures) throw new Error('No "Figure X.Y:" diagram captions found.');
+  console.log(`Diagram captions verified: ${figures} figures, no "Program" labels.`);
+}
+
 /** Forward MyST's Typst calls, retaining compiler diagnostics even on successful exits. */
 function build(fonts) {
   const shim = mkdtempSync(join(tmpdir(), 'course-typst-'));
@@ -50,6 +60,13 @@ PATH="$COURSE_TYPST_PATH"
 export PATH
 if [ "$1" = compile ]; then
   shift
+  # MyST hardcodes the supplement "Program" on every text diagram. Relabel those
+  # generated chapter sources before compiling; the Markdown stays unchanged.
+  for arg in "$@"; do input="$arg"; done
+  dir=$(dirname "$input")
+  for f in "$dir"/*.typ; do
+    sed 's/supplement: .Program.,/supplement: [Figure],/' "$f" > "$f.tmp" && mv "$f.tmp" "$f"
+  done
   typst compile --input "course-code-fonts=$COURSE_CODE_FONTS" "$@" 2>"$COURSE_TYPST_DIAGNOSTICS"
   status=$?
   cat "$COURSE_TYPST_DIAGNOSTICS" >&2
@@ -77,6 +94,7 @@ exec typst "$@"
     if (/^warning: (?:layout|document) did not converge\b/im.test(output)) {
       throw new Error('Typst layout did not converge; the generated PDF is not valid for release. Try building with JuliaMono.');
     }
+    verifyFigureLabels();
     verifyPagination();
     return 0;
   } finally {
