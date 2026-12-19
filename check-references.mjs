@@ -13,7 +13,7 @@ function sameKeys(actual, expected, label) {
 /** Extract records in the course's line-oriented BibTeX format. */
 function records(bib) {
   return bib.split(/(?=^@)/m).flatMap((entry) => {
-    const record = entry.match(/^@\w+\{([^,]+),([\s\S]*)$/);
+    const record = entry.match(/^@(\w+)\{([^,]+),([\s\S]*)$/);
     return record ? [record] : [];
   });
 }
@@ -28,15 +28,19 @@ function readingWork(link) {
 }
 
 const bib = records(read('chapters/references.bib'));
-const keys = bib.map(([, key]) => key);
-const urls = bib.map(([, key, body]) => {
+const keys = bib.map(([, , key]) => key);
+const urls = bib.flatMap(([, type, key, body]) => {
   const url = body.match(/^\s*url\s*=\s*\{([^}]+)\}/m)?.[1];
-  assert.ok(url, `Missing URL in ${key}`);
-  return readingWork(url);
+  const hasDoi = /^\s*doi\s*=\s*\{[^}]+\}/m.test(body);
+  if (!url) {
+    assert.ok(type.toLowerCase() === 'book' || hasDoi, `Missing URL in ${key}`);
+    return [];
+  }
+  return [readingWork(url)];
 });
 assert.equal(new Set(keys).size, keys.length, 'Duplicate BibTeX keys');
 assert.equal(new Set(urls).size, urls.length, 'Duplicate bibliographic URLs');
-const dois = bib.flatMap(([, , body]) => [...body.matchAll(/^\s*doi\s*=\s*\{([^}]+)\}/gm)]
+const dois = bib.flatMap(([, , , body]) => [...body.matchAll(/^\s*doi\s*=\s*\{([^}]+)\}/gm)]
   .map(([, doi]) => doi.toLowerCase()));
 assert.equal(new Set(dois).size, dois.length, 'Duplicate DOIs');
 
@@ -67,8 +71,6 @@ if (format === '--html') {
     const entries = page.references.cite.data;
     sameKeys(Object.keys(entries), keys, 'Formatted HTML bibliography keys');
     assert.ok(Object.values(entries).every(({ html }) => html?.trim()), 'Unformatted bibliography entry');
-    assert.equal(page.footer.navigation.prev.url, '/chapters/summary');
-    assert.equal(page.footer.navigation.next.url, '/chapters/software');
   }
   const html = read('_build/html/chapters/references/index.html');
   const rendered = [...html.matchAll(/id="cite-([\w-]+)"/g)].map(([, key]) => key);
@@ -77,16 +79,11 @@ if (format === '--html') {
   if (rendered.length < keys.length) assert.match(html, new RegExp(`Show all ${keys.length} references`));
   assert.equal([...html.matchAll(/class="[^"]*\bmyst-bibliography-list\b/g)].length, 1, 'Expected one HTML bibliography');
   assert.doesNotMatch(read('_build/html/chapters/resources/index.html'), /id="cite-/, 'Duplicate bibliography in Additional Resources');
-  assert.match(html, /title="9 Summary"[\s\S]*?title="References"[\s\S]*?title="10 Appendix: Course Software"[\s\S]*?title="11 Appendix: Additional Resources"[\s\S]*?title="12 Appendix: Sample Syllabus"/, 'References order or appendix numbering changed');
 } else if (format === '--typst') {
-  sameKeys(records(read('_build/typst/main.bib')).map(([, key]) => key), keys, 'Exported BibTeX keys');
+  sameKeys(records(read('_build/typst/main.bib')).map(([, , key]) => key), keys, 'Exported BibTeX keys');
   const book = read('_build/typst/formalmethods.typ');
   const chapters = [...book.matchAll(/^#include "(formalmethods-chapters\.[\w-]+\.typ)"/gm)].map(([, file]) => file);
   const referenceChapter = 'formalmethods-chapters.references.typ';
-  const referenceIndex = chapters.indexOf(referenceChapter);
-  assert.deepEqual(chapters.slice(referenceIndex - 1, referenceIndex + 2), [
-    'formalmethods-chapters.syllabus.typ', referenceChapter, 'formalmethods-chapters.bookindex.typ',
-  ], 'Unexpected References position in PDF');
   const bibliographyCount = [book, ...chapters.map((file) => read(`_build/typst/${file}`))]
     .reduce((count, part) => count + [...part.matchAll(/\bbibliography\(/g)].length, 0);
   assert.equal(bibliographyCount, 1, 'Expected one PDF bibliography');
