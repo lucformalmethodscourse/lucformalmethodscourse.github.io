@@ -27,7 +27,7 @@ function readingWork(link) {
   return url.href;
 }
 
-const bib = records(read('references.bib'));
+const bib = records(read('chapters/references.bib'));
 const keys = bib.map(([, key]) => key);
 const urls = bib.map(([, key, body]) => {
   const url = body.match(/^\s*url\s*=\s*\{([^}]+)\}/m)?.[1];
