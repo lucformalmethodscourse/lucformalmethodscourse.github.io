@@ -312,7 +312,7 @@ The liveness check now fails even though door safety is still checked. With heat
 
 ### Replay the microwave counterexamples in Java
 
-Run `unsafe-start.txt` and `unsafe-opening.txt` from the [Java companion](https://github.com/lucformalmethodscourse/microwave-java). With `--partially-safe`, Start is rejected if the door is already open, but opening it while heating still leaves the heat command on. With `--safe`, both interlocks work. Java starts with a closed door and allows up to 99 seconds rather than 60; a rejected input is observable in Java but does not correspond to taking a disabled TLA+ action. No ticks in manual mode illustrates stalled progress. The autonomous scheduler attempts to deliver ticks; this is neither proof of weak fairness nor a deadline guarantee. In {ref}`chapter-rtverification` you'll replay a trace of the opening fault.
+Run `unsafe-start.txt` and `unsafe-opening.txt` from the [Java companion](https://github.com/lucformalmethodscourse/microwave-java). With `--partially-safe`, Start is rejected if the door is already open, but opening it while heating still violates **MW1** and **MW4**. With `--safe`, both interlocks work. Java starts with a closed door and allows up to 99 seconds rather than 60; a rejected input is observable in Java (**MW9**) but does not correspond to taking a disabled TLA+ action. No ticks in manual mode illustrates stalled progress (**MW12**). The autonomous scheduler attempts to deliver ticks; this is neither proof of weak fairness nor a deadline guarantee. In {ref}`chapter-rtverification` you'll replay a trace of the opening fault.
 
 ### Design lab: Ticket vending and an alarm controller
 

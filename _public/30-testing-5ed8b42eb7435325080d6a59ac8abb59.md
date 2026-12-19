@@ -179,7 +179,7 @@ Before following [the testing loop](#fig-property-testing-loop), suppose the rec
 
 One property-based testing trial and what follows. During shrinking, agreement rules out that candidate as a counterexample; it does not erase the original failure. A shrunk example need not be globally shortest, and saving it as a regression case is a separate step.
 
-Save this complete class as `PalindromeTest.java` in a JDK 25 test project with jqwik. See {ref}`appendix-software` for a standalone build.
+Run `./gradlew test` from [`examples/contracts-java`](https://github.com/lucformalmethodscourse/lucformalmethodscourse.github.io/tree/main/examples/contracts-java) in the textbook source checkout (see {ref}`appendix-software`), or inspect and modify `PalindromeTest.java` directly:
 
 ```java
 import net.jqwik.api.Data;
@@ -364,7 +364,7 @@ Notice that the property compares *responses*, not private fields. A bug that si
 
 An operation that cannot complete can still behave correctly. The full-queue test passes when `offer` returns `false` **and** preserves the existing items. An unexpected exception, a successful fourth offer, or a changed poll result would instead fail the test.
 
-When the interface promises an exception, check the specified type and keep the check focused on the one call expected to throw. For example, Java's [`Queue.remove()`](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Queue.html#remove()) throws `NoSuchElementException` on an empty queue, whereas `poll()` returns `null`. This standalone `QueueExceptionTest.java` uses jqwik and the JUnit Jupiter API without changing the teaching queue's `poll()` contract.
+When the interface promises an exception, check the specified type and keep the check focused on the one call expected to throw. For example, Java's [`Queue.remove()`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Queue.html#remove()) throws `NoSuchElementException` on an empty queue, whereas `poll()` returns `null`. Also included in `examples/contracts-java`, this `QueueExceptionTest.java` uses jqwik and the JUnit Jupiter API without changing the teaching queue's `poll()` contract.
 
 ```java
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -389,9 +389,21 @@ class QueueExceptionTest {
 
 ## Case study: Test the microwave's door interlocks
 
-In the [Java microwave companion](https://github.com/lucformalmethodscourse/microwave-java), build the launcher with `./gradlew installDist`. Try `unsafe-start.txt` and `unsafe-opening.txt` from `scenarios/` with the default settings, `--partially-safe`, and `--safe`. Predict which runs command heat with the door open. Guarding Start repairs only the first scenario. Run `./gradlew test` for the regression and property tests; `./gradlew demoFailingProperties` deliberately fails so you can inspect shrunk counterexamples.
+In the [Java microwave companion](https://github.com/lucformalmethodscourse/microwave-java), build the launcher with `./gradlew installDist`. The companion tracks the controller's behavior using shared requirement identifiers, including **MW1** (door safety: heat is off when the door is open), **MW4** (opening the door stops heat and preserves remaining time), **MW9** (a rejected request preserves the entire state), and **MW12** (heating eventually stops, assuming sufficient timer progress).
 
-The core transition function takes immutable state and an event, independent of the console and scheduler. The exhaustive one-step test checks all **1,794 pairs** of 299 safe states and six events. Combine preservation with a safe initial state and you have the ingredients for an induction over sequences of those transitions. The test result still depends on the enumeration and oracle; it does not establish that the console or scheduler calls the core correctly, that ticks eventually arrive, or that a physical appliance obeys the heat command. Compare the timer-free proof in {ref}`chapter-theoremproving` and the observed trace in {ref}`chapter-rtverification`.
+Start by running `unsafe-start.txt` and `unsafe-opening.txt` from `scenarios/` with the default mode (`UNSAFE`), `--partially-safe`, and `--safe`. Predict which runs command heat with the door open. Guarding Start repairs only `unsafe-start.txt`; `--partially-safe` still violates **MW1** and **MW4** when the door opens during heating. Run `./gradlew test` for the automated suite, and `./gradlew demoFailingProperties` to see jqwik deliberately fail and shrink counterexamples for `UNSAFE` and `PARTIALLY_SAFE`.
+
+The core transition function takes immutable state and an event, independent of the console and scheduler. Because the state domain is finite, we can count it explicitly: two door positions, two heat states, and 100 timer values (`0..99`) yield $2 \times 2 \times 100 = 400$ raw combinations. Excluding the two structurally invalid running-with-zero-time states leaves $400 - 2 = 398$ representable states, and excluding the 99 unsafe open-door heating states leaves $398 - 99 = 299$ safe states. Pairing each safe state with all six events yields $299 \times 6 = 1{,}794$ safe-state/event pairs—all checked by the exhaustive one-step test in `TransitionsTest`.
+
+| Strategy | What it exercises | Important limitation |
+| --- | --- | --- |
+| Manual exploration (`scenarios/`) | Named observable runs through the console | Limited repeatability and coverage |
+| JUnit regressions (`TransitionsTest`) | Anticipated boundary cases across all three modes | Checks only the scenarios written down |
+| Exhaustive one-step test (`TransitionsTest`) | All 1,794 safe-state/event pairs | Depends on the enumeration and oracle; does not check the shell |
+| Generated histories (`TransitionProperties`) | Sampled event sequences with shrinking | Explores a sample of histories, not all of them |
+| Black-box acceptance tests (`acceptance/`) | Launcher CLI, exit status, and terminal I/O | Observes only external I/O, not internal state directly |
+
+**If we check all 1,794 safe-state/event pairs, what is left to prove?** Combine one-step preservation with a safe initial state and you have the ingredients for an induction over finite sequences of transitions. Even so, the test result depends on trusting the enumeration and oracle; it does not establish that the console or scheduler calls the core correctly, that ticks eventually arrive (**MW12**), or that a physical appliance obeys the heat command. Compare the timer-free inductive proof in {ref}`chapter-theoremproving` and the online and offline runtime checks in {ref}`chapter-rtverification`.
 
 ## Frameworks and tools
 

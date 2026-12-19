@@ -178,7 +178,7 @@ This is the distinction behind the relay theorem in {ref}`chapter-theoremproving
 
 ### Give the graph a history
 
-Save this model as `dependencies.als`. Start with unrestricted addition; you'll edit the operation twice, leaving the assertion alone.
+You can either edit one local `dependencies.als` file through all three stages below, or use the [buildsystem-alloy companion](https://github.com/lucformalmethodscourse/buildsystem-alloy), which packages each stage separately (`models/unrestricted.als`, `models/no_self_edges.als`, and `models/dependencies.als`) with `make check-all` for headless verification and `make gui MODEL=unrestricted` for the Analyzer. Start with unrestricted addition; you'll edit the operation twice, leaving the assertion alone.
 
 ```alloy
 // The same tasks persist; only their direct dependencies change.
@@ -239,15 +239,15 @@ Arrows point from a task to its prerequisite. Compile already reaches ReadSchema
 2. **Reject direct self-dependencies.** Add `task != prerequisite` as a separate line in `addDependency`. Rerun the one-task check and then the two-task check. The latter can start empty, add `A → B`, then add `B → A`. Each addition is legal under the new rule, but the resulting cycle violates the assertion.
 3. **Reject the edge that closes a path.** Replace the inequality with `task not in prerequisite.*needs`. If `prerequisite` can already reach `task`, adding `task → prerequisite` creates a cycle. Including the zero-length path also rejects `task → task`; using `^` in this guard would miss that case. Rerun the checks and both `run` commands.
 
-| Version | Command scope | Result to explain |
-|---|---|---|
-| Unrestricted | Exactly one task, up to three steps | Self-loop counterexample |
-| No self-edges | Exactly one task, up to three steps | No counterexample |
-| No self-edges | Exactly two tasks, up to four steps | Two-task cycle |
-| Reachability guard | Up to four tasks and six steps (also try the smaller checks) | No counterexample in the completed searches |
-| Reachability guard | Exactly three tasks, up to four steps | `showChain` and `showSharing` each find a witness |
+| Version | Companion model | Command scope | Result to explain |
+|---|---|---|---|
+| Unrestricted | `unrestricted.als` | 1 task, 3 steps | Self-loop counterexample |
+| No self-edges | `no_self_edges.als` | 1 task, 3 steps | No counterexample |
+| No self-edges | `no_self_edges.als` | 2 tasks, 4 steps | Two-task cycle |
+| Reachability guard | `dependencies.als` | Up to 4 tasks, 6 steps | No counterexample in the completed searches |
+| Reachability guard | `dependencies.als` | 3 tasks, 4 steps | `showChain` and `showSharing` each find a witness |
 
-Notice what changed: an **operation**, not the assertion. To see why the witness queries matter, try changing the transition fact to `always stay`. A graph that stays empty is still a legal trace, and the acyclicity check still finds no counterexample. But neither `showChain` nor `showSharing` finds a witness. This model is satisfiable yet overconstrained: we wanted a dependency manager that could add edges, not just one that never creates cycles.
+Notice what changed: an **operation**, not the assertion. To see why the witness queries matter, try changing the transition fact to `always stay`. A graph that stays empty is still a legal trace, and the acyclicity check still finds no counterexample. But neither `showChain` nor `showSharing` finds a witness. This model is satisfiable yet overconstrained: we wanted a dependency manager that could add edges, not just one that never creates cycles. That is the relational counterpart of a microwave that satisfies door safety by never heating, or a queue that preserves its contents by rejecting every offer—each requires positive witnesses to rule out vacuity.
 
 ## Extended example: Specify the bounded FIFO queue
 

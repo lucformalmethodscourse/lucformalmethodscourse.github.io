@@ -139,7 +139,7 @@ R*: also include all three zero-step pairs
 
 The direct dependency relation $R$ has two edges. The dotted connector adds the pair from Compile to ReadSchema to both closures. Only $R^*$ also includes a zero-step pair from each task to itself; these are not direct self-dependencies.
 
-The arrows mean *depends on*, not *executes before*. ReadSchema must finish before GenerateSources, which must finish before Compile. The graph states the ordering constraint; it does not establish that a scheduler obeys it.
+The arrows mean *depends on*, not *executes before*. ReadSchema must finish before GenerateSources, which must finish before Compile. The graph states the ordering constraint; it does not establish that a scheduler obeys it. In {ref}`chapter-specification`, you'll model adding dependencies one edge at a time and use $R^*$ to reject any edge that would close a cycle.
 
 Relations describe both the ownership examples in {ref}`chapter-specification` and the possible next states studied in {ref}`chapter-modelchecking`. In each case, the relation records what the model allows, not necessarily what a real program does.
 

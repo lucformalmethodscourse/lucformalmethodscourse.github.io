@@ -5,7 +5,8 @@
 - [Microwave Java](https://github.com/lucformalmethodscourse/microwave-java): simulation, tests, contracts, JSON Lines traces, and Python replay.
 - [Microwave Lean](https://github.com/lucformalmethodscourse/microwave-lean): timer-free invariant proof, useful-heating witness, and refutation of the partial repair.
 - [Microwave TLA+](https://github.com/lucformalmethodscourse/microwave-tla): counterexamples, stuttering, and fairness.
-- [Java account and queue](https://github.com/lucformalmethodscourse/lucformalmethodscourse.github.io/tree/main/examples/contracts-java): executable contracts and the Alloy-derived queue replay.
+- [Build System Alloy](https://github.com/lucformalmethodscourse/buildsystem-alloy): progressive dependency-graph cycle models, counterexamples, and positive witnesses.
+- [Course Java testing and contract examples](https://github.com/lucformalmethodscourse/lucformalmethodscourse.github.io/tree/main/examples/contracts-java): palindrome, queue exception, shared bounded FIFO queue, executable contracts, and Alloy-derived queue replay.
 - [Other course examples](https://github.com/lucformalmethodscourse).
 
 ## External link maintenance
