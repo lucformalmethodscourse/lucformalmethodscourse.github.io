@@ -123,7 +123,7 @@ DOI: `10.6084/m9.figshare.35353159` · [Figshare record](https://figshare.com/ar
 
 ```bibtex
 @book{laufer2026formal,
-  author    = {L{\"a}ufer, Konstantin},
+  author    = {Läufer, Konstantin},
   title     = {Formal Methods for Software Engineers: From Requirements to Evidence},
   edition   = {Spring 2027},
   publisher = {Figshare},
