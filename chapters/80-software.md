@@ -9,11 +9,11 @@
 | When | Install or obtain | What the build or script supplies |
 | --- | --- | --- |
 | Getting started | Git and an editor; VS Code is recommended | — |
-| Module 0: {ref}`chapter-testing` | JDK 25; Gradle only for the standalone setup | jqwik and the JUnit Jupiter assertion API |
+| Module 0: {ref}`chapter-testing` | JDK 25 | Gradle wrapper, jqwik, JUnit Jupiter, and valid8j |
 | Module 1: {ref}`chapter-theoremproving` | Lean 4 through Elan; the Lean 4 extension for interactive work | — |
-| Module 2: {ref}`chapter-specification` | Alloy 6 Analyzer | — |
-| Module 3: {ref}`chapter-modelchecking` | Reuse Java; obtain the TLC JAR | — |
-| Module 4: {ref}`chapter-rtverification` | JDK 25, `uv`, and Git | valid8j via Gradle; Python and PyContract via `uv` |
+| Module 2: {ref}`chapter-specification` | Alloy 6 Analyzer (or `make setup` in `buildsystem-alloy`) | — |
+| Module 3: {ref}`chapter-modelchecking` | Reuse JDK 25; obtain the TLC JAR | — |
+| Module 4: {ref}`chapter-rtverification` | Reuse JDK 25; install `uv` and Git | valid8j via Gradle wrapper; Python 3.13 and PyContract via `uv` |
 
 Use the versions listed in the chapters when reproducing their results. The first setup or run may need internet access to fetch tools and dependencies. You don't need MyST or the book's publishing tools to run the examples.
 
@@ -21,46 +21,15 @@ Use the versions listed in the chapters when reproducing their results. The firs
 
 Install [Git](https://git-scm.com/install/) if `git --version` doesn't work in your terminal. Use an editor and a terminal you are comfortable with. [Visual Studio Code](https://code.visualstudio.com/) is a good default, especially for Lean's interactive proof view. Add extensions only as you need them. When following commands in the book, open the terminal in the directory containing the example files.
 
-The [course repositories](https://github.com/lucformalmethodscourse) are public; you don't need a GitHub account to read or clone them. When working from a repository, follow its README. If it includes the Gradle Wrapper (`gradlew`), as [hello-jqwik-gradle](https://github.com/lucformalmethodscourse/hello-jqwik-gradle) does, prefer `./gradlew test`. The wrapper uses the Gradle version specified by the repository and downloads it if needed, so you don't need a separate Gradle installation. For the standalone setup below, use the installed `gradle` command.
+The [course repositories](https://github.com/lucformalmethodscourse) are public; you don't need a GitHub account to read or clone them. When working from a repository, follow its README. When it includes the Gradle Wrapper (`gradlew` or `gradlew.bat` on Windows), prefer `./gradlew test`: the wrapper downloads and uses the Gradle version specified by the repository, so you don't need a separate Gradle installation.
 
 ## Module 0: Software testing
 
-Install [JDK 25](https://adoptium.net/temurin/releases/?version=25), not just a Java runtime: compiling the tests requires `javac`. Use the included Gradle wrapper for the companion projects. Install [Gradle](https://gradle.org/install/) **9.9.4** only if you want the standalone setup below. Check `java -version` and `javac -version`; if you use the wrapper, `./gradlew --version` shows which Java installation Gradle uses.
+Install [JDK 25](https://adoptium.net/temurin/releases/?version=25), not just a Java runtime: compiling the tests requires `javac`. Check `java -version` and `javac -version`. You don't need to install Gradle separately: both [`examples/contracts-java`](https://github.com/lucformalmethodscourse/lucformalmethodscourse.github.io/tree/main/examples/contracts-java) in the textbook source checkout and [microwave-java](https://github.com/lucformalmethodscourse/microwave-java) include a Gradle wrapper that resolves jqwik, JUnit Jupiter, and valid8j automatically.
 
-To run the three standalone classes from {ref}`chapter-testing`, create a folder for the project. In it, create `src/test/java/` and save the full class blocks as `PalindromeTest.java`, `BoundedQueueTest.java`, and `QueueExceptionTest.java` in that directory. Save this `build.gradle.kts` at the project root:
+`examples/contracts-java` contains all four introductory Java examples from {ref}`chapter-testing` and {ref}`chapter-rtverification`: `PalindromeTest`, `QueueExceptionTest`, the shared `BoundedQueue` and `BoundedQueueTest`, and the `Account` and `CheckedQueue` contract checks.
 
-```kotlin
-// Standalone build for the Module 0 jqwik examples, targeting Java 25.
-plugins {
-    java
-}
-
-group = "edu.luc.comp335"
-version = "1.0.0"
-
-tasks.withType<JavaCompile>().configureEach {
-    options.release.set(25)
-}
-
-repositories {
-    mavenCentral()
-}
-
-dependencies {
-    // jqwik discovers and runs the @Example and @Property methods.
-    testImplementation("net.jqwik:jqwik:1.9.2")
-    // Jupiter supplies assertions; jqwik supplies the test engine.
-    testImplementation("org.junit.jupiter:junit-jupiter-api:5.11.3")
-    // Gradle needs the launcher on the test runtime classpath.
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.11.3")
-}
-
-tasks.named<Test>("test") {
-    useJUnitPlatform()
-}
-```
-
-**Check your setup:** Run `gradle test` from the directory containing `build.gradle.kts`. Open `build/reports/tests/test/index.html` and confirm that all 12 tests passed: seven in `PalindromeTest`, four in `BoundedQueueTest`, and one in `QueueExceptionTest`. Gradle counts each property once, not each generated trial. A successful build with zero tests does not verify the setup.
+**Check your setup:** From `examples/contracts-java`, run `./gradlew test` (or `gradlew.bat test` on Windows). Open `build/reports/tests/test/index.html` and confirm that all **16 tests** passed: seven in `PalindromeTest`, one in `QueueExceptionTest`, four in `BoundedQueueTest`, and four in `ContractsTest`. Gradle counts each property once, not each generated trial. A successful build with zero tests does not verify the setup. You can also run `./gradlew --version` to confirm which JDK Gradle uses.
 
 ## Module 1: Interactive theorem proving
 
@@ -74,7 +43,9 @@ elan run leanprover/lean4:v4.36.0 lean FirstProof.lean
 
 ## Module 2: Relational modeling and analysis
 
-Download the standalone [Alloy Analyzer](https://alloytools.org/download.html). Use Alloy 6.2.0 to match the worked runs. Open the Analyzer itself: editor syntax highlighting doesn't run a solver or let you inspect the resulting instances. If you download the JAR, launch it with `java -jar` followed by the downloaded filename.
+Download the standalone [Alloy Analyzer](https://alloytools.org/download.html). Use Alloy 6.2.0 to match the worked runs. Open the Analyzer itself for interactive exploration: editor syntax highlighting doesn't run a solver or let you inspect the resulting instances. If you download the JAR, launch it with `java -jar` followed by the downloaded filename.
+
+For the dependency-graph lab in [buildsystem-alloy](https://github.com/lucformalmethodscourse/buildsystem-alloy), you can also use its `Makefile` with GNU Make and `curl`: `make setup` downloads Alloy 6.2.0, `make check-all` runs all three stages headlessly, and `make gui MODEL=unrestricted` opens the Analyzer interactively.
 
 **Check your setup:** Open `ownership.als` from {ref}`chapter-specification`. Execute `showOwnership` and inspect its instance in the Visualizer. Then execute `twoProcesses`: the counterexample should show two processes owning the same resource. That counterexample is the expected result, not an installation failure.
 
@@ -92,7 +63,7 @@ java -XX:+UseParallelGC -cp tla2tools.jar tlc2.TLC -workers 1 -config Jugs.cfg J
 
 ## Module 4: Runtime verification
 
-Install [`uv`](https://docs.astral.sh/uv/getting-started/installation/) and check `uv --version`. Keep Git available for the pinned PyContract source dependency. `uv` resolves Python 3.12 for the standalone scripts, using their complete `# /// script` blocks, and Python 3.13 for the microwave's locked `rv` project. Don't install the libraries globally or substitute a similarly named package for the pinned one.
+Install [`uv`](https://docs.astral.sh/uv/getting-started/installation/) and check `uv --version`. Keep Git available for the pinned PyContract source dependency. `uv` resolves Python 3.13 for both the standalone scripts in {ref}`chapter-rtverification` (using their complete `# /// script` blocks) and the microwave's locked `rv` project. Don't install the libraries globally or substitute a similarly named package for the pinned one.
 
 **Check your setup:** With JDK 25, run `./gradlew test` and `./gradlew run` in `examples/contracts-java` in the textbook source checkout. The account and queue demo reports expected failures. Then save `file_lifecycle.py` and prepare the fixtures from {ref}`chapter-rtverification`:
 

@@ -71,13 +71,25 @@ Follow the same partial repair across methods: add time, start with the door clo
 
 For **door safety**, use TLC to find whether a permitted execution can reach a state with the door open and heating on. In the smaller, timer-free Lean model, prove that every permitted step preserves door safety, which gives a result for reachable states after any finite number of steps in that model. In particular, that proof treats opening the door and stopping heat as one modeled step. To check that assumption on the appliance, you need observations of the physical door and heating, not just the controller's record that it commanded heating to stop.
 
-For **eventual shutoff**, check a separate temporal property. A behavior can keep repeating a safe state without advancing the timer. The TLA+ model lets you examine the progress assumption about timer ticks; a runtime monitor observing only a finite prefix may have to report that shutoff is still pending. If the real requirement is shutoff *by a deadline*, specify the deadline and how the monitor will observe time. That is a different property, not a stronger verdict about the same log.
+For **eventual shutoff (MW12)**, check a separate temporal property. A behavior can keep repeating a safe state without advancing the timer. The TLA+ model lets you examine the progress assumption about timer ticks; a runtime monitor observing only a finite prefix may have to report that shutoff is still pending. If the real requirement is shutoff *by a deadline*, specify the deadline and how the monitor will observe time. That is a different property, not a stronger verdict about the same log.
+
+| Requirement | Testing (`microwave-java`) | Lean (`microwave-lean`) | TLA+ (`microwave-tla`) | Runtime verification (`microwave-java`) |
+| --- | --- | --- | --- | --- |
+| **MW1** — Door safety | Regressions, jqwik histories, and 1,794 safe-state/event pairs | Abstract inductive invariant (`reachableIsSafe`) | Configured invariant check (`DoorSafety`) | Online state invariant and offline trace replay |
+| **MW4** — Opening stops heat | Transition tests across all three modes | Abstract `openDoor` transition and `PartiallySafe` refutation | Modeled `OpenDoor` action | Online postcondition and transition replay |
+| **MW9** — Rejection preserves state | Response and state comparisons | Outside timer-free abstraction | Representation-dependent (disabled actions) | Online old/new-state comparison and trace replay |
+| **MW12** — Eventual shutoff | Selected countdown and nonprogress scenarios | Outside timer-free model | `HeatLiveness` under weak fairness for `Tick` | Fulfilled or pending obligation over observed prefix |
+| Physical heating matches command | Requires physical observations | Outside controller model | Outside controller model | Requires independent measurements (not command logs) |
 
 ### Bounded FIFO queue: from the operation rule to the code
 
 Offering an item to a full queue is a valid operation. It must report rejection and leave the sequence unchanged. In Alloy, explore whether the relational specification permits a different outcome within scope. In the Java tests, compare the implementation with a reference model over generated operation histories and keep a specific failing case as a regression test. The checked wrapper uses the same Java queue and compares snapshots before and after each observed full-queue call. A contract that simply forbids calling `offer` on a full queue would remove the very case these checks investigate.
 
 The {ref}`model-derived replay <queue-model-to-test>` connects those checks: use the Alloy witness to select calls and predict both their results and their effects. The contract detects corruption on the rejected offer; a caller who sees only results needs a later poll to expose it. Agreement on this history is not a proof of general conformance.
+
+### Build dependency graph: from relation closures to admission rules
+
+In {ref}`chapter-specification` and [buildsystem-alloy](https://github.com/lucformalmethodscourse/buildsystem-alloy), a local check that only forbids self-edges still permits two-task cycles. Using the reflexive transitive closure (`*needs`) in the admission guard prevents any added edge from closing a path within the checked scope, while positive witnesses (`showSharing` and `showChain`) confirm that the model still admits non-trivial graphs. As with the microwave and the queue, a well-formed graph model is necessary but not sufficient: it does not by itself establish that a concrete implementation preserves the graph on rejection or that concurrent workers schedule tasks in dependency order.
 
 ## Cross-cutting themes
 

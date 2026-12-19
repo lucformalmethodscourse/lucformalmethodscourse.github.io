@@ -97,7 +97,7 @@ Save the block as `file_lifecycle.py`. It consumes only the JSON Lines fixture, 
 
 ```python
 # /// script
-# requires-python = ">=3.12,<3.13"
+# requires-python = ">=3.13,<3.14"
 # dependencies = [
 #   "pycontract @ git+https://github.com/pyrv/pycontract.git@e378eed38699bcff33e2ae71426e6b161690cdfa",
 # ]
@@ -298,7 +298,7 @@ Save as `deadlines.py`; run `uv run deadlines.py`. This small reference monitor 
 
 ```python
 # /// script
-# requires-python = ">=3.12,<3.13"
+# requires-python = ">=3.13,<3.14"
 # dependencies = []
 # ///
 """Replay inclusive request deadlines with deterministic clock observations."""
@@ -378,7 +378,7 @@ The first two responses meet the deadline; the third is late. With only `Clock(3
 
 ## Return to the microwave: What did we actually measure?
 
-The [Java companion](https://github.com/lucformalmethodscourse/microwave-java) can check operation contracts as it runs and emit JSON Lines for offline replay. Run the following from that checkout using JDK 25 and `uv`. The locked `rv` project uses Python 3.13; the standalone scripts earlier in the chapter declare their own Python 3.12 environment.
+The [Java companion](https://github.com/lucformalmethodscourse/microwave-java) can check operation contracts (**MW1**–**MW11**) as it runs and emit JSON Lines for offline replay. Run the following from that checkout using JDK 25 and `uv`; both the standalone scripts earlier in the chapter and the locked `rv` project use Python 3.13.
 
 ```sh
 ./gradlew installDist
@@ -387,7 +387,7 @@ app=./build/install/microwave-java/bin/microwave-java
 uv run --project rv --locked --python 3.13 python rv/replay.py safe.jsonl
 ```
 
-The replay reports five observed transitions, no detected door or transition violation, and a fulfilled shutoff obligation. Now try the partial repair from {ref}`chapter-modelchecking`: adding time and pressing Start works, but opening the door does not turn off the heat command.
+The replay reports five observed transitions, no detected door or transition violation, and a fulfilled shutoff obligation (**MW12**). Now try the partial repair from {ref}`chapter-modelchecking`: adding time and pressing Start works, but opening the door does not turn off the heat command (**MW4**).
 
 ```sh
 "$app" --partially-safe --contracts --trace opening.jsonl < scenarios/unsafe-opening.txt
@@ -395,9 +395,9 @@ The replay reports five observed transitions, no detected door or transition vio
 uv run --project rv --locked --python 3.13 python rv/replay.py opening.jsonl
 ```
 
-The controller records the committed `OPEN_DOOR` transition before reporting the MW1 contract violation. The replay finds the violation at transition 3 **in the same execution**. `ABNORMAL` records how the session ended; it does not mean the file is truncated. The recorded prefix is enough to show a safety violation even though it leaves the shutoff obligation pending. Compare this with running `--safe --trace pending.jsonl < scenarios/nonprogress.txt`: its trace ends normally with no observed door violation, yet shutoff is still pending. A finite trace ending with heat on does not prove that it stays on forever. The manual timer only advances when it receives ticks.
+The controller records the committed `OPEN_DOOR` transition before reporting the **MW1** contract violation. The replay finds the violation at transition 3 **in the same execution**. `ABNORMAL` records how the session ended; it does not mean the file is truncated. The recorded prefix is enough to show a safety violation even though it leaves the **MW12** shutoff obligation pending. Compare this with running `--safe --trace pending.jsonl < scenarios/nonprogress.txt`: its trace ends normally with no observed door violation, yet shutoff is still pending. A finite trace ending with heat on does not prove that it stays on forever. The manual timer only advances when it receives ticks.
 
-For a rejected request, trace `--safe --contracts` with `scenarios/rejected-start.txt`. Check MW9: the rejected Start is a valid request and preserves the state, just like a rejected offer to a full queue. This differs from the withdrawal caller error. The [trace schema](https://github.com/lucformalmethodscourse/microwave-java/blob/main/doc/traces.md) explains the initial, transition, and end records. If a record goes missing, distinguish malformed or incomplete evidence from an observed failure; a plausible-looking trace is not itself proof that instrumentation saw everything.
+For a rejected request, trace `--safe --contracts` with `scenarios/rejected-start.txt`. Check **MW9**: the rejected Start is a valid request and preserves the state, just like a rejected offer to a full queue. This differs from the withdrawal caller error. The [trace schema](https://github.com/lucformalmethodscourse/microwave-java/blob/main/doc/traces.md) explains the initial, transition, and end records. If a record goes missing, distinguish malformed or incomplete evidence from an observed failure; a plausible-looking trace is not itself proof that instrumentation saw everything.
 
 ### Command versus measurement
 

@@ -48,9 +48,9 @@ A model of door position and timer values can help us examine controller behavio
 
 A property can describe a state, a relationship between successive states, or a whole execution. These distinctions help us decide how to check it.
 
-- **State:** If the door is open, heating is off. To establish this as [an invariant](#def-invariant), we must show it holds in every reachable state.
-- **Action:** If the door is opened while heating, heating is off in the resulting state. This relates what was true before the action to what must be true afterward.
-- **Behavior:** Whenever heating is on, it eventually turns off. “Eventually” cannot be decided from the current state alone.
+- **State (MW1):** If the door is open, heating is off. To establish this as [an invariant](#def-invariant), we must show it holds in every reachable state.
+- **Action (MW4):** If the door is opened while heating, heating is off in the resulting state. This relates what was true before the action to what must be true afterward.
+- **Behavior (MW12):** Whenever heating is on, it eventually turns off. “Eventually” cannot be decided from the current state alone.
 
 Predict which questions in the figure can be answered from the prefix shown. Would seeing this one heating episode end settle the behavior question?
 
