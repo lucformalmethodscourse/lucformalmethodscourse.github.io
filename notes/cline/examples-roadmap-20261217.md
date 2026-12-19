@@ -1,3 +1,14 @@
+## Status update — December 18, 2026
+
+- E1 and E2 shipped together in [microwave-java](https://github.com/lucformalmethodscourse/microwave-java). Its `rv/` directory is the trace consumer; there is no separate `microwave-rv` project. The companion uses JDK 25, a JLine console, and explicit valid8j checks.
+- [microwave-lean](https://github.com/lucformalmethodscourse/microwave-lean) is a separate, completed companion. Keep the existing [microwave-tla](https://github.com/lucformalmethodscourse/microwave-tla) model for the safety and fairness investigations.
+- E3 here means textbook consolidation, not the dependency-graph work in the previous roadmap. The account and shared FIFO queue live in `examples/contracts-java` in the textbook tree. Chapter 8 now uses the companion's Java traces and retains Python for analysis. The checked queue detects the rejection defect at step 4; a response-only run detects it at step 5.
+- Next major example: extract the existing Alloy dependency-graph investigation as `buildsystem-alloy`; then consider the Java dependency manager and the two-worker TLA+ scheduler. Defer additional microwave implementations unless they fill a specific teaching gap.
+
+The rest of this file records the original proposals.
+
+---
+
 I think you're articulating an important architectural principle for the textbook, and I would revise our earlier examples roadmap accordingly.
 
 In particular, I would reconsider my previous recommendation to retain `icontract` for the withdrawal and bounded queue examples. I was optimizing for the convenience of demonstrating individual techniques; you're thinking about the coherence of the entire engineering workflow.

@@ -157,6 +157,8 @@ An **invariant** is a state predicate that holds in every reachable state of a t
 
 One way to establish an invariant is to show that it holds initially and that every permitted transition preserves it. Let's do that for door safety in a deliberately simplified microwave model with just two fields: door position and heating state.
 
+The Java simulation has a third field, remaining time. The projection $\alpha(d,h,t)=(d,h)$ forgets it, so adding time can change the Java state without changing the abstract state. Door safety is defined on the retained fields. To reason about countdown progress, we need a model that also accounts for ticks and remaining time.
+
 Before looking at [the state graph](#fig-microwave-reachability), predict which combinations can be reached if heating starts off, Start requires a closed door, and opening the door turns heating off in the same step. Why can the model represent an unsafe state without letting an execution reach it?
 
 ```{code} text

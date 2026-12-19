@@ -1,0 +1,9 @@
+2026.12.18 18:18:09 WARN  Using H2 2.5.250 which is newer than the version Flyway has been verified with. The latest verified version of H2 is 2.3.232.
+2026.12.18 18:18:10 WARN  no build tool detected in workspace '/Users/laufer/Work/writing/lucformalmethodscourse'. The most common cause for this problem is that the editor was opened in the wrong working directory, for example if you use sbt then the workspace directory should contain build.sbt. 
+2026.12.18 18:18:10 WARN  Build server is not auto-connectable.
+2026.12.18 18:18:10 WARN  no build target for: /Users/laufer/Work/writing/lucformalmethodscourse/examples/contracts-java/src/main/java/course/contracts/Account.java
+2026.12.18 18:18:10 WARN  no build target for: /Users/laufer/Work/writing/lucformalmethodscourse/examples/contracts-java/src/test/java/course/contracts/ContractsTest.java
+2026.12.18 18:18:10 WARN  no build target for: /Users/laufer/Work/writing/lucformalmethodscourse/examples/contracts-java/src/main/java/course/contracts/ContractDemo.java
+2026.12.18 18:18:10 WARN  no build target for: /Users/laufer/Work/writing/lucformalmethodscourse/examples/contracts-java/src/main/java/course/contracts/BoundedQueue.java
+2026.12.18 18:18:10 WARN  no build target for: /Users/laufer/Work/writing/lucformalmethodscourse/examples/contracts-java/src/main/java/course/contracts/CheckedQueue.java
+2026.12.18 18:18:10 WARN  no build target for: /Users/laufer/Work/writing/lucformalmethodscourse/examples/contracts-java/src/test/java/course/contracts/BoundedQueueTest.java
