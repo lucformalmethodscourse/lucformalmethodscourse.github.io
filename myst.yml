@@ -25,7 +25,7 @@ project:
     content: CC-BY-4.0
     code: MIT
   bibliography:
-    - references.bib
+    - chapters/references.bib
   parts:
     preface: preface.md
   plugins:
