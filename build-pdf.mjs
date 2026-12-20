@@ -30,7 +30,7 @@ function verifyPagination() {
   let expected = 1;
   for (const [index, footer] of footers.entries()) {
     const printed = footer.trim();
-    if (expected === 1 && printed === '') continue; // Unnumbered front matter.
+    if (expected === 1 && !/^\d+$/.test(printed)) continue; // Unnumbered front matter.
     if (printed !== String(expected)) {
       throw new Error(`Physical PDF page ${index + 1}: expected printed page ${expected}, found ${printed || 'no footer'}.`);
     }
