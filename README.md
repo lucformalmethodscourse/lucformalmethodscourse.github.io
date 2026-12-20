@@ -6,7 +6,7 @@
 [![GitHub Pages](https://github.com/lucformalmethodscourse/lucformalmethodscourse.github.io/actions/workflows/main.yml/badge.svg)](https://github.com/lucformalmethodscourse/lucformalmethodscourse.github.io/actions/workflows/main.yml)
 [![Release PDF](https://github.com/lucformalmethodscourse/lucformalmethodscourse.github.io/actions/workflows/pdf.yml/badge.svg)](https://github.com/lucformalmethodscourse/lucformalmethodscourse.github.io/actions/workflows/pdf.yml)
 
-[Read the open textbook](https://lucformalmethodscourse.github.io/) by [Konstantin Läufer](https://laufer.cs.luc.edu/). It grew out of COMP 335/435: Formal Methods in Software Engineering at [Loyola University Chicago](https://www.luc.edu/).
+[Read the open textbook](https://lucformalmethodscourse.github.io/) by [Konstantin Läufer](https://laufer.cs.luc.edu/). It grew out of COMP 335/435: Formal Methods in Software Engineering at [Loyola University Chicago](https://www.luc.edu/cs/).
 
 [Archived PDF on Figshare](https://doi.org/10.6084/m9.figshare.35353159) · [Latest GitHub release](https://github.com/lucformalmethodscourse/lucformalmethodscourse.github.io/releases/latest)
 
