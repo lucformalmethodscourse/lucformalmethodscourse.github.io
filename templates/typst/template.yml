@@ -31,6 +31,7 @@ doc:
   - id: authors
     required: true
   - id: subtitle
+  - id: date
   - id: short_title
   - id: open_access
   - id: keywords

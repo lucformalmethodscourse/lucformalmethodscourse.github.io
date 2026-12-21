@@ -1,11 +1,18 @@
-// MyST book entry point: keep code typography, PDF links, and bibliography here.
+// MyST book entry point: bind book metadata, style code, and preserve PDF links.
 #import "@preview/marge:0.1.0"
-#import "style.typ": template, chapter-title
+#import "style.typ": template
 #import "aside_style.typ": aside
-#show: template.with(
+//#import "@preview/codly:1.3.0": codly, codly-init, no-codly
+//#import "@preview/codly-languages:0.1.10": codly-languages
+
+#let book = template.with(
 
 // title
   title: "[-doc.title-]",
+[# if doc.date.year and doc.date.month and doc.date.day #]
+  // MyST supplies date components rather than a display string.
+  date: datetime(year: [-doc.date.year-], month: [-doc.date.month-], day: [-doc.date.day-]).display(),
+[# endif #]
 
 // subtitle
 [# if doc.subtitle #]
@@ -144,21 +151,29 @@
 // inset without restyling the bottom captions of figures, tables, and listings.
 #show figure.caption.where(position: top): set align(left)
 
-// MyST 1.15 emits chapter references as site URLs with the chapter title as link text.
-// Use that shared title as a PDF destination, without a layout-dependent query.
+// The build adds anchors at the chapter includes using the same slugs as MyST's
+// site URLs. Leave fragment and non-chapter links alone.
 #show link: it => {
-  if type(it.dest) == str and it.dest.starts-with("/chapters/") {
-    link(label("course-chapter:" + chapter-title(it.body)), it.body)
-  } else {
-    it
+  if type(it.dest) == str {
+    let chapter = it.dest.match(regex("^/chapters/([a-zA-Z0-9_-]+)/?$"))
+    if chapter != none {
+      return link(label("course-chapter:" + chapter.captures.first()), it.body)
+    }
   }
+  it
 }
 // The PDF build supplies installed families; direct compilation uses the bundled font.
 #let code-fonts = sys.inputs.at("course-code-fonts", default: "DejaVu Sans Mono").split("|")
 #show raw: set text(font: code-fonts, ligatures: false, alternates: false)
+//#show: codly-init
+//#codly(languages: codly-languages, breakable: true)
+
+// MyST wraps tablex output in a figure; native Typst tables need their own rule.
+//#show figure.where(kind: "table"): no-codly
+//#show table: no-codly
 
 // Captioned text diagrams must not split their aligned rows across pages.
-#show figure.where(kind: "code"): it => block(breakable: false, it)
+//#show figure.where(kind: "code"): it => block(breakable: false, no-codly(it))
 
 // MyST exports the References title as a regular heading even when its web
 // title numbering is disabled. Keep it in the outline without a number.
@@ -168,7 +183,7 @@
 [# if parts.preface #]
 // MyST supplies the part body without its document title. Scope the rule so
 // the preface and its subsections stay in the outline without stepping counters.
-#{
+#let front-matter = {
   set heading(numbering: none)
   [
 = Preface
@@ -176,6 +191,8 @@
 [-parts.preface-]
   ]
 }
-#pagebreak(weak: true)
+#show: book.with(front-matter: front-matter)
+[# else #]
+#show: book
 [# endif #]
 [-CONTENT-]

@@ -7,7 +7,7 @@ import { stripVTControlCharacters } from 'node:util';
 import { fileURLToPath } from 'node:url';
 
 const cwd = fileURLToPath(new URL('.', import.meta.url));
-const pdf = join(cwd, '_build/typst/proglang.pdf');
+const pdf = join(cwd, '_build/typst/formalmethods.pdf');
 const preference = ['JuliaMono', 'JuliaMono Nerd Font', 'DejaVu Sans Mono'];
 
 /** Use the same font search configuration as the compiler, without naming missing fonts. */
@@ -98,7 +98,7 @@ function build(fonts) {
   try {
     const diagnostics = join(shim, 'compile.stderr');
     const compileStatus = join(shim, 'compile.status');
-    const candidate = join(shim, 'proglang.pdf');
+    const candidate = join(shim, 'formalmethods.pdf');
     // MyST 1.15 invokes `typst compile` itself and doesn't accept compiler arguments.
     writeFileSync(join(shim, 'typst'), `#!/bin/sh
 PATH="$COURSE_TYPST_PATH"

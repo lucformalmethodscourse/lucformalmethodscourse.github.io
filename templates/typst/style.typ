@@ -1,12 +1,6 @@
-  
-// Book layout and chapter destinations, based on MyST's plain_typst_book.
-// The exported title can be plain text or a sequence (e.g. titles with a colon).
-#let chapter-title(body) = {
-  if body.has("text") { body.text }
-  else if body.has("children") { body.children.map(chapter-title).join("", default: "") }
-  else if body.has("body") { chapter-title(body.body) }
-  else { "" }
-}
+// Book layout based on MyST's plain_typst_book. The cover counts as page i
+// without a printed number; front matter uses Roman and the main body Arabic.
+#import "@preview/hydra:0.6.3": hydra
 
 #let leftCaption(it) = {
   set text(size: 8pt)
@@ -26,9 +20,11 @@
 }
 
 
+/// Lay out the book; front matter precedes Arabic pagination and running matter.
 #let template(
   // FRONTPAGE.
   title: "Book Title",
+  date: none,
   subtitle: none,
   authors: "Your name",
   author-url: none,
@@ -47,6 +43,7 @@
 
   // PREFACE
   preface: none,
+  front-matter: none,
 
   // SPECIFICATION of output
   paper-size: "a4",       // https://typst.app/docs/reference/layout/page/#parameters-paper
@@ -79,7 +76,7 @@
   set page(
     numbering: none,
     paper-size,
-    ) //numbering off until first chapter
+  )
   
   set heading(numbering: (..args) => {
     let nums = args.pos()
@@ -151,21 +148,28 @@
     }
   }
 
+  // Changing page settings after the cover starts a new page without resetting
+  // the counter. Set numbering as well as the footer so the outline uses Roman numerals.
+  set page(
+    numbering: if show_pagenumber { "i" } else { none },
+    footer: if show_pagenumber {
+      align(center, text(size: 9pt, fill: luma(70), context counter(page).display("i")))
+    },
+  )
 
-// PREFACE, 
+// PREFACE,
   if preface != none {
-    pagebreak()
     place(top + left, 
       text(14pt, fill: theme, "Preface")
     )
     v(1em)
     set par(justify: true)
     align(center, box(width: 70%, text(11pt, overhang: true, font:  "New Computer Modern", fill: gray.darken(30%), preface)))
+    pagebreak(weak: true)
   }
 
 
 //OUTLINE OF THE BOOK
-  pagebreak()
   if show_ToC == true {
       
     show outline.entry.where(level: 1): it => {
@@ -190,8 +194,6 @@
     counter(figure.where(kind: table)).update(0) // specific for tables
     counter(math.equation).update(0)
     
-    // An invisible anchor survives heading show rules and stays out of the TOC.
-    [#metadata(none) #label("course-chapter:" + chapter-title(it.body))]
     it
   }
 
@@ -206,16 +208,14 @@
     it
   }
 
-// PAGE LAYOUT OF CONTENT
+  // Apply the book margins and typography to the preface as well as the chapters.
   set page(
-    numbering: if show_pagenumber == true {"1"} else {none},         //turn on numbering
     margin: (
       top: margin_top,
       bottom: margin_bottom,
       left: margin_left,
       right: margin_right 
-      ),    //set left margin
-    header: if logo != none { align(center)[#image(logo, width: logo_width)] } else { none },//include logo
+    ),
   )   
 
   set text(
@@ -227,8 +227,33 @@
     justify: justification
     )
 
-  counter(page).update(1)   //set number to 1
+  front-matter
 
-  // Display the book's contents.
+  let edition = if draft-status != none { draft-status } else { date }
+  let rule = line(length: 100%, stroke: 0.4pt + luma(180))
+  set page(
+    numbering: if show_pagenumber { "1" } else { none },
+    header: {
+      set text(size: 9pt, fill: luma(70))
+      if logo != none { align(center, image(logo, width: logo_width)) }
+      grid(columns: (1fr, auto), column-gutter: 1em, align: (left, right), [#title], edition)
+      v(3pt)
+      rule
+    },
+    footer: {
+      set text(size: 9pt, fill: luma(70))
+      rule
+      v(3pt)
+      // The footer follows the page contents, so Hydra can look back without a header anchor.
+      grid(
+        columns: (1fr, 36pt),
+        column-gutter: 6pt,
+        align: (left, right),
+        context hydra(1, anchor: none, skip-starting: false, display: (_, chapter) => chapter.body),
+        if show_pagenumber { context counter(page).display("1") },
+      )
+    },
+  )
+  counter(page).update(1)
   [#body]
 }
