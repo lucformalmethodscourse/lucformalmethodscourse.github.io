@@ -173,7 +173,7 @@
 //#show table: no-codly
 
 // Captioned text diagrams must not split their aligned rows across pages.
-//#show figure.where(kind: "code"): it => block(breakable: false, no-codly(it))
+#show figure.where(kind: "code"): it => block(breakable: false, no-codly(it))
 
 // MyST exports the References title as a regular heading even when its web
 // title numbering is disabled. Keep it in the outline without a number.
