@@ -114,15 +114,15 @@ Please refer to the pertinent policies:
 
 Official course announcements, policy changes, and gradebook data will be distributed exclusively via Brightspace, which serves as the sole source of truth for this course. For team collaboration and individual communication with the TA and instructor, students are free to collaborate using either MS Teams (via direct group chat) or Discord. The instructor will not create, manage, or monitor any course-wide group servers or chat channels on these platforms. When project teams are formed later in the semester, teams may choose to invite the instructor to their specific collaboration space for guidance or code review; however, the teaching staff will only join via MS Teams (using the instructor's university email address) or Discord. The instructor will not join or monitor any other third-party applications (such as Slack, GroupMe, WhatsApp, etc.). Regardless of the platform chosen, all peer-to-peer communication and code sharing remain strictly governed by the University Student Code of Conduct and Academic Integrity policies. Any documented instances of academic dishonesty, harassment, or other unacceptable conduct on these platforms will immediately be reported to the competent authorities within the university.
 
-### Recording of class meetings
+## Recording of class meetings
 
 In this class, software may be used to record live class sessions. As a student in this class, your participation in live class discussions will be recorded. These recordings may be made available only to students enrolled in the class, to assist those who cannot attend the live session or to serve as a resource for those who would like to review content that was presented. All recordings will become unavailable to students in the class when the course has concluded. The use of all video recordings will be in keeping with the University Privacy Statement shown below.
 
-### Privacy Statement
+## Privacy Statement
 
 Assuring privacy among faculty and students engaged in online and face-to-face instructional activities helps promote open and robust conversations and mitigates concerns that comments made within the context of the class will be shared beyond the classroom. As such, recordings of instructional activities occurring in online or face-to-face classes may be used solely for internal class purposes by the faculty member and students registered for the course, and only during the period in which the course is offered. Students will be informed of such recordings by a statement in the syllabus for the course in which they will be recorded. Instructors who wish to make subsequent use of recordings that include student activity may do so only with informed written consent of the students involved or if all student activity is removed from the recording. Recordings including student activity that have been initiated by the instructor may be retained by the instructor only for individual use.
 
-### Information about Accessibility Support
+## Information about Accessibility Support
 
 Loyola University Chicago provides reasonable academic and student life accommodations for students with disabilities. Students interested in receiving academic accommodations related to a disability or other health condition are invited to register with the Student Accessibility Center (SAC) at [luc.edu/sac/applywithsac](https://luc.edu/sac/applywithsac). Students may register with the SAC at any point in their academic career, however the SAC encourages students to register as early as possible to reduce delay in delivery of accommodations. The SAC, student, and professor will engage in an interactive process to determine how each student's accommodations are applied to individual class sections.
 
@@ -132,7 +132,7 @@ For more information about registering with the SAC or questions or concerns reg
 
 (Please see also [luc.edu/sac/faculty](https://luc.edu/sac/faculty).)
 
-### Information about Title IX
+## Information about Title IX
 
 As an instructor, I am a Responsible Campus Partner ("RCP") under Loyola's Comprehensive Policy and Procedures for Addressing Discrimination, Sexual Misconduct, and Retaliation (available at [luc.edu/equity](https://luc.edu/equity)). While my goal is for you to be able to engage fully and authentically with our course material through class discussions and written work, I also want to be transparent that as a RCP I am required to report certain disclosures of sexual misconduct (including sexual assault, sexual harassment, intimate partner and/or domestic violence, and/or stalking) to the Office for Equity & Compliance ("OEC"). As the University’s Title IX office, the OEC coordinates the University's response to reports and complaints of sexual misconduct (as well as discrimination of any kind) to ensure students' rights are protected.
 
@@ -142,6 +142,6 @@ The University maintains such reporting requirements to ensure that any student 
 
 If you ever wish to speak with a **confidential** resource regarding gender-based violence, I encourage you to call The Line at 773-494-3810. The Line is staffed by confidential advocates from 8:30am-5pm M-F and 24 hours on the weekend when school is in session. Advocates can provide support, talk through your options (medical, legal, LUC reporting, safety planning, etc.), and connect you with resources as needed -- without generating a report or record with the OEC. More information about The Line can be found at [luc.edu/wellness](https://luc.edu/wellness).
 
-### Disclaimer
+## Disclaimer
 
 This syllabus is subject to change. Any changes will be announced in class and/or posted on Brightspace or MS Teams.
