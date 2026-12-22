@@ -6,7 +6,27 @@ The {ref}`chapter-overview` gives us a requirement: the microwave must not heat 
 
 ## Propositional logic
 
+```{index}
+single: propositional logic
+single: logic; propositional logic
+single: logic; logical connective
+single: ! conjunction
+single: ! disjunction
+single: ! negation
+single: ! implication
+single: ! biconditional
+single: ! logic; syntax and semantics
+single: ! tautology
+single: ! contradiction
+see: discrete structures; logic
+see: logical implication; implication
+```
+
 Propositional logic combines statements that can be true or false. In a particular microwave state, let $D$ mean “the door is open” and $H$ mean “heating is on.” We can combine them to describe which states are safe.
+
+```{index}
+single: ! proposition
+```
 
 :::{proof:definition} Proposition
 :label: def-logic-proposition
@@ -51,6 +71,11 @@ Inference and Deduction
 
 ### Reading a safety condition
 
+```{index}
+single: truth table
+single: propositional logic; truth table
+```
+
 The door-safety condition is $D \Rightarrow \neg H$. The table enumerates all assignments to the two propositions, not just states that a particular controller can reach.
 
 | $D$: Door open | $H$: Heating on | $D \Rightarrow \neg H$ |
@@ -60,13 +85,36 @@ The door-safety condition is $D \Rightarrow \neg H$. The table enumerates all as
 | True | False | True |
 | True | True | False |
 
+```{index}
+single: implication; vacuous truth
+```
+
 Only the last row violates the condition. When the door is closed, the implication is true regardless of heating: it imposes no constraint in that case. Replacing implication with a biconditional would also rule out the first row, mistakenly requiring heating whenever the door is closed.
+
+```{index}
+single: ! modus ponens
+single: inference
+seealso: implication; modus ponens
+```
 
 If you know both $D \Rightarrow \neg H$ and $D$, you can conclude $\neg H$. This inference is called *modus ponens*: from $p \Rightarrow q$ and $p$, infer $q$. But observing $\neg H$ does not establish $D$; the first row is a counterexample to that reverse inference.
 
 The formula classifies individual states; it doesn't say how the system gets to them. To express the full requirement, we need to say *which states* must satisfy it.
 
 ## Predicate logic
+
+```{index}
+single: predicate logic
+single: logic; predicate logic
+single: ! predicate
+single: ! quantifier
+single: ! quantifier; universal
+single: ! quantifier; existential
+single: ! domain of discourse
+see: first-order logic; predicate logic
+see: first-order predicate logic; predicate logic
+seealso: predicate logic; quantifier
+```
 
 First-order predicate logic lets us express properties of individuals and relationships among them. We write $\operatorname{DoorOpen}(s)$ for “the door is open in state $s$” and $\operatorname{Heating}(s)$ for “heating is on in state $s$.” Each becomes a proposition when we supply a state.
 
@@ -94,12 +142,20 @@ Domain of Discourse
 
 ### From a universal claim to a counterexample
 
+```{index}
+single: universal quantification
+```
+
 Let $S$ be the set of modeled states, and let $\operatorname{Reachable}(s)$ mean that the system can get to $s$ from an initial state by following permitted transitions. Door safety says:
 
 $$
 \forall s \in S,\quad \operatorname{Reachable}(s) \Rightarrow
   (\operatorname{DoorOpen}(s) \Rightarrow \neg\operatorname{Heating}(s)).
 $$
+
+```{index}
+single: existential quantification
+```
 
 In classical logic, its negation is the existence of a reachable unsafe state:
 
@@ -108,13 +164,45 @@ $$
   \operatorname{DoorOpen}(s) \wedge \operatorname{Heating}(s).
 $$
 
+```{index}
+single: counterexample
+single: ! counterexample; trace
+single: ! counterexample; witness
+single: safety; violation
+```
+
 A counterexample trace supplies the witness $s$ *and* the transitions showing that $s$ is reachable. Finding an unsafe assignment in the truth table is not enough on its own. Conversely, seeing no counterexample in several sampled executions does not establish the universal claim.
 
 ## Sets, relations, and reachability
 
+```{index}
+single: ! set
+single: set; membership
+single: set; subset
+single: ! Cartesian product
+single: ! relation; binary
+single: ! function
+```
+
 A **set** collects distinct elements. We write $s \in S$ when $s$ belongs to $S$, and $I \subseteq S$ when every member of $I$ belongs to $S$. A **Cartesian product** $A \times B$ is the set of ordered pairs $(a,b)$ with $a \in A$ and $b \in B$. A binary **relation** from $A$ to $B$ is a subset of that product. An ownership relation, for example, contains the process–resource pairs for which $\operatorname{Owns}$ holds. A **function** is a special case: it assigns exactly one output to each input in its domain. Exclusive ownership alone does not give a total function from resources to processes, because a resource could be unowned.
 
+```{index}
+single: ! transition relation
+single: ! closure; transitive
+single: ! closure; reflexive transitive
+single: ! reachability
+single: state; initial
+see: reflexive transitive closure; closure
+see: transitive closure; closure
+seealso: closure; reachability
+seealso: reachability; closure
+```
+
 A **transition relation** $\operatorname{Step} \subseteq S \times S$ relates a state to its permitted successors. It need not be a function: from the same state, the user could press Cancel or open the door. Think of the states as nodes and the transitions as directed edges. The **transitive closure** $\operatorname{Step}^{+}$ relates states connected by one or more steps, whether or not a single edge connects them. The **reflexive transitive closure** $\operatorname{Step}^{*}$ also allows zero steps. If $I$ is the set of initial states, then $s$ is reachable exactly when $(i,s) \in \operatorname{Step}^{*}$ for some $i \in I$. The zero-step case makes every initial state reachable.
+
+```{index}
+single: deterministic transition
+```
 
 A deterministic controller can still be described by a function if we include the requested action in the input: $\operatorname{step}: S \times A \to S \times R$, where $A$ is the set of requests and $R$ is the set of outcomes. A rejected Start can return the same state and a rejection outcome. A relation that records only permitted state pairs leaves out both which request occurred and what the caller was told.
 
@@ -137,6 +225,12 @@ R*: also include all three zero-step pairs
        └································▲
 ```
 
+```{index}
+single: build dependency graph; direct dependency
+single: build dependency graph; transitive dependency
+seealso: build dependency graph; closure
+```
+
 The direct dependency relation $R$ has two edges. The dotted connector adds the pair from Compile to ReadSchema to both closures. Only $R^*$ also includes a zero-step pair from each task to itself; these are not direct self-dependencies.
 
 The arrows mean *depends on*, not *executes before*. ReadSchema must finish before GenerateSources, which must finish before Compile. The graph states the ordering constraint; it does not establish that a scheduler obeys it. In {ref}`chapter-specification`, you'll model adding dependencies one edge at a time and use $R^*$ to reject any edge that would close a cycle.
@@ -147,7 +241,19 @@ Relations describe both the ownership examples in {ref}`chapter-specification` a
 
 The truth table tells us which microwave states are unsafe. How can we show that none of them is reachable?
 
+```{index}
+single: abstraction
+single: microwave controller; model abstraction
+```
+
 For this proof, we can *project* a richer controller state onto just its door state and heating command: different countdown values then map to the same abstract state. Those two fields suffice to state the controller's door-safety rule, but the proof still needs a model of how they change. This projection cannot tell us how much time remains, what a display shows, or whether the appliance is physically heating.
+
+```{index}
+single: ! invariant
+single: invariant; state invariant
+see: state invariant; invariant
+seealso: invariant; reachability
+```
 
 :::{proof:definition} Invariant
 :label: def-invariant
@@ -156,6 +262,11 @@ An **invariant** is a state predicate that holds in every reachable state of a t
 :::
 
 One way to establish an invariant is to show that it holds initially and that every permitted transition preserves it. Let's do that for door safety in a deliberately simplified microwave model with just two fields: door position and heating state.
+
+```{index}
+single: abstraction; omitted state
+single: projection; state
+```
 
 The Java simulation has a third field, remaining time. The projection $\alpha(d,h,t)=(d,h)$ forgets it, so adding time can change the Java state without changing the abstract state. Door safety is defined on the retained fields. To reason about countdown progress, we need a model that also accounts for ticks and remaining time.
 
@@ -188,7 +299,16 @@ Before looking at [the state graph](#fig-microwave-reachability), predict which 
                        └──────────────┘
 ```
 
+```{index}
+single: reachable state; representable state
+single: microwave controller; reachable state
+```
+
 All four combinations of door position and heating are representable, but only three are reachable. The arrows show all state-changing steps from reachable states; unchanged-state steps and steps originating from the unreachable state are omitted.
+
+```{index}
+single: ! microwave controller; door safety
+```
 
 :::{proof:property} Door safety
 :label: prop-door-safety-condition
@@ -218,7 +338,23 @@ Together, by induction on the number of steps:
    I holds at every reachable state.
 ```
 
+```{index}
+single: ! invariant; initialization
+single: ! invariant; preservation
+single: proof; obligation
+```
+
 Initialization covers executions of length zero. Preservation extends the result by one permitted step. Together they cover executions of any finite length, so every reachable state satisfies $I$.
+
+```{index}
+single: induction
+single: induction; base case
+single: induction; inductive hypothesis
+single: induction; inductive step
+single: induction; invariant proof
+single: microwave controller; invariant proof
+seealso: induction; invariant
+```
 
 :::{proof}
 Proceed by induction on the number of transitions.

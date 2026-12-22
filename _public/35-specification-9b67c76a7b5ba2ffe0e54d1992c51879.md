@@ -4,9 +4,19 @@
 
 Two processes both claim the same resource. The specification says that a process may own several resources. It never says how many processes may own the **same** resource. There is no implementation yet, but there is already a bug to investigate.
 
+```{index}
+single: relational modeling
+seealso: relational modeling; Alloy
+```
+
 In {ref}`chapter-theoremproving`, you constructed a proof that a conclusion follows from assumptions. Here you'll ask a complementary question: **what do these assumptions permit?** A good specification admits at least one instance, permits the scenarios we want, and excludes the ones we don't. Those are three different questions. You'll use Alloy 6 to answer them for a resource manager, a dependency graph, and a bounded queue.
 
 ## Can two processes own the same resource?
+
+```{index}
+single: ! ownership relation
+single: instance; relational model
+```
 
 A schema tells us that processes own resources, but the arrow alone might leave the multiplicities unstated. In a relational model, `owns` is a set of ordered pairs, a subset of $Process \times Resource$ (see {ref}`chapter-logic`). Consider these pairs:
 
@@ -36,9 +46,22 @@ Instance
     P2 ────────────────────────┘
 ```
 
+```{index}
+single: ! ownership relation; exclusivity
+```
+
 The schema gives the types of the two endpoints. In the instance, each arrow is one pair from the table; neither arrow into R2 violates exclusive ownership on its own, but the two arrows together do. Exclusive doesn't mean mandatory: a resource may have no owner.
 
 ### Run the model before you check it
+
+```{index}
+single: Alloy
+single: Alloy Analyzer
+single: satisfiability; empty instance
+see: Alloy 6; Alloy
+seealso: Alloy; relational modeling
+seealso: Alloy Analyzer; bounded analysis
+```
 
 Open the [Alloy Analyzer](https://alloytools.org/download.html) and save this block as `ownership.als`. The chapter has three standalone models; the two shorter ownership experiments below are additions to scratch copies, not standalone files. The commands were checked with **Alloy 6.2.0**. These models use Alloy 6 features (`var` relations and temporal `always`/`eventually`) that are **not supported by Alloy 5**. If you download the Analyzer, make sure you get Alloy 6 or later.
 
@@ -69,6 +92,14 @@ showFree: run { some owns and (some resource: Resource | no resource.~owns) }
 2. Select `showOwnership`. Find the two `Process` atoms and the two `Resource` atoms; each `owns` arrow represents one ordered pair. If an unconnected atom is hidden in the graph view, inspect the instance as text or a table. Ask for another instance. Which arrows changed? Which signature sizes stayed fixed? These are examples of what the description permits, not runs of an operating system.
 3. Predict the results of `oneProcess` and `twoProcesses` before executing them. Both check `Exclusive`; only the scope changes.
 
+```{index}
+single: ! Alloy; signature (`sig`)
+single: ! Alloy; field
+single: Alloy; multiplicity
+single: Alloy; relational navigation
+single: ! relation; inverse
+```
+
 A **signature** (`sig`) declares a set of atoms, and a **field** declares a relation. `owns: set Resource` lets each process own zero or more resources. Changing `set` to `lone` would constrain the number of resources **per process**, not the number of processes **per resource**. To count owners, reverse the arrows with `~owns`, then use join (`.`) to follow those reversed arrows from `resource`. `lone resource.~owns` says that the resulting set contains at most one atom. Compare `one` (exactly one) and `some` (at least one).
 
 Predict which of [the four ownership instances](#fig-ownership-multiplicity) would disappear if you changed `set Resource` to `lone Resource`. Would that change eliminate the shared-resource counterexample?
@@ -87,6 +118,10 @@ C. One owner, two     D. One shared resource
    P2                             R2
 ```
 
+```{index}
+single: ownership relation; multiplicity
+```
+
 All four instances have the same atoms. Exclusive ownership accepts A, B, and C but rejects D. The field declaration `owns: lone Resource` would instead reject C and still allow D: it counts outgoing arrows from each process, not incoming arrows to each resource.
 
 | Experiment | Result | What to look for |
@@ -100,12 +135,29 @@ Now add `fact { exclusiveOwnership }` in a scratch copy. The two-process check n
 
 ## What did the analyzer establish?
 
+```{index}
+single: ! Alloy; assertion (`assert`)
+single: ! Alloy; fact (`fact`)
+single: ! Alloy; predicate (`pred`)
+single: model; assumption
+```
+
 Read a `fact` as an assumption about the model. A `pred` names a formula; it doesn't impose that formula just by being defined. An `assert` states something you expect to follow.
 
 :::{proof:definition} Alloy scope
 
 A **scope** limits which instances the Analyzer searches, for example by bounding the number of atoms of each signature. Temporal commands can also bound the number of steps in the trace representation.
 :::
+
+```{index}
+single: Alloy; checking (`check`)
+single: Alloy; instance generation (`run`)
+single: bounded analysis
+single: bounded analysis; interpretation of results
+single: counterexample; bounded search
+single: relational modeling; witness search
+seealso: bounded analysis; small-scope hypothesis
+```
 
 If $M$ describes the model, $D$ a desired scenario, and $P$ a required property, the three questions lead to three searches:
 
@@ -120,6 +172,12 @@ If $M$ describes the model, $D$ a desired scenario, and $P$ a required property,
 
 A completed check that finds no counterexample rules out violations only within the chosen scope. It does not establish that the facts admit an instance there. A timeout is not a completed search.
 :::
+
+```{index}
+single: ! inconsistency; specification
+single: ! overconstrained specification
+single: ! underconstrained specification
+```
 
 A specification is **inconsistent** if nothing satisfies it. It is **overconstrained** if it rules out a scenario we wanted and **underconstrained** if it allows a violation we meant to forbid. The same specification can be too restrictive in one respect and too permissive in another.
 
@@ -141,6 +199,13 @@ check NoOwnership for 3
 check SomeOwnership for 3
 ```
 
+```{index}
+single: vacuous satisfaction
+single: vacuous satisfaction; inconsistent assumptions
+see: vacuity; vacuous satisfaction
+seealso: vacuous satisfaction; satisfiability
+```
+
 Rerun `anyOwnership`, then run both new checks. The `run` finds **no instance**, and both checks find **no counterexample**. A check can only report a violation in a legal instance, and these facts leave it none to examine. This is *vacuous satisfaction*: the implication “if the facts hold, then the assertion holds” has no case in which its premise is true. The ownership requirement can also be vacuous in a **legal** instance: remove only `ResourceExists` and Alloy can find a configuration with no resources. Then “every resource has an owner” is true because there is no resource to check. Keep these failure modes separate: one has no legal instance; the other has an instance but not the one we intended.
 
 ```{tip} Audit the proposal: Ask for an intended instance
@@ -150,6 +215,12 @@ Unlike a contradiction, a model that forbids all ownership can still have legal 
 ```
 
 ### Could the scope itself be too small?
+
+```{index}
+single: satisfiability
+single: satisfiability; scope limitation
+single: satisfiability; witness
+```
 
 An instance demonstrates satisfiability. No instance found means only that the completed search found none **within its bounds**. In another fresh copy of `ownership.als`, add the following experiment:
 
@@ -166,11 +237,25 @@ enoughResources: run {} for 3 but 2 Process, 3 Resource
 
 The first search finds no instance; the second finds one. The requirement didn't change. The first scope couldn't represent three resources. In the contradiction experiment, by contrast, once a resource exists it must be both owned and unowned; adding atoms cannot resolve that conflict.
 
+```{index}
+single: Alloy; scope
+single: ! Alloy; exact scope
+single: ! small-scope hypothesis
+```
+
 `for 3` provides a default upper bound for the example's object signatures; `exactly 2 Process` requires two process atoms instead of allowing up to two. The one-process result wasn't evidence that we'd repaired the design: we'd made the two-owner scenario impossible **by the scope alone**. The practical idea behind the *small-scope hypothesis* is that many mistakes have small witnesses, not that all mistakes do. One reason bounds matter is that each possible ownership pair can be represented by a Boolean choice. With three processes and two resources there are six such choices, or $2^6 = 64$ candidate ownership relations before applying constraints. The analyzer uses SAT solving rather than showing you those candidates one by one.
 
 ## Case study: Can a dependency graph develop a cycle?
 
 Imagine adding build dependencies one at a time. The arrow `Compile → GenerateSources` means Compile needs GenerateSources to finish first. If GenerateSources in turn needs ReadSchema, then Compile needs ReadSchema indirectly. An edge back from ReadSchema to Compile makes the build impossible to schedule. Can a rule that approves one edge at a time prevent that?
+
+```{index}
+single: build dependency graph; direct dependency
+single: build dependency graph; transitive dependency
+single: closure; transitive
+single: closure; reflexive transitive
+single: reachability; direct edge versus path
+```
 
 `task.needs` follows one edge by relational join. `task.^needs` follows one **or more** edges; `task.*needs` also includes the zero-edge path from the task to itself. Try both on [the three-task chain from Chapter 3](#fig-relation-closures). Which expression can you use to detect a cycle by asking whether a task reaches itself?
 
@@ -216,7 +301,19 @@ showChain: run {
 } for 3 but exactly 3 Task, 4 steps
 ```
 
+```{index}
+single: ! Alloy; mutable relation (`var`)
+single: relational modeling; temporal extension
+single: temporal operator; always
+single: temporal operator; next state
+```
+
 `var` lets `needs` change; without it the relation would be fixed. `no needs` constrains the initial state. `always` applies a condition in every state, including the initial state. `needs'` denotes the value of `needs` in the next state. The equality is not an assignment: it specifies which pairs of consecutive states count as an addition. `task -> prerequisite` is a singleton relation, and `+` here is union. `stay` explicitly permits no change, including after there are no more new edges to add.
+
+```{index}
+single: ! Alloy; trace length
+single: trace; repeating tail
+```
 
 The Visualizer displays a finite sequence of states with a loop from the last one back to a displayed state, representing an infinite trace. Follow the arrows between successive graph states until the first violation. The loop isn't a dependency edge; it's a transition in the **trace**. The `4 steps` bound covers traces with one to four transitions in that finite representation, counting the loop-closing transition as well. It is separate from the number of `Task` atoms.
 
@@ -233,6 +330,11 @@ Use [the proposed dependency](#fig-dependency-cycle) to predict why testing that
        └──────── proposed edge ─────────┘
 ```
 
+```{index}
+single: build dependency graph; cycle prevention
+single: cycle; dependency graph
+```
+
 Arrows point from a task to its prerequisite. Compile already reaches ReadSchema through GenerateSources. The proposed return edge is not part of the current relation; adding it would close the cycle.
 
 1. **Unrestricted addition.** Run the one-task check. The empty initial graph can acquire `A → A`. This is a real counterexample, but the obvious repair isn't enough.
@@ -247,9 +349,18 @@ Arrows point from a task to its prerequisite. Compile already reaches ReadSchema
 | Reachability guard | `dependencies.als` | Up to 4 tasks, 6 steps | No counterexample in the completed searches |
 | Reachability guard | `dependencies.als` | 3 tasks, 4 steps | `showChain` and `showSharing` each find a witness |
 
+```{index}
+single: vacuous satisfaction; unreachable behavior
+```
+
 Notice what changed: an **operation**, not the assertion. To see why the witness queries matter, try changing the transition fact to `always stay`. A graph that stays empty is still a legal trace, and the acyclicity check still finds no counterexample. But neither `showChain` nor `showSharing` finds a witness. This model is satisfiable yet overconstrained: we wanted a dependency manager that could add edges, not just one that never creates cycles. That is the relational counterpart of a microwave that satisfies door safety by never heating, or a queue that preserves its contents by rejecting every offer—each requires positive witnesses to rule out vacuity.
 
 ## Extended example: Specify the bounded FIFO queue
+
+```{index}
+single: bounded FIFO queue; relational specification
+single: sequence; FIFO queue
+```
 
 In {ref}`chapter-testing`, a Java queue of capacity three accepts offers while there is room and rejects an offer to a full queue without changing it. Polling removes and returns the oldest item, or returns no item when empty. Here we specify that contract without choosing a Java representation. A set would confuse `[7, 9]`, `[9, 7]`, and `[7, 7, 9]`: they all give the same set of values. A sequence distinguishes positions, even when two positions hold the same item.
 
@@ -331,9 +442,29 @@ showFullHistory: run {
 } for 4 but exactly 4 Item, 4 Int, 4 seq, 10 steps
 ```
 
+```{index}
+single: ! frame condition
+single: bounded FIFO queue; empty removal
+single: bounded FIFO queue; full-queue rejection
+single: operation; state preservation
+```
+
 Read `offer` as two contracts. When there is space the result must be `Accepted` and the sequence must grow at the tail. When full, the result must be `Rejected` **and** the sequence must be unchanged. That equality is a *frame condition*: it says what the operation leaves unchanged. Merely returning failure doesn't imply it. `poll` distinguishes an empty result from a successful removal, and its empty branch also has a frame condition. The `;` operator moves to the next state for the next formula: `p; q` means `p` now and `q` after one transition. The two `after`s in `TwoItemFIFO` reach the first poll after the two offers. The assertion checks that particular shape of history; it isn't a general FIFO theorem for all histories.
 
+```{index}
+single: Alloy; cardinality
+single: ! Alloy; integer scope
+single: Alloy; sequence
+single: bounded FIFO queue; capacity
+```
+
 `#current` counts index–item pairs, so it counts both occurrences in `[7, 7]`. `4 Int` is a four-bit signed integer scope, and `4 seq` allows sequences of length up to four. Neither sets the queue's capacity; the contract sets it to **three**. If the sequence scope were three, the analyzer couldn't show a fourth item even if the offer guard were wrong.
+
+```{index}
+single: bounded FIFO queue; duplicate item
+single: bounded FIFO queue; FIFO ordering
+single: bounded FIFO queue; operation history
+```
 
 All four checks find no counterexample in their stated scopes, and all four `run` commands find instances. `showEmptyPoll` already establishes that the model permits a history; `showFullHistory` shows something an always-empty queue could not do: fill, reject an extra offer, and drain in order. In that trace, rename the four distinct atoms to `7`, `9`, `2`, and `4` in offer order. At the fourth offer the sequence remains `[7, 9, 2]`. The later polls return `7`, `9`, `2`, then no item, just as in the testing chapter. Follow the loop arrow if the final empty poll doesn't get a new panel: an empty-to-empty transition can loop back to the same state. `showDuplicate` needs only **one** item atom to describe two queued occurrences.
 

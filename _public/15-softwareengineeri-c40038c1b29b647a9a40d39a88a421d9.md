@@ -2,6 +2,10 @@
 
 # Software Engineering Context
 
+```{index}
+single: ! software engineering
+```
+
 The {ref}`chapter-overview` showed how a microwave model could pass a check without establishing door safety. Now imagine you're deciding whether to release the controller. Even if the corrected model passes the door-safety check, you still need to know whether the software follows the model, whether the door sensor reports the right state, and whether the hardware actually stops heating. This chapter asks where to look for that evidence and when to revisit it.
 
 ```{note} Software engineering
@@ -9,6 +13,11 @@ The {ref}`chapter-overview` showed how a microwave model could pass a check with
 ```
 
 ## Evidence across the development life cycle
+
+```{index}
+single: software life cycle
+single: formal methods; software life cycle
+```
 
 These activities need not happen in a fixed order. A failed check can send a team back to the requirements; an incident after release can expose an assumption nobody wrote down.
 
@@ -19,7 +28,19 @@ These activities need not happen in a fixed order. A failed check can send a tea
 | Implementation and integration | Does the controller react correctly to sensor inputs, and does the hardware respond? | Tests of the controller and instrumented tests of the integrated device. |
 | Operation and maintenance | Does new firmware or a replacement sensor invalidate earlier evidence? | Rerun affected checks and tests; review runtime observations where instrumentation is available. |
 
+```{index}
+single: evidence
+single: verification; evidence
+```
+
 Keep the requirement, the relevant model or component version, the assumptions, and the evidence linked. A model-checking result may still be correct for an old design and no longer support a decision about the current release.
+
+```{index}
+single: ! verification
+single: ! validation
+single: verification; validation distinction
+single: specification; validation
+```
 
 :::{proof:definition} Verification and validation
 :label: def-verification-validation
@@ -53,9 +74,17 @@ One route through the evidence, not a fixed development order. If a replacement 
 
 ## Software requirements
 
+```{index}
+single: nonfunctional requirement
+```
+
 The categories below are a way to organize requirements, not a partition. A single requirement can specify both a behavior and a timing constraint. In every category, ask what you would observe or inspect to tell whether the requirement was met.
 
 ### Functional requirements
+
+```{index}
+single: ! functional requirement
+```
 
 :::{proof:definition} Functional requirements
 
@@ -69,6 +98,10 @@ Examples:
 
 ### Static nonfunctional requirements
 
+```{index}
+single: ! nonfunctional requirement; static
+```
+
 :::{proof:definition} Static nonfunctional requirements
 
 *Static nonfunctional requirements* constrain artifacts such as the design, source, documentation, or release package. Some can be checked without executing the system.
@@ -81,6 +114,10 @@ Examples:
 
 ### Dynamic nonfunctional requirements
 
+```{index}
+single: ! nonfunctional requirement; dynamic
+```
+
 :::{proof:definition} Dynamic nonfunctional requirements
 
 *Dynamic nonfunctional requirements* constrain qualities of the running system, such as response time or availability, under stated conditions.
@@ -91,6 +128,12 @@ For example, the interval between the physical door opening and heating stopping
 (req-prose-to-rule)=
 ### From an informal requirement to a checkable rule
 
+```{index}
+single: requirement
+single: requirement; checkable formulation
+single: specification
+```
+
 Suppose a stakeholder says, “The queue should reject new items when it is full.” How many items make it full? Does rejection mean returning a value, throwing an exception, or waiting for space? Could the operation discard an old item as long as it reports that the queue was full?
 
 | Revision | What the requirement now says | Decision made explicit |
@@ -99,6 +142,10 @@ Suppose a stakeholder says, “The queue should reject new items when it is full
 | 2 | A queue with three items is full. An offer to a full queue returns `false`. | Capacity and observable result |
 | 3 | An offer to a full queue returns `false` and leaves the ordered contents unchanged. | Failure behavior and preservation |
 | 4 | For every valid queue state and every offered item, append the item at the tail and return `true` if there is room; otherwise return `false` and preserve the ordered contents. | Both branches and the cases they cover |
+
+```{index}
+single: precondition
+```
 
 Assume calls are sequential, items may repeat, and the queue starts the operation in a valid state (at most three items). Let $q$ be the sequence before the call, $q'$ its sequence afterward, and $x$ the offered item. Then the two rows below cover every valid input to the operation.
 
@@ -122,6 +169,12 @@ Returning `false` is only half of the rejection rule. For example, if the queue 
 
 ### Separate controller requirements from appliance requirements
 
+```{index}
+single: microwave controller; requirement specification
+single: requirement; controller versus appliance
+single: requirement; observation boundary
+```
+
 “The microwave must not heat with its door open” is a requirement on the appliance. The controller can satisfy a related rule about its *command* without establishing that the heater obeys it. Keep the two claims separate when deciding what evidence to gather.
 
 | Kind of claim | Example |
@@ -134,9 +187,18 @@ Returning `false` is only half of the rejection rule. For example, if the queue 
 
 A contract can check whether the implementation met an obligation on a particular call. The controller still has to enforce its Start guard when those checks are disabled. A test can exercise the guard; a monitor can inspect recorded observations of it. Neither is a substitute for implementing it.
 
+```{index}
+single: ! functional core
+single: ! imperative shell
+```
+
 One way to make these checks easier is to put the transition rules in a *functional core*: given a state and a requested action, compute the next state and the outcome without reading the terminal or writing a log. A thin *imperative shell* reads requests, applies the result, and sends information to the display and the trace recorder. Tests can exercise the transition rules without either adapter. The display and the trace are observations of the controller, not the controller itself.
 
 ## The software supply chain
+
+```{index}
+single: ! software supply chain
+```
 
 The software supply chain encompasses all the steps and components involved in
 creating, distributing, and using software. It's analogous to a physical
@@ -156,6 +218,10 @@ Key stages in the software supply chain include:
 
 ### Dependency management
 
+```{index}
+single: ! dependency management
+```
+
 Dependency management is a critical part of the supply chain.
 Modern software development heavily relies on reusing existing code in the form
 of libraries and frameworks (dependencies). Dependency management tools
@@ -167,6 +233,10 @@ automate the process of:
 - Managing Versions: Handling different versions of libraries and ensuring
   compatibility.
 - Building the Project: Integrating the dependencies into the build process.
+
+```{index}
+single: ! dependency management; lockfile
+```
 
 For example, Gradle projects declare dependencies in `build.gradle.kts`; npm projects declare them in `package.json`. An npm lockfile records the resolved dependency tree. Recording versions helps reproduce dependency selection, but it does not keep artifacts available or show that the chosen components are trustworthy.
 
@@ -191,6 +261,13 @@ Before reading the next two examples, predict whether losing access to Library E
 
 An illustrative resolved dependency graph, not the graph of either incident below. Each arrow points to a required component. Two paths reach the same version of C; recording that version does not show whether the artifact is available or whether it behaves correctly.
 
+```{index}
+single: dependency management; availability
+single: dependency management; security
+single: left-pad
+single: Log4Shell
+```
+
 ### Two failures, two different questions
 
 - **Availability — `left-pad`.** In March 2016, [`left-pad` was unpublished from npm](https://blog.npmjs.org/post/141577284765/kik-left-pad-and-npm.html), disrupting builds that depended on it. A proof that the package pads strings correctly would not make its files available, and pinning a version does not help if that version cannot be retrieved. A separate availability measure is to retain approved build inputs in an artifact store and check that a clean build can use them.
@@ -202,6 +279,10 @@ Both cases involve a dependency, but they call for different evidence. Build che
 
 ```{note} Formal methods
 *Formal methods* use mathematical specifications and analysis to state properties precisely and establish results about models, programs, or observed executions under explicit assumptions.
+```
+
+```{index}
+single: formal methods
 ```
 
 Start with a claim that matters and ask which uncertainty you need to reduce. If you're unsure what the requirement means, review scenarios with the people who depend on the system. If the risk comes from surprising event orderings, explore a small state-machine model before implementation. If the requirement must hold for arbitrarily many steps, consider an invariant proof. If the uncertainty is sensor timing or an integration assumption, measure it on the device. Several approaches may be needed for a single release decision.

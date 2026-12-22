@@ -4,6 +4,16 @@
 
 The microwave door opens. The controller logs `heating off`, but an independent sensor still reports that heating is on. Would your monitor raise an alarm? **It depends on which signal you gave it.** A check of the controller's state and a check of observed heating are two different experiments.
 
+```{index}
+single: ! runtime verification
+single: evidence; observed execution
+see: offline monitoring; runtime verification
+see: online monitoring; runtime verification
+see: post-hoc verification; runtime verification
+see: RV; runtime verification
+seealso: runtime verification; contract
+```
+
 In {ref}`chapter-modelchecking`, TLC explored the behaviors a model permits. **Runtime verification** evaluates a property against observations from particular executions. Here you'll check operations as they happen, replay logs to find violations across calls, and learn to distinguish an observed failure from an obligation that is still pending or a condition you cannot observe.
 
 | Technique in this chapter | When the check runs | What it can tell you |
@@ -15,6 +25,17 @@ These are deployment choices, not limits of the libraries. PyContract evaluates 
 
 ## Online: Check a withdrawal as it happens
 
+```{index}
+single: ! contract
+single: ! precondition
+single: ! postcondition
+single: ! class invariant
+single: runtime verification; online
+see: design by contract; contract
+seealso: contract; Hoare triple
+seealso: contract; runtime verification
+```
+
 An account starts at 100 dollars of monies. Withdrawing 30 should leave 70 monies. Leaving 69 is wrong even though the balance is nonnegative. We need three different claims:
 
 | Contract | When it applies | Requirement |
@@ -23,9 +44,21 @@ An account starts at 100 dollars of monies. Withdrawing 30 should leave 70 monie
 | Postcondition | When `withdraw` returns normally | The new balance is the old balance minus the amount |
 | Class invariant | At designated object boundaries | The balance is nonnegative |
 
+```{index}
+single: ! Hoare triple
+single: ! partial correctness
+see: Hoare notation; Hoare triple
+seealso: Hoare triple; partial correctness
+```
+
 In Hoare notation, this is $\{balance=b ∧ 0<a\le b\}\; withdraw(a)\; \{balance=b-a\}$. Read it as a *partial correctness* claim: if the precondition holds and the command terminates normally, the postcondition holds. It doesn't promise termination. A proof would establish this for all relevant executions; the Java code below evaluates the conditions on calls that actually happen. As with Alloy and TLA+, we need to distinguish the pre-state from the post-state.
 
 ### Run the contract, then break the implementation
+
+```{index}
+single: Java; executable contract
+single: runtime verification; executable contract
+```
 
 From [`examples/contracts-java`](https://github.com/lucformalmethodscourse/lucformalmethodscourse.github.io/tree/main/examples/contracts-java) in the textbook source checkout, run `./gradlew test` and `./gradlew run` with JDK 25. The demo checks a correct withdrawal, a caller error, and a deliberately faulty implementation. Here's the checked operation in `Account.java`:
 
@@ -43,11 +76,26 @@ void withdraw(final int amount) {
 }
 ```
 
+```{index}
+single: contract; violation detection
+single: valid8j
+```
+
 In the correct run, withdrawing 30 leaves 70. Requesting 101 fails the precondition before the balance changes. The faulty run fails the postcondition with a balance of 69, which is still nonnegative. The invariant is also checked at construction. These are explicit calls to valid8j, not Java `assert` statements. Keep the predicates free of side effects. A postcondition on normal return does not check a path that throws before reaching it, and **detecting a bad update is not rolling it back**. The demo reports the failure and discards that account.
 
 ### A full queue is not a caller error
 
+```{index}
+single: bounded FIFO queue; full-queue rejection
+single: operation; expected rejection
+```
+
 Unlike an out-of-domain withdrawal, offering to a full queue is a **valid request**. The result must be `false` and the FIFO sequence must be unchanged. A capacity check alone cannot tell whether a rejected offer replaced one element with another.
+
+```{index}
+single: bounded FIFO queue; executable contract
+single: operation; state preservation
+```
 
 `CheckedQueue` wraps the same Java queue tested in {ref}`chapter-testing`. It saves the logical FIFO contents with `List.copyOf`, calls `offer`, then takes another snapshot. Keeping a reference to the mutable deque would not preserve its old contents. When the offer is rejected, the wrapper checks the two snapshots:
 
@@ -60,7 +108,16 @@ The wrapper also checks the capacity, result, accepted append, and poll behavior
 (queue-model-to-test)=
 ### From a model history to an implementation test
 
+```{index}
+single: bounded FIFO queue; operation history
+```
+
 The {ref}`Alloy witness <fig-bounded-fifo-history>` for `showFullHistory` describes a capacity-three queue that fills, rejects an offer, and drains in order. We can turn that witness into a test by hand. Name its four item atoms `7`, `9`, `2`, and `4` in offer order. `Accepted` and `Rejected` become `true` and `false` in Java. A poll with no item becomes `null`.
+
+```{index}
+single: ! abstraction function
+seealso: abstraction function; trace validation
+```
 
 If we also compare states, we need a way to read the implementation state as a model state. That mapping is an **abstraction function**. For this Java queue, the snapshot copies `items` in front-to-back order. For a circular buffer, the physical array order would not necessarily be the queue order. Spare cells are not queued items.
 
@@ -81,7 +138,19 @@ Start with a fresh, empty queue. Each row describes one completed sequential cal
 
 The correct checked queue agrees with the witness. The checked faulty queue reports `[4, 9, 2]` at step 4 and stops. In a fresh run without the wrapper, step 4 still returns `false` and the first poll exposes the difference at step 5: `4` instead of `7`. The Java regression in {ref}`chapter-testing` checks for this later evidence by draining the queue after rejection.
 
+```{index}
+single: ! model-based testing
+single: ! trace validation
+single: bounded FIFO queue; trace replay
+seealso: model-based testing; trace validation
+seealso: trace validation; model-based testing
+```
+
 Starting with a model and selecting calls to exercise is **model-based testing**. **Trace validation** starts with a recorded execution instead. Given a complete sequential log of calls and responses from a known empty queue, take each recorded call in order, apply the abstract rule, and compare the expected and recorded responses. Stop at the first disagreement; if the log starts midway or has missing calls, you may not have enough evidence to give a verdict. For a nondeterministic model, the log need only match the observations of *some* permitted execution, not a particular witness chosen in advance.
+
+```{index}
+single: model; implementation correspondence
+```
 
 A matching replay is evidence about that run at the points you observed. It does not cover duplicates, storage wraparound, or overlapping calls unless you exercise those cases and the model describes them. A refinement proof would establish a correspondence for all executions covered by its assumptions, rather than comparing a selected set of runs.
 
@@ -89,9 +158,22 @@ A matching replay is evidence about that run at the points you observed. It does
 
 Each operation may succeed locally while the session as a whole is wrong. A file can be opened, used successfully, and never closed. To check this policy we need a history, not just the latest return value.
 
+```{index}
+single: file lifecycle
+single: ! file lifecycle; logical handle
+```
+
 We'll use **logical handle IDs**, not paths: opening the same path through two distinct handles is not a repeated open. An observed open starts an obligation for that ID. A read is legal only while the handle is open. A matching close discharges the obligation; another open before the close is an immediate violation. Here the policy requires closure **before the declared end of the session**, not simply at some unspecified point in the future.
 
 ### Replay a saved fixture
+
+```{index}
+single: PyContract
+single: PyContract; resource lifecycle
+single: runtime verification; offline
+single: trace; replay
+seealso: PyContract; runtime verification
+```
 
 Save the block as `file_lifecycle.py`. It consumes only the JSON Lines fixture, not the files or operations it describes. The dependency points to the [runtime verification PyContract project](https://github.com/pyrv/pycontract) at a specific Git revision, not a package selected by name alone.
 
@@ -217,6 +299,14 @@ uv run file_lifecycle.py session.jsonl
 uv run file_lifecycle.py prefix.jsonl
 ```
 
+```{index}
+single: event monitor
+single: file lifecycle; outstanding obligation
+single: monitor
+single: monitor; event correlation
+see: event monitoring; event monitor
+```
+
 Pause after the second open in the log. There are two active `OpenHandle` states in addition to the persistent listener. Closing B removes only B's state. The listener checks whether an ID is already active before creating a new obligation; `ok` removes the matching obligation without removing the listener. An unmatched event leaves a hot state active. The transport record is read once in file order; the monitor doesn't explore alternative histories.
 
 | Experiment | Expected result |
@@ -269,9 +359,25 @@ The CLI returns a nonzero status for a reported violation. A zero status for an 
 | `Open(A)` followed by a pause or truncated log | The close is pending; later observations could change the verdict |
 | `Open(A)` followed by a trustworthy session end with no close | A violation of the *close-before-end* policy |
 
+```{index}
+single: file lifecycle; session termination
+single: liveness; finite observation
+single: observation; session boundary
+single: trace; finite prefix
+single: verdict; pending obligation
+```
+
 An end-of-file is not evidence that the program finished. `end()` means we've declared the observation complete for this property; that's why the code doesn't call it on an ordinary prefix. An unbounded eventuality such as `Open(A) ~> Close(A)` can fail along an infinite behavior. In the previous chapter TLC could describe an infinite counterexample with a loop. A runtime monitor cannot conclude that a finite wait will continue forever. These descriptions of evidence aren't a claim that PyContract implements a particular three-valued temporal logic.
 
 ## A deadline makes waiting observable
+
+```{index}
+single: deadline
+single: deadline; boundary condition
+single: deadline; response violation
+single: runtime verification; timed monitoring
+seealso: deadline; timed monitoring
+```
 
 “Every request eventually gets a response” and “every request gets a response **within five seconds**” differ even on a finite observation. With an inclusive deadline, a request at time 0 can still succeed at time 5. If you know the complete record up through time 6, absence of a timely response now constitutes a violation. A later response doesn't erase it.
 
@@ -295,6 +401,12 @@ Before checking [the deadline observations](#fig-response-deadline), predict whe
 Each row is a separate trace starting with a request at time 0. A filled endpoint after the request marks a reply; an open endpoint marks a clock observation without a reply. The deadline includes time 5. A clock event at time 6 establishes a miss only when the stream is complete and ordered through that observation.
 
 The file lifecycle example used PyContract to express constraints on the order of events. Here the property also involves elapsed time, so we write a small reference monitor directly in Python to make the deadline calculation and the role of clock observations explicit.
+
+```{index}
+single: deadline; clock observation
+single: timed monitoring; deadline
+single: Python; runtime monitoring
+```
 
 Save as `deadlines.py`; run `uv run deadlines.py`. The monitor uses only the Python standard library. The input is a complete, nondecreasing stream through each reported time, with at most one outstanding request per ID. A clock event makes time visible when the application is otherwise quiet. The script uses synthetic time, not sleeps or production timing assumptions.
 
@@ -380,6 +492,11 @@ The first two responses meet the deadline; the third is late. With only `Clock(3
 
 ## Return to the microwave: What did we actually measure?
 
+```{index}
+single: microwave controller; executable contract
+single: runtime verification; trace replay
+```
+
 The [Java companion](https://github.com/lucformalmethodscourse/microwave-java) can check operation contracts (**MW1**–**MW11**) as it runs and emit JSON Lines for offline replay. Run the following from that checkout using JDK 25 and `uv`; both the standalone scripts earlier in the chapter and the locked `rv` project use Python 3.13.
 
 ```sh
@@ -387,6 +504,10 @@ The [Java companion](https://github.com/lucformalmethodscourse/microwave-java) c
 app=./build/install/microwave-java/bin/microwave-java
 "$app" --safe --contracts --trace safe.jsonl < scenarios/normal-countdown.txt
 uv run --project rv --locked --python 3.13 python rv/replay.py safe.jsonl
+```
+
+```{index}
+single: microwave controller; counterexample replay
 ```
 
 The replay reports five observed transitions, no detected door or transition violation, and a fulfilled shutoff obligation (**MW12**). Now try the partial repair from {ref}`chapter-modelchecking`: adding time and pressing Start works, but opening the door does not turn off the heat command (**MW4**).
@@ -397,11 +518,20 @@ The replay reports five observed transitions, no detected door or transition vio
 uv run --project rv --locked --python 3.13 python rv/replay.py opening.jsonl
 ```
 
+```{index}
+single: microwave controller; eventual shutoff
+```
+
 The controller records the committed `OPEN_DOOR` transition before reporting the **MW1** contract violation. The replay finds the violation at transition 3 **in the same execution**. `ABNORMAL` records how the session ended; it does not mean the file is truncated. The recorded prefix is enough to show a safety violation even though it leaves the **MW12** shutoff obligation pending. Compare this with running `--safe --trace pending.jsonl < scenarios/nonprogress.txt`: its trace ends normally with no observed door violation, yet shutoff is still pending. A finite trace ending with heat on does not prove that it stays on forever. The manual timer only advances when it receives ticks.
 
 For a rejected request, trace `--safe --contracts` with `scenarios/rejected-start.txt`. Check **MW9**: the rejected Start is a valid request and preserves the state, just like a rejected offer to a full queue. This differs from the withdrawal caller error. The [trace schema](https://github.com/lucformalmethodscourse/microwave-java/blob/main/doc/traces.md) explains the initial, transition, and end records. If a record goes missing, distinguish malformed or incomplete evidence from an observed failure; a plausible-looking trace is not itself proof that instrumentation saw everything.
 
 ### Command versus measurement
+
+```{index}
+single: microwave controller; command versus measurement
+single: observation; signal selection
+```
 
 The console and its traces report **commanded** heat. They neither control nor measure an appliance. Replay the synthetic comparison fixture to see what an independent observation could add:
 
@@ -410,6 +540,10 @@ uv run --project rv --locked --python 3.13 python rv/replay.py --samples rv/fixt
 ```
 
 Each result is `(door violation observed, shutoff status)`. The command channel reports `(False, 'fulfilled')`; the independent measurement reports `(True, 'pending')`. Those are different verdicts because the monitor received different observations. Even independent samples alone don't tell us what happened between samples.
+
+```{index}
+single: observation; atomicity
+```
 
 **Are your observations atomic?** If a controller emits `DoorOpened` and `HeatOff` separately for a single modeled transition, checking the invariant after each notification may confuse a reporting order with an actual intermediate state. Agree on what a snapshot means and where to take it. Do not batch events merely to hide an intermediate state that really is observable and matters to the requirement.
 
@@ -433,6 +567,12 @@ Measurement observer:     (open, off)  ≠ (open, on)
                           at this sample
 ```
 
+```{index}
+single: ! observation; indistinguishability
+single: ! observation; projection
+single: runtime verification; observation limitation
+```
+
 The traces differ only in the final independent reading. The command log cannot distinguish them; the measurement can, but tells us nothing about behavior between samples.
 
 :::{proof:proposition} Indistinguishable observations
@@ -449,9 +589,25 @@ This is a limit of the observation interface, not a shortcoming of PyContract.
 
 ## Engineering the observation path
 
+```{index}
+single: instrumentation
+single: observation
+single: requirement; observation boundary
+seealso: instrumentation; observation
+```
+
 Choose what counts as an observed operation: an attempted call, a successful return, a controller command, or a measured effect. The {ref}`microwave abstraction <microwave-modeling-boundaries>` uses one heating variable; the observer must decide whether it stands for a command, a report, or a measured effect. If an untrusted component, AI-generated or otherwise, writes its own monitor events, which failure might it omit? What independent observation could expose it?
 
+```{index}
+single: observation; completeness
+```
+
 Record correlation IDs, relevant timestamps, and an explicit session boundary when the property needs them. Consider where logs might lose or reorder records and whether a replay should report incomplete evidence rather than a false clean result. Boundaries matter on the monitor side too: the file monitor needs memory for outstanding handles, and queue snapshots copy state on each call.
+
+```{index}
+single: instrumentation; observation overhead
+single: instrumentation; scheduling effects
+```
 
 An inline check adds latency and can change the schedule of a concurrent program. An asynchronous monitor reduces coupling but may see late or missing observations. Measure the impact rather than assuming monitoring is transparent. Finally, a **report** does not prevent the behavior or restore a safe state. If a design uses a watchdog or a fallback controller, evaluate that response, its latency, and what happens when the monitor itself is wrong or unavailable.
 

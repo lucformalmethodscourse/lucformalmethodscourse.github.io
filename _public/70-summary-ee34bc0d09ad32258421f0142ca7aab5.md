@@ -19,6 +19,10 @@ The {ref}`chapter-overview` introduced six outcomes. Here is where we practiced 
 
 ## Method comparison
 
+```{index}
+single: evidence; method comparison
+```
+
 The important differences are what each method examines and what a result lets you conclude.
 
 | Method | What you examine | Evidence and its limits | Course tools |
@@ -30,9 +34,17 @@ The important differences are what each method examines and what a result lets y
 | State-machine model checking | Initial states, transitions, and selected properties | A counterexample trace or a successful exhaustive check of the configured finite model. The result depends on which properties and assumptions were included. | TLA+ and TLC |
 | Runtime verification | Executing calls or event traces, live or recorded | Contract violations and monitor results for observed behavior. Some obligations can still be pending. | Java/valid8j and PyContract |
 
+```{index}
+single: evidence; limitations
+```
+
 An exhaustive check covers more than a sample **of the same search space**. It does not necessarily say more about the implementation: an exhaustive check of a design model may find an ordering bug that tests miss, while a single test of the deployed code may catch a mismatch that the model cannot express.
 
 ## Choosing the most suitable methods
+
+```{index}
+single: formal methods; method selection
+```
 
 Start with the claim you need to support, the artifact you can examine, and the evidence you would accept. Then ask what that evidence would leave open. Combine methods where one can answer a question another cannot.
 
@@ -67,9 +79,22 @@ Before reading the microwave example, predict what you would measure next if a m
 
 ### Microwave controller: from reachable states to measured behavior
 
+```{index}
+single: microwave controller
+```
+
 Follow the same partial repair across methods: add time, start with the door closed, then open it. A Java regression can exercise that sequence; Lean drops the timer and shows the unsafe state is reachable in the partial model; TLC finds the modeled counterexample. The online contract and offline replay find the unsafe command in the same recorded Java run. None of these checks observes the physical appliance.
 
+```{index}
+single: microwave controller; command versus measurement
+```
+
 For **door safety**, use TLC to find whether a permitted execution can reach a state with the door open and heating on. In the smaller, timer-free Lean model, prove that every permitted step preserves door safety. The theorem `reachableIsSafe` gives a result for reachable states after any finite number of steps in that model. In particular, that proof treats opening the door and stopping heat as one modeled step. To check that assumption on the appliance, you need observations of the physical door and heating, not just the controller's record that it commanded heating to stop.
+
+```{index}
+single: liveness
+single: fairness
+```
 
 For **eventual shutoff (MW12)**, check a separate temporal property. A behavior can keep repeating a safe state without advancing the timer. The TLA+ model lets you examine the progress assumption about timer ticks; a runtime monitor observing only a finite prefix may have to report that shutoff is still pending. If the real requirement is shutoff *by a deadline*, specify the deadline and how the monitor will observe time. That is a different property, not a stronger verdict about the same log.
 
@@ -85,26 +110,57 @@ For **eventual shutoff (MW12)**, check a separate temporal property. A behavior 
 
 Offering an item to a full queue is a valid operation. It must report rejection and leave the sequence unchanged. In Alloy, explore whether the relational specification permits a different outcome within scope. In the Java tests, compare the implementation with a reference model over generated operation histories and keep a specific failing case as a regression test. The checked wrapper uses the same Java queue and compares snapshots before and after each observed full-queue call. A contract that simply forbids calling `offer` on a full queue would remove the very case these checks investigate. The positive Alloy witnesses `showFullHistory` and `showDuplicate` show that the specification permits a full queue to reject an extra offer and drain in order, and that the same item can occupy two positions, so the model isn't trivially empty.
 
+```{index}
+single: model; implementation correspondence
+```
+
 The {ref}`model-derived replay <queue-model-to-test>` connects those checks: use the Alloy witness to select calls and predict both their results and their effects. The contract detects corruption on the rejected offer; a caller who sees only results needs a later poll to expose it. Agreement on this history is not a proof of general conformance.
 
 ### Build dependency graph: from relation closures to admission rules
+
+```{index}
+single: build dependency graph
+single: bounded analysis; interpretation of results
+```
 
 In {ref}`chapter-specification` and [buildsystem-alloy](https://github.com/lucformalmethodscourse/buildsystem-alloy), a local check that only forbids self-edges still permits two-task cycles. Using the reflexive transitive closure (`*needs`) in the admission guard prevents any added edge from closing a path within the checked scope, while positive witnesses (`showSharing` and `showChain`) confirm that the model still admits non-trivial graphs. As with the microwave and the queue, a well-formed graph model is necessary but not sufficient: it does not by itself establish that a concrete implementation preserves the graph on rejection or that concurrent workers schedule tasks in dependency order.
 
 ## Cross-cutting themes
 
+```{index}
+single: abstraction; validation
+```
+
 **Abstraction and validation.** Omit details that do not matter to the claim, not details that might refute it. The queue needs a sequence rather than a set because order and repeated elements matter. Use the distinction between [verification and validation](#def-verification-validation) to ask whether a result answers the question people actually need answered.
 
 **Invariants and reachability.** A state may be representable without being reachable. In the [door-safety proof](#prop-microwave-door-safety), induction rules out violations along every permitted history of the model. Model checking explores reachable states of a configured model, while stateful tests execute sampled histories against code. All three involve sequences of steps, but they cover different sets of sequences.
 
+```{index}
+single: safety; liveness distinction
+```
+
 **Safety, liveness, and assumptions.** Use the [safety–liveness distinction](#def-safety-liveness) to decide what a finite trace can establish. State any [fairness assumptions](#def-weak-fairness) needed for progress, and check for vacuity: a microwave that never starts can satisfy both door safety and the conditional claim that heating eventually stops.
+
+```{index}
+single: counterexample; feedback
+```
 
 **Counterexamples as feedback.** Follow the failing test or trace back to the first step that matters. Is it a bug in the implementation, a behavior the model wrongly allows, or an expectation the [test oracle](#def-test-oracle) should not impose? Reproduce valid failures as focused regressions. When a check passes, ask what falls [outside the search scope](#rem-alloy-check-scope) or [outside the monitor's observations](#prop-monitor-observations).
 
 (ai-assisted-engineering)=
 ## Formal methods in AI-assisted engineering
 
+```{index}
+single: AI-assisted engineering
+single: AI-assisted engineering; specification review
+```
+
 An AI assistant can draft code, tests, specifications, or proofs. Suppose it proposes a queue that discards the oldest item when full, a passing test that expects replacement, and an Alloy specification that allows it. The artifacts agree, but they describe a different queue from the one the caller requested. The {ref}`reviewed rejection rule <req-prose-to-rule>` gives us a reason to reject all three.
+
+```{index}
+single: ! AI-assisted engineering; independent evidence
+single: test oracle; independence
+```
 
 **Independence doesn't require a different tool or assistant. It requires a reason to trust the expected behavior other than its agreement with the proposed solution.** A stakeholder-approved scenario or a boundary case derived from a reviewed requirement can expose a mistake shared by several artifacts.
 
