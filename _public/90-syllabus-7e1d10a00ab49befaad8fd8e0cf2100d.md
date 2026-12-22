@@ -49,13 +49,9 @@ Students enrolled at Loyola should consult the official [LUC Syllabus Library](h
 
 - *Grading:* Additive point system *(tentative):*
 
-  - 5 points undergraduate starting point (to line up with graduate grading schema)
+  - 5 points undergraduate baseline (to line up with graduate grading schema)
 
-  - 15 points: quizzes 1-3 5 each
-
-  - 10 points: test 1
-
-  - 10 points: test 2
+  - 36 points: six quizzes 6 each
 
   - 43 points: individual and group projects *(Percentage effort on each group project will be measured by an end-of-term questionnaire. Group project grades and/or final course grades may be adjusted to account for significant discrepancies in effort among group members.)*
 
@@ -67,7 +63,7 @@ Students enrolled at Loyola should consult the official [LUC Syllabus Library](h
     - 8 individual project 3 TLA+
     - 8 group project 4 TLA+
 
-  - 12 points: four group activities, 3 each
+  - 21 points: seven group activities, 3 each, e.g.,
 
     - formal specification of leftpad
     - formal software design with Alloy
@@ -98,7 +94,7 @@ Students enrolled at Loyola should consult the official [LUC Syllabus Library](h
   - D 60
   - F < 60
 
-- *Important dates (tentative) for quizzes and tests*
+- *Important dates (tentative) for quizzes and tests* (from spring 2026)
 
 : - Week 4 - Tue 3 February: quiz 1
   - Week 7 - Tue 24 February: test 1
