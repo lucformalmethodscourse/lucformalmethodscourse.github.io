@@ -6,7 +6,18 @@ What exactly must be true about a system, and how do we know it is? This course 
 
 ## A microwave that passes the wrong check
 
+```{index}
+single: microwave controller
+```
+
 The first configuration of our [microwave model](https://github.com/lucformalmethodscourse/microwave-tla) checks that the door and heating states have valid values and that the timer is a natural number. It doesn't check how those values relate to each other. “Door open” and “heating on” are both valid values, but we don't want them in the same state. The checker reports no errors because the rule forbidding that combination wasn't selected for checking.
+
+```{index}
+single: requirement
+single: ! specification
+single: ! model
+single: ! implementation
+```
 
 A **requirement** says what we need: the microwave must not heat with the door open. A **specification** states that requirement precisely enough to check. A **model** represents the parts of the system we need to reason about: the door, the heating state, the time remaining, and the actions that change them. None of these is the **implementation**: the actual controller, sensors, and hardware that heat the food.
 
@@ -42,9 +53,19 @@ Before reading the figure, predict which evidence could reveal that the sensor r
 
 One requirement can call for evidence about different artifacts. A result about the model does not establish that the controller and appliance behave as the model assumes.
 
+```{index}
+single: verification
+```
+
 A model of door position and timer values can help us examine controller behavior; without temperatures or heat transfer, it cannot tell us whether dinner is warm enough. That distinction between [verification and validation](#def-verification-validation) matters when we decide what evidence to gather.
 
 ## States, actions, and behaviors
+
+```{index}
+single: state
+single: action
+single: behavior
+```
 
 A property can describe a state, a relationship between successive states, or a whole execution. These distinctions help us decide how to check it.
 
@@ -68,6 +89,12 @@ Predict which questions in the figure can be answered from the prefix shown. Wou
 
 An illustrative prefix showing only the door and heating. It shows that opening the door stopped heating in this step, but it does not settle whether every heating episode ends.
 
+```{index}
+single: ! safety
+single: ! liveness
+single: safety; liveness distinction
+```
+
 :::{proof:definition} Safety and liveness
 :label: def-safety-liveness
 
@@ -75,6 +102,11 @@ For a **safety property**, every violating behavior has a finite prefix that no 
 :::
 
 The door rule is safety: a finite sequence ending with the door open and heating on is enough to refute it. Eventual shutoff is liveness: if the oven is still heating in every state we've seen, it might yet stop. In our model, checking eventual shutoff depends on a progress assumption about the timer. We'll examine that assumption in the model-checking module.
+
+```{index}
+single: ! vacuous satisfaction
+single: microwave controller; vacuous satisfaction
+```
 
 Would a microwave that never turns on satisfy both rules? Yes. It never heats with the door open, and whenever it heats, it eventually stops—because it never heats in the first place. That's **vacuous satisfaction**. If we also want the model to guarantee that a valid request leads to heating, we need a separate requirement that says when a request is valid and what must happen next.
 
@@ -87,9 +119,22 @@ Would a microwave that never turns on satisfy both rules? Yes. It never heats wi
 | **State-machine modeling and model checking — TLA+ and TLC** | Can a permitted execution of the model violate the property? | A counterexample trace or a successful check of the selected properties for the configured finite model. |
 | **Runtime verification — executable contracts and event monitors** | Does an observed execution respect the property? | Check results for the calls or events actually observed; some obligations may still be pending. |
 
+```{index}
+single: interactive theorem proving
+```
+
 **Prove it.** To prove door safety for every reachable state, we can show that each initial state is safe and that every permitted action preserves safety. Induction then gives us a result for any finite number of actions, without checking sequences one by one. Lean checks that the argument follows from the action definitions and hypotheses. A proof about those definitions does not, by itself, verify the controller code.
 
+```{index}
+single: relational modeling
+```
+
 **Model it.** Suppose two processes both appear to own a resource that should have only one owner. In Alloy, we can describe processes, resources, and an ownership relation, then ask whether our constraints permit that configuration. An unexpected instance can reveal a missing constraint. If we want to know whether an allocation operation *preserves* exclusive ownership, we check that claim rather than assuming it for every state. Alloy can describe behavior as well as structure; the scope matters in either case.
+
+```{index}
+single: state machine
+single: model checking
+```
 
 **Explore its behavior.** TLA+ describes initial states, permitted actions, and properties; TLC is the model checker. When the door invariant is included in the check, the unsafe model allows the following counterexample. Each row shows the state after the listed action.
 
@@ -101,9 +146,18 @@ Would a microwave that never turns on satisfy both rules? Yes. It never heats wi
 
 The last state violates door safety. Disallowing Start while the door is open rules out this trace. Is that enough? Try writing another trace that begins with the door closed.
 
+```{index}
+single: runtime verification
+```
+
 **Watch it run.** An executable contract could check that a call to Cancel leaves the controller's heating flag off. An event monitor could instead follow door and heating events across many calls. Neither can report a physical condition it cannot observe. If the instrumented controller reports “off” but the hardware is still on, a monitor that only sees controller events won't detect the discrepancy. And reporting a violation is not the same as preventing or correcting it.
 
 ## Where testing fits
+
+```{index}
+single: testing
+single: formal methods; relationship to testing
+```
 
 Suppose we want the timer never to become negative. An example-based test might check what a tick does when one second remains. A property-based test could generate timer values or sequences of actions and look for a violation, often reducing a failure to a simpler example. A model checker can examine the reachable states of a bounded timer model; a proof can establish nonnegativity for every reachable state under stated rules; a runtime check can catch a negative value during an observed run. These are complementary forms of evidence. In particular, tests can exercise the implementation and its hardware interfaces even when we've proved a property of the model.
 
@@ -123,6 +177,12 @@ Formal methods are used in production systems where the cost of failure is high,
 | State-machine modeling and model checking | Locking and concurrent queues | Controller coordination and failover |
 | Interactive theorem proving | Data structure and algorithm correctness | Numerical error bounds |
 | Runtime verification | Resource lifecycles | Sensor timing and actuator-command sequences |
+
+```{index}
+single: formal methods; industrial application
+single: seL4
+single: CompCert
+```
 
 Documented applications show what formal methods can achieve when applied with care:
 
