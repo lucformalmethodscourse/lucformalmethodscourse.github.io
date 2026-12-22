@@ -25,6 +25,10 @@ The [course repositories](https://github.com/lucformalmethodscourse) are public;
 
 ## Module 0: Software testing
 
+```{index}
+single: Java; tool setup
+```
+
 Install [JDK 25](https://adoptium.net/temurin/releases/?version=25), not just a Java runtime: compiling the tests requires `javac`. Check `java -version` and `javac -version`. You don't need to install Gradle separately: both [`examples/contracts-java`](https://github.com/lucformalmethodscourse/lucformalmethodscourse.github.io/tree/main/examples/contracts-java) in the textbook source checkout and [microwave-java](https://github.com/lucformalmethodscourse/microwave-java) include a Gradle wrapper that resolves jqwik, JUnit Jupiter, and valid8j automatically.
 
 `examples/contracts-java` contains all four introductory Java examples from {ref}`chapter-testing` and {ref}`chapter-rtverification`: `PalindromeTest`, `QueueExceptionTest`, the shared `BoundedQueue` and `BoundedQueueTest`, and the `Account` and `CheckedQueue` contract checks.
@@ -32,6 +36,10 @@ Install [JDK 25](https://adoptium.net/temurin/releases/?version=25), not just a 
 **Check your setup:** From `examples/contracts-java`, run `./gradlew test` (or `gradlew.bat test` on Windows). Open `build/reports/tests/test/index.html` and confirm that all **16 tests** passed: seven in `PalindromeTest`, one in `QueueExceptionTest`, four in `BoundedQueueTest`, and four in `ContractsTest`. Gradle counts each property once, not each generated trial. A successful build with zero tests does not verify the setup. You can also run `./gradlew --version` to confirm which JDK Gradle uses.
 
 ## Module 1: Interactive theorem proving
+
+```{index}
+single: Lean; installation and execution
+```
 
 Follow the [official Lean installation guide](https://lean-lang.org/install/) to set up Lean and the Lean 4 extension for VS Code. Elan manages Lean versions; in an existing project, use the toolchain selected by its `lean-toolchain` file. The chapter was checked with Lean 4.36.0 and needs only Lean core, not Mathlib.
 
@@ -43,6 +51,10 @@ elan run leanprover/lean4:v4.36.0 lean FirstProof.lean
 
 ## Module 2: Relational modeling and analysis
 
+```{index}
+single: Alloy Analyzer; installation and execution
+```
+
 Download the standalone [Alloy Analyzer](https://alloytools.org/download.html). Use Alloy 6.2.0 to match the worked runs. Open the Analyzer itself for interactive exploration: editor syntax highlighting doesn't run a solver or let you inspect the resulting instances. If you download the JAR, launch it with `java -jar` followed by the downloaded filename.
 
 For the dependency-graph lab in [buildsystem-alloy](https://github.com/lucformalmethodscourse/buildsystem-alloy), you can also use its `Makefile` with GNU Make and `curl`: `make setup` downloads Alloy 6.2.0, `make check-all` runs all three stages headlessly, and `make gui MODEL=unrestricted` opens the Analyzer interactively.
@@ -50,6 +62,10 @@ For the dependency-graph lab in [buildsystem-alloy](https://github.com/lucformal
 **Check your setup:** Open `ownership.als` from {ref}`chapter-specification`. Execute `showOwnership` and inspect its instance in the Visualizer. Then execute `twoProcesses`: the counterexample should show two processes owning the same resource. That counterexample is the expected result, not an installation failure.
 
 ## Module 3: State-machine modeling and model checking
+
+```{index}
+single: TLC; installation and execution
+```
 
 Reuse the JDK from Module 0. Get `tla2tools.jar` from [TLA+ release v1.7.4](https://github.com/tlaplus/tlaplus/releases/tag/v1.7.4) to match the chapter's TLC 2.19 runs. The [TLA+ extension for VS Code](https://github.com/tlaplus/vscode-tlaplus) is useful for editing and running models. Use the downloaded JAR when you want to reproduce a run with the exact TLC version from the chapter.
 
@@ -62,6 +78,10 @@ java -XX:+UseParallelGC -cp tla2tools.jar tlc2.TLC -workers 1 -config Jugs.cfg J
 `Invariant Unsolved is violated` is the expected result: the trace shows how to reach the puzzle's goal. If TLC checks a different property or finds no violation, first confirm that you used the configuration that includes `Unsolved`.
 
 ## Module 4: Runtime verification
+
+```{index}
+single: PyContract; execution setup
+```
 
 Install [`uv`](https://docs.astral.sh/uv/getting-started/installation/) and check `uv --version`. Keep Git available for the pinned PyContract source dependency. `uv` resolves Python 3.13 for both the standalone scripts in {ref}`chapter-rtverification` (using their complete `# /// script` blocks) and the microwave's locked `rv` project. Don't install the libraries globally or substitute a similarly named package for the pinned one.
 
