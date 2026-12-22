@@ -12,11 +12,28 @@ The progression from puzzles through appliances to concurrency adapts our [FIE 2
 
 ### The water jugs
 
+```{index}
+single: water-jug problem
+```
+
 In the *Die Hard* puzzle, you have two unmarked jugs, holding three and five gallons. You can fill or empty either jug, or pour from one into the other until the source is empty or the destination is full. Can you get exactly four gallons in the large jug? Try by hand before reading on.
+
+```{index}
+single: state machine
+single: ! state graph
+single: ! trace
+single: ! action; enabled
+single: ! nondeterminism
+see: state-machine modeling; state machine
+```
 
 Represent a state by `(small, big)`. From `(0, 0)`, you can reach `(3, 0)` by filling the small jug or `(0, 5)` by filling the large one. These are branches of a **state graph**. A **trace** is a path through that graph, not the graph itself. An action is **enabled** when it permits a successor from the current state. If several actions permit different successors, the model is **nondeterministic**: the specification does not pick one of them. Nondeterministic does not mean random.
 
 ### Your first TLA+ model
+
+```{index}
+single: Lamport, Leslie
+```
 
 Save this adaptation of the course's [Die Hard example](https://github.com/lucformalmethodscourse/diehard-tla), based on [Lamport's video course](https://lamport.azurewebsites.net/video/videos.html), as `Jugs.tla`.
 
@@ -61,9 +78,26 @@ Unsolved == big # 4
 ====
 ```
 
+```{index}
+single: ! TLA+; initial predicate (`Init`)
+single: TLA+; next-state relation (`Next`)
+single: ! TLA+; primed variable
+single: TLA+; specification (`Spec`)
+single: ! TLA+; unchanged variable (`UNCHANGED`)
+single: ! stuttering
+```
+
 `Init` describes the starting state. A prime refers to the **next** state, as in {ref}`chapter-specification`. `big' = big + amount` is a constraint, not an assignment. The two `/\` clauses in a pour must hold together: neither jug is updated first. `UNCHANGED` says explicitly which values are preserved. `\/` lets any listed action explain the step. Finally, `[][Next]_Vars` says that every step either satisfies `Next` or leaves the whole tuple unchanged. We'll see why these unchanged, or *stuttering*, steps matter when we ask about progress.
 
 ### Give TLC a question to answer
+
+```{index}
+single: TLA+
+single: TLC
+single: TLC; configuration
+single: TLC; invariant checking
+seealso: TLA+; TLC
+```
 
 **TLA+** is the language; **TLC** is the checker. The `.tla` file describes behaviors and defines properties. The `.cfg` file selects the behavior specification, assigns any model constants, and says which properties to check. Defining an invariant in TLA+ does not ask TLC to check it.
 
@@ -80,7 +114,20 @@ Get `tla2tools.jar` from the [official TLA+ releases](https://github.com/tlaplus
 java -XX:+UseParallelGC -cp tla2tools.jar tlc2.TLC -workers 1 -config Jugs.cfg Jugs.tla
 ```
 
+```{index}
+single: model checking
+single: exhaustive exploration
+see: model checker; model checking
+seealso: model checking; TLC
+```
+
 The worked runs in this chapter used TLC 2.19 (`tla2tools.jar` from release v1.7.4). You can also open the module in VS Code with the [TLA+ extension](https://github.com/tlaplus/vscode-tlaplus) and run TLC with the matching configuration. Use exhaustive model checking for these experiments, not simulation: simulation can show you a trace, but sampling isn't an exhaustive search.
+
+```{index}
+single: model checking; goal search
+single: TLC; counterexample trace
+single: water-jug problem; invariant inversion
+```
 
 **If TLC reports `Invariant Unsolved is violated`, you've solved the puzzle.** Read the states from the beginning and infer each move from the changed values. TLC labels each state after the first with the action that reached it. Before looking at [the partial state graph](#fig-jugs-reachability), predict which first moves are legal and mark the one your trace takes. A solution is this six-move path:
 
@@ -114,6 +161,13 @@ Six-move witness (starts by filling the big jug):
 
 A partial state graph and one witness. Filling the small jug is also a legal first move, but it is not part of the witness shown here. Other states and transitions are omitted.
 
+```{index}
+single: model checking; state-space exploration
+single: reachability; witness
+single: TLC; distinct states
+single: TLC; states generated
+```
+
 Like a `run` witness in Alloy, this trace establishes **possibility**, not a guarantee that every choice solves the puzzle. There are at most $4 \times 6 = 24$ candidate states. Can both jugs end a move partially full? Make a second configuration with only `TypeOK` to explore the entire graph. Compare **states generated** (which can include repeats) with **distinct states found**, and explain why an early goal violation need not enumerate every reachable state.
 
 ### Group lab: River crossing
@@ -130,6 +184,11 @@ Submit both configurations and explain how changing `Next` changed the question.
 In a puzzle we look for one good path. In an appliance we don't get to choose which button the user presses or when they open the door. **A single bad path is now the bug.** This is the microwave from the {ref}`chapter-overview` and the central case study of the FIE presentation.
 
 ### Choose the state and the events
+
+```{index}
+single: event-based system
+single: state machine; event
+```
 
 The model records `door` (open or closed), `radiation` (heating on or off), and `timeRemaining` (zero through 60 in the reachable model). Initially either door position is permitted, heating is off, and the timer is zero.
 
@@ -223,6 +282,13 @@ Microwave_5_Live.cfg
 | 4. Stuttering | Also check `HeatLiveness` | Heating can continue forever |
 | 5. Live | Check the same properties under `FairSpec` | Both properties hold in this finite model under weak fairness of `Tick` |
 
+```{index}
+single: invariant; type invariant
+single: invariant; violation
+single: microwave controller; door safety
+single: model checking; safety
+```
+
 For the first run, `open`, `on`, and `1` are individually legal values. **The combination is the problem.** The TLA+ version of the [door-safety property](#prop-door-safety-condition) is `DoorSafety == door = OPEN => radiation = OFF`. Checking it as an [invariant](#def-invariant) exposes the missing start guard. Before you run the next configuration, predict the alternative way to reach the same unsafe combination.
 
 | Action | Unsafe Start: door / heat / time | Unsafe opening: door / heat / time |
@@ -260,11 +326,21 @@ Last step of the first safety counterexample. A guard on `Start` can rule out th
 
 Last step of the second safety counterexample. Guarding `Start` does not change the effect of `OpenDoor`. Adapted from Figure 6 of the [FIE 2024 paper](https://arxiv.org/abs/2407.21152).
 
+```{index}
+single: atomicity
+single: microwave controller; door interlock
+```
+
 The first repair excludes one trace, not every violation. The second makes opening the door and stopping heat atomic in the **model**. Compare {ref}`chapter-theoremproving`: Lean checks an induction argument over the timer-free model's permitted actions; TLC explores the reachable graph of this finite timed-countdown abstraction. Neither establishes that real sensors, hardware, and controller code enforce an atomic transition.
 
 For a usefulness check, copy `Microwave_3_Safe.cfg`, keep its checks, and add `NeverHeats == radiation = OFF` to a scratch copy of the module before `====`. List `NeverHeats` as an additional invariant. The intentional violation witnesses a reachable heating state, just as `closedHeatingIsReachable` did in Lean. An oven that never starts would otherwise pass both the door check and the eventual-shutoff property.
 
 ### Safety is not progress
+
+```{index}
+single: stuttering; liveness counterexample
+single: TLC; liveness checking
+```
 
 The fifth run reaches a state with the door closed, heat on, and one second left. TLC reports **Stuttering**: the last state repeats forever. This isn't a deadlock; a `Tick` is available. This behavior just never takes it. Every state in the trace satisfies the door invariant, but the timer never reaches zero.
 
@@ -290,7 +366,27 @@ The solid loop is the repeating tail of the liveness counterexample; the dotted 
 | `P ~> Q` | Whenever `P` holds, `Q` holds then or eventually afterward |
 | `[]<>P` versus `<>[]P` | `P` recurs indefinitely versus `P` eventually holds forever |
 
+```{index}
+single: liveness; counterexample
+single: microwave controller; eventual shutoff
+single: safety; liveness distinction
+single: temporal operator
+single: temporal operator; always
+single: temporal operator; eventually
+single: temporal operator; leads to
+single: trace; repeating tail
+see: temporal logic; temporal operator
+```
+
 The obligation is `radiation = ON ~> radiation = OFF`. The course module wraps that expression in an extra `[]`; `~>` already imposes the obligation at every point. In a **safety** counterexample, a finite prefix suffices to demonstrate the harm. In a **liveness** counterexample, the finite report represents an infinite behavior (a self-loop, or a prefix followed by a longer loop). Reading “Back to state …” as a restart instead of a loop would miss the violation.
+
+```{index}
+single: fairness
+single: ! fairness; weak fairness
+single: TLA+; weak fairness (`WF`)
+see: weak fairness; fairness
+seealso: fairness; liveness
+```
 
 In the sixth run, `FairSpec == Spec /\ WF_vars(Tick)` adds weak fairness for `Tick`.
 
@@ -299,6 +395,10 @@ In the sixth run, `FairSpec == Spec /\ WF_vars(Tick)` adds weak fairness for `Ti
 
 An action is **weakly fair** if a state-changing occurrence of it cannot be postponed forever while it is continuously enabled.
 :::
+
+```{index}
+single: liveness; fairness assumption
+```
 
 This doesn't ban stuttering or promise any deadline. If heating never stops, `Tick` stays enabled, each tick reduces the remaining time, and users cannot add time while heating. Those facts together make perpetual heating impossible in this model. Fairness is an assumption about admitted behaviors, not a feature TLC adds to the controller.
 
@@ -312,6 +412,10 @@ The liveness check now fails even though door safety is still checked. With heat
 
 ### Replay the microwave counterexamples in Java
 
+```{index}
+single: microwave controller; counterexample replay
+```
+
 Run `unsafe-start.txt` and `unsafe-opening.txt` from the [Java companion](https://github.com/lucformalmethodscourse/microwave-java). With `--partially-safe`, Start is rejected if the door is already open, but opening it while heating still violates **MW1** and **MW4**. With `--safe`, both interlocks work. Java starts with a closed door and allows up to 99 seconds rather than 60; a rejected input is observable in Java (**MW9**) but does not correspond to taking a disabled TLA+ action. No ticks in manual mode illustrates stalled progress (**MW12**). The autonomous scheduler attempts to deliver ticks; this is neither proof of weak fairness nor a deadline guarantee. In {ref}`chapter-rtverification` you'll replay a trace of the opening fault.
 
 ### Design lab: Ticket vending and an alarm controller
@@ -323,6 +427,12 @@ If unsold tickets are worth 20 dollars of monies, the bank has \$5, and a passen
 For a medical-device-inspired exercise, distinguish an active fault from acknowledgment of its alarm. Model `RaiseFault`, `Acknowledge`, and `ClearFault`. Can a button press silence an unresolved fault? Can an alarm remain unacknowledged forever? Explain which assumptions concern the operator. This is an abstract exercise in event logic, not evidence about a real device.
 
 ## Concurrent systems: can two increments add up to one?
+
+```{index}
+single: concurrency
+single: atomicity; read-modify-write operation
+seealso: concurrency; atomicity
+```
 
 A shared counter starts at zero. Two threads each increment it once. If each increment is atomic, the answer after both finish is two. But what if the scheduler can switch threads between reading and writing? Draw each thread's control flow as `fetch → store → done`. Each thread has a private snapshot; `shared` belongs to both. The global next step can come from **any** enabled thread.
 
@@ -396,6 +506,11 @@ SPECIFICATION Spec
 INVARIANTS TypeOK FinalValue
 ```
 
+```{index}
+single: concurrency; interleaving
+single: concurrency; lost update
+```
+
 `[pc EXCEPT ![t] = "store"]` means the function `pc` with only thread `t`'s entry replaced. **Predict:** If both threads execute `Fetch` before either executes `Store`, what does the second store write? Run TLC and compare the action order with [this interleaving](#fig-lost-update).
 
 ```{code} text
@@ -416,6 +531,11 @@ Store: 0 + 1 ──────────▶│
 
 One failing schedule in split mode, read from top to bottom. Each row with an arrow is one atomic `Fetch` or `Store`, not a request–response exchange.
 
+```{index}
+single: locking
+single: concurrency; mutual exclusion
+```
+
 Both threads finish and neither does the wrong arithmetic. The second write uses an old snapshot instead of incrementing the current value. Which step would the lock prevent? A stress test might hit this schedule; the modeled invariant asks whether **any** allowed schedule hits it.
 
 | Experiment (keep `TypeOK`) | What TLC shows |
@@ -426,7 +546,18 @@ Both threads finish and neither does the wrong arithmetic. The second write uses
 | Keep locked mode, add `PROPERTY Terminates` with `SPECIFICATION Spec` | Both invariants hold on the nonprogress trace, but termination fails |
 | With that property, switch to `SPECIFICATION FairSpec` | Termination holds as well |
 
+```{index}
+single: correctness; partial
+single: liveness; termination
+single: ! deadlock
+seealso: deadlock; liveness
+```
+
 We keep **correct if finished** separate from **eventually finishes**. Here some `Work` step is available until both finish, and each such step moves one thread closer to done. Global weak fairness is sufficient for *this finite one-shot workload*. It doesn't guarantee per-thread progress for a repeating workload in which one thread can run forever while another waits. `Finish` admits an intentional terminal self-loop; omitting it can make TLC report a deadlock at normal completion. A nonterminal deadlock is a different problem: no ordinary action has a successor. As a lab, model two threads acquiring two locks in opposite orders. Look for the trace where both hold one lock and neither can acquire the other.
+
+```{index}
+single: concurrency; state-space growth
+```
 
 The jugs had 24 candidate states. With $n$ threads and three control locations there are $3^n$ candidate control-location combinations alone (over half a million for 12 threads), before counting snapshots, locks, or shared data. Not all combinations are reachable. Start with two participants to expose the interference, then increase the bound and report what was checked rather than extrapolating from it.
 
@@ -439,6 +570,12 @@ Build on the queue from {ref}`chapter-testing` and {ref}`chapter-specification`.
 - Don't use “the queue eventually becomes empty” as termination: it's empty initially. Require all expected jobs to have been submitted and completed, the queue empty, and neither printer busy. Check this separately from conservation, and justify the fairness assumptions you use.
 
 ## Distributed systems: what if the acknowledgment is lost?
+
+```{index}
+single: distributed system
+single: retry protocol
+single: retry protocol; acknowledgment loss
+```
 
 A sender transmits message `M`. The receiver delivers it and sends an acknowledgment. If the acknowledgment is lost, the sender retries. The receiver sees `M` again: is it new work or another copy of work already done? Unlike a thread reading shared memory, the sender can't inspect the receiver's private delivery record.
 
@@ -513,7 +650,18 @@ Step  Action    Effect
 
 Deduplication is off. Each `Receive` delivers data and emits an acknowledgment in the same modeled step.
 
+```{index}
+single: distributed system; message deduplication
+single: retry protocol; duplicate delivery
+```
+
 Losing **the acknowledgment**, not the data, causes the duplicate. Rerun with `Deduplicate = TRUE`: the invariants hold. The repair depends on remembering that this ID was already delivered and acknowledging a retry even when the application doesn't see it twice. It says nothing about order among different messages or what happens if a receiver forgets its record after a crash. Does ruling out duplicates also rule out never delivering a message at all?
+
+```{index}
+single: assumption; channel behavior
+single: fairness; limitations
+single: retry protocol; eventual delivery
+```
 
 Now keep deduplication on, select `SPECIFICATION RetrySpec`, and add `PROPERTY EventuallyDelivered`. Even when the sender must retry and the data packet can't sit in flight forever, TLC can cycle through `Send → Lose` forever without receiving anything. Weak fairness doesn't turn an intermittently available delivery into a required success. An assumption that successful delivery isn't postponed forever under repeated retries is a **channel assumption**, not a repair to deduplication. For a larger protocol with multiple messages and explicit assumptions about channels, see [Alternating Bit](https://github.com/tlaplus/Examples/tree/master/specifications/SpecifyingSystems/TLC) in *Specifying Systems*. For a COMP 435 project, explore how a participant failure affects progress but need not invalidate agreement in the public [two-phase commit model](https://github.com/tlaplus/Examples/tree/master/specifications/transaction_commit).
 
@@ -526,6 +674,10 @@ Now keep deduplication on, select `SPECIFICATION RetrySpec`, and add `PROPERTY E
 | Temporal property violated | Identify the pending obligation and follow the back edge or stuttering tail. Which actions remain enabled, and which fairness assumptions apply? An empty search queue alone doesn't mean the temporal check passed. |
 | Deadlock | Ask whether this is intended completion, a modeled blockage, or an omitted action. Don't disable deadlock checking just to turn a red result green. |
 | Interrupted or out of resources | The search isn't complete. Record the limit, then decide which dimensions can be abstracted without hiding the behavior of interest. |
+
+```{index}
+single: model checking; interpretation of results
+```
 
 **Report the evidence.** For each lab, submit the module and configuration, your prediction, a trace or completion summary, and an explanation of what the result means. Name the artifact, selected properties, model bounds, and assumptions. Confirm the model permits the useful behavior you intended, not just that the undesirable behavior was absent. A finite state graph can represent arbitrarily long behaviors by looping; a completed check is exhaustive **for that configured model**, not a guarantee about larger instances, real-time deadlines, or the implementation.
 

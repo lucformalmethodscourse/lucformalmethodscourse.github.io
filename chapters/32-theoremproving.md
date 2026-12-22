@@ -4,7 +4,23 @@
 
 Suppose a passing test suite has never seen a microwave heat with the door open. Could one more sequence of button presses prove that it never will? The {ref}`chapter-testing` explains why testing selected histories cannot answer that question. Here we'll take a different approach: give a reason that applies no matter how many steps the model takes, and have a proof assistant check the argument.
 
+```{index}
+single: ! interactive theorem proving
+single: ! automated theorem proving
+single: theorem proving; interactive
+single: theorem proving; automated
+single: proof assistant
+see: ITP; interactive theorem proving
+seealso: interactive theorem proving; Lean
+```
+
 In **interactive theorem proving**, you guide the construction of a proof. The proof assistant keeps track of the facts you can use and the goals still to be shown, and checks the finished proof. In **automated theorem proving**, the tool searches for a proof with less step-by-step guidance. The two approaches can work together: you can choose the overall argument and let automation handle routine steps.
+
+```{index}
+single: Lean
+see: Lean 4; Lean
+seealso: Lean; proof assistant
+```
 
 In this course, we use **Lean**, a programming language and proof assistant. The examples use Lean's syntax, but the skills transfer: read the goal, identify the assumptions that matter, and break the argument into steps you can justify.
 
@@ -16,10 +32,24 @@ Use the [official Lean setup guide](https://lean-lang.org/install/) to install L
 
 Lean represents the [propositions introduced in Foundations](#def-logic-proposition) as types.
 
+```{index}
+single: ! proposition; type interpretation
+single: ! proof term
+single: Lean; proposition (`Prop`)
+single: Lean; proof term
+```
+
 :::{proof:definition} Propositions and proofs in Lean
 
 In Lean, a **proposition** is a type in `Prop`, and a **proof** of that proposition is a term of that type.
 :::
+
+```{index}
+single: implication
+single: modus ponens
+single: ! Lean; tactic
+single: tactic; proof construction
+```
 
 If you have a proof of {math}`P → Q` and a proof of `P`, applying the first to the second gives a proof of `Q`. This is the modus ponens rule from {ref}`chapter-logic`, expressed as function application. A `by` block uses *tactics* to build a proof term; Lean's kernel checks the resulting term. The tactics aren't additional premises of the theorem.
 
@@ -33,6 +63,12 @@ theorem applyImplication (P Q : Prop) : (P → Q) → P → Q := by
   exact hConclusion                     -- Use the named proof of Q to close the goal.
 ```
 
+```{index}
+single: proof state
+single: interactive theorem proving; proof state
+single: Lean; tactic `intro`
+```
+
 After `intro`, the important part of the goal display looks like this:
 
 ```text
@@ -40,6 +76,12 @@ P Q : Prop
 hRule : P → Q
 hPremise : P
 ⊢ Q
+```
+
+```{index}
+single: ! Lean; goal
+single: ! Lean; local context
+single: Lean; tactic `have`
 ```
 
 Above {math}`⊢` is what you may use; after {math}`⊢` is what you still owe. After `have`, the display looks like this:
@@ -53,6 +95,10 @@ hConclusion : Q
 ```
 
 `hConclusion : Q` says that `hConclusion` is a proof of `Q`. The goal is still `Q`: `have` adds the proof to the local context, but doesn't use it to close the goal. Move the cursor to the end of `exact hConclusion` and check that no goals remain.
+
+```{index}
+single: Lean; tactic `exact`
+```
 
 Try temporarily replacing the last line with `exact hPremise`. Even though `hConclusion` is available, `exact` checks the term you give it. `hPremise` has type `P`, but the goal requires `Q`. Restore `exact hConclusion` and check that no goals remain. A failed tactic tells you that this proof step doesn't work; it doesn't tell you that the theorem is false.
 
@@ -90,6 +136,13 @@ Once you can read the three steps, you can replace the last two with `exact hRul
 The [official guide to tactics](https://lean-lang.org/theorem_proving_in_lean4/Tactics/) covers more tools for working with goals. For now, it's more useful to predict what a tactic will do than to memorize a long list.
 
 ## Make the assumption visible
+
+```{index}
+single: assumption
+single: assumption; proof hypothesis
+single: transitivity
+single: reachability; direct edge versus path
+```
 
 Suppose `Reaches a b` means there is a path from `a` to `b`. If paths can be joined, and the relay reaches the destination, then a source that cannot reach the destination cannot reach the relay either. The important assumption is *transitivity*: `Reaches` might mean paths of any length, but if it meant only direct links, the same argument would not work.
 
@@ -132,11 +185,37 @@ In A, `trans` joins the temporary assumption with the given path; `noDestination
 
 ## Case study: prove the microwave invariant
 
+```{index}
+single: microwave controller; door safety
+single: microwave controller; model abstraction
+```
+
 In Foundations we proved by hand that [door safety is an invariant](#prop-microwave-door-safety). Now we'll check that argument in Lean. A state records whether the door is open and whether heating is on. Initially, either door position is allowed and heating is off. Start requires a closed door; Open door switches heating off in the *same modeled step*. We leave the timer and physical hardware out of this abstraction.
+
+```{index}
+single: reachable state; representable state
+```
 
 There is a deliberate modeling choice here: `State` can represent an unsafe combination. We do **not** take safety as a constraint on the type of states or as an assumption on every transition. Instead, we prove that the initial states and permitted transitions cannot lead to that combination.
 
+```{index}
+single: Lean; inductive proposition
+single: transition relation
+single: ! reachability; inductive definition
+single: induction; reachability derivation
+single: microwave controller; reachable state
+```
+
 `Step before after` is a proposition: its constructors are the allowed ways of deriving a transition. `Reachable state` has two constructors: one for an initial state and one for extending an existing history. A proof of reachability is therefore evidence of a finite history, and induction on that proof is the machine-checked counterpart of induction on the number of steps. See the [Lean guide to inductive types](https://lean-lang.org/theorem_proving_in_lean4/Inductive-Types/) for the general pattern.
+
+```{index}
+single: microwave controller; invariant proof
+single: induction; invariant proof
+single: invariant; initialization
+single: invariant; preservation
+single: Lean; tactic `induction`
+single: Lean; tactic `simp`
+```
 
 Before reading the proof script or consulting [the proof structure](#fig-microwave-proof-structure), predict which transition would make preservation fail without `safeBefore`. Where does the `next` case get that evidence? If you add a `Step` constructor, which proof needs a new case? Compare [the generic induction obligations](#fig-invariant-induction) in Foundations.
 
@@ -226,13 +305,28 @@ B. WHY EVERY REACHABLE STATE IS SAFE
             exact stepPreservesSafety step ih
 ```
 
+```{index}
+single: proof; case analysis
+single: induction; inductive hypothesis
+```
+
 Four actions establish safety directly from the successor's fields. Inspect `stay` in Lean: the state has not changed, so `safeBefore` has precisely the type of the goal. In `next`, `ih` supplies that fact for the state before the last step.
 
 ### Break the model, not the proof
 
 The [Lean companion](https://github.com/lucformalmethodscourse/microwave-lean) builds with `lake build` using its pinned toolchain. It checks **MW1** (door safety) on the timer-free abstraction and also checks the partial repair separately: `PartiallySafe.lean` shows both failure of one-step preservation (**MW4**) and reachability of an unsafe state. A failed preservation check alone would not establish reachability. The Java scenario adds time, starts, and opens the door; Lean forgets the timer, so adding time leaves the projected door and heat state unchanged. This is a correspondence to investigate, not a refinement proof.
 
+```{index}
+single: counterexample; trace
+```
+
 In a scratch copy, change the successor of `openDoor` from `⟨true, false⟩` to `⟨true, state.heating⟩`. The old preservation proof can no longer close the Open door case. Before trying a different tactic, work out why: start with the door closed and heating off, Start, then Open door. The final state has the door open and heating still on. The trace shows that the theorem is false *for the changed model*, not just that the original script stopped working. Restore the original transition before moving on.
+
+```{index}
+single: proof; scope of conclusion
+single: reachability; witness
+single: model; assumption
+```
 
 ### What did the proof buy us?
 
