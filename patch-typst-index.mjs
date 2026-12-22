@@ -155,9 +155,13 @@ export function patchTypstIndex(typstDir = "_build/typst") {
     const insertAt = preamble[0]?.startsWith("#import") ? 1 : 0;
     preamble.splice(insertAt, 0, `\n${TYPST_HELPER}`);
 
+    // Keep the chapter heading full width and let only the entries flow in columns.
+    const indexBody = bodyLines.length
+      ? ["#columns(2, gutter: 1.5em)[", ...bodyLines, "]"]
+      : [];
     writeFileSync(
       targetPath,
-      [...preamble, ...bodyLines].join("\n") + "\n",
+      [...preamble, ...indexBody].join("\n") + "\n",
       "utf8"
     );
   }
