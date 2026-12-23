@@ -58,4 +58,7 @@ site:
   template: book-theme
   options:
     folders: true
-    style: ./chapters/references.css
+    style: ./chapters/style.css
+    logo_text: "Formal Methods for Software Engineers: From Requirements to Evidence"
+    # logo images: see chapters/style.css
+    favicon: ./public/favicon.svg

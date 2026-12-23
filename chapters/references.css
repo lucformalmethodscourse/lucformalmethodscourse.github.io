@@ -1,4 +1,0 @@
-/* The References page already has a title; keep the generated list and its controls. */
-body:has(.course-references-intro) #references .myst-bibliography-header {
-  display: none;
-}
