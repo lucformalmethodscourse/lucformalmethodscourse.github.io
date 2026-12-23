@@ -40,16 +40,3 @@ for (const chapter of ['95-todo']) {
   mkdirSync(`${root}/${path}`, { recursive: true });
   redirect(`${path}/index`, '/');
 }
-
-mkdirSync(`${root}/syllabi`, { recursive: true });
-// Preserve legacy URLs without republishing past syllabi in the book.
-mkdirSync(`${root}/chapters/syllabi`, { recursive: true });
-redirect('90-syllabi', '/chapters/syllabus/');
-redirect('chapters/syllabi/index', '/chapters/syllabus/');
-for (const term of ['2022Fall', '2024Spring', '2025Spring']) {
-  const archive = `notes/syllabi/${term}.md`;
-  readFileSync(new URL(archive, import.meta.url));
-  redirect(`syllabi/${term}`, `https://github.com/lucformalmethodscourse/lucformalmethodscourse.github.io/blob/main/${archive}`);
-}
-// The current appendix no longer has a term-specific section heading.
-redirect('syllabi/2026Spring', '/chapters/syllabus/');

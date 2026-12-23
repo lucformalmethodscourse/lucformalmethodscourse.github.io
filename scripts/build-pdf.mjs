@@ -7,7 +7,7 @@ import { stripVTControlCharacters } from 'node:util';
 import { fileURLToPath } from 'node:url';
 
 const cwd = fileURLToPath(new URL('.', import.meta.url));
-const pdf = join(cwd, '_build/typst/formalmethods.pdf');
+const pdf = join(cwd, '../_build/typst/formalmethods.pdf');
 const preference = ['JuliaMono', 'JuliaMono Nerd Font', 'DejaVu Sans Mono'];
 
 /** Use the same font search configuration as the compiler, without naming missing fonts. */

@@ -11,7 +11,7 @@ site:
 
 html:
 	$(MYST) --html
-	node redirects.mjs
+	node scripts/redirects.mjs
 
 pdf:
-	node build-pdf.mjs
+	node scripts/build-pdf.mjs
